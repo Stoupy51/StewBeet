@@ -15,6 +15,7 @@ from stouputils.lazy import ALWAYS_LAZY
 
 __lazy_modules__ = ALWAYS_LAZY
 
+import math
 import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
@@ -36,7 +37,8 @@ from ...core import (
 from ...core.utils.text_component import item_id_to_text_component
 from ..auto.text_renders.config import ICON_ID
 from ..initialize.project_images import find_pack_png
-from .glyphs import BOOK_FONT, HOME_FONT, NONE_FONT
+from .glyphs import BOOK_FONT, BOOK_HEIGHT, HOME_FONT, NONE_FONT
+from .pages.layout import LINE_HEIGHT
 
 # Constants
 DIALOG_ICON_HEIGHT: int = 12
@@ -45,6 +47,9 @@ DIALOG_ICON_HEIGHT: int = 12
 An atlas sprite rendered at 8 pixels; the glyph is a little taller so the icon carries next to the
 title text without towering over it.
 """
+
+BODY_LINES: int = 22
+""" Lines a page body is padded to, enough to show the default 300 pixel book: the dialog cuts what hangs below its last line. """
 
 if TYPE_CHECKING:
 	from .manual import Manual
@@ -165,7 +170,9 @@ execute if items entity @s weapon.* *[custom_data~{{{ns}:{{manual:true}}}}] run 
 		self.write_dialog_list(dialog_ids)
 
 	def write_page_dialog(self, page_index: int, page: list[TextComponent]) -> str:
-		""" Write the dialog of one page: its title, the navigation row, then its body padded to 22 lines.
+		""" Write the dialog of one page: its title, the navigation row, then its body padded to ``BODY_LINES``.
+
+		A book taller than the default adds the lines it needs to be shown whole.
 
 		Returns:
 			The dialog's path, without namespace.
@@ -173,7 +180,9 @@ execute if items entity @s weapon.* *[custom_data~{{{ns}:{{manual:true}}}}] run 
 		manual = self.manual
 		page_obj: Page | None = manual.pages[page_index] if page_index < len(manual.pages) else None
 		new_content: list[TextComponent] = list(page)
-		nb_breaklines_to_add: int = max(0, 22 - count_breaklines(new_content))
+		book_height: int = page_obj.book_height if page_obj is not None else BOOK_HEIGHT
+		body_lines: int = BODY_LINES + math.ceil(max(0, book_height - BOOK_HEIGHT) / LINE_HEIGHT)
+		nb_breaklines_to_add: int = max(0, body_lines - count_breaklines(new_content))
 		if nb_breaklines_to_add > 0:
 			new_content.append("\n" * nb_breaklines_to_add)
 

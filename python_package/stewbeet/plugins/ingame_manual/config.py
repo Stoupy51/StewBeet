@@ -12,7 +12,7 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Literal, cast
 
 import stouputils as stp
 from beet import Context
@@ -76,6 +76,8 @@ class ManualConfig:
 	""" What every item page shows, unless ``ItemPage.layout`` says otherwise. """
 	item_box_gap: int = 4
 	""" Pixels between the item's box and the recipe in the ``"item+craft"`` layout, negative to draw the recipe over the box. """
+	content_offset: tuple[int, int] = (0, 0)
+	""" Pixels moving every page right and down, for a book texture bigger than the default: x exactly, y in whole lines of text. """
 
 	# Content
 	name: str = ""
@@ -152,6 +154,7 @@ class ManualConfig:
 			showcase_image=raw.get("showcase_image", 3),
 			item_layout=raw.get("item_layout", "craft"),
 			item_box_gap=raw.get("item_box_gap", 4),
+			content_offset=cast("tuple[int, int]", tuple(raw.get("content_offset", (0, 0)))),
 			name=raw.get("name", ""),
 			first_page_text=raw.get("first_page_text", ""),
 		)

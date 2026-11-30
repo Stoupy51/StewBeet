@@ -41,6 +41,7 @@ Personnalisez-le en appelant `get_manual()` dans votre `setup_definitions`, apr�
 | `showcase_image`    | `int`           | `3`                  | `0` désactivé, `1` items du manual, `2` tous les items, `3` les deux     |
 | `item_layout`       | `str`           | `"craft"`            | Ce que montre une page d'item : `"craft"`, `"item"` ou `"item+craft"`, voir plus bas |
 | `item_box_gap`      | `int`           | `4`                  | Pixels entre la boîte de l'item et la recipe de `"item+craft"`            |
+| `content_offset`    | `[x, y]`        | `[0, 0]`             | Pixels déplaçant toutes les pages vers la droite et le bas, pour un livre plus grand |
 | `debug_mode`        | `bool`          | `false`              | Dessine une grille en surimpression pour déboguer la mise en page        |
 | `json_dump_path`    | `str`           | `""`                 | Dump de débogage optionnel des pages rendues                             |
 
@@ -60,7 +61,7 @@ def change_steel_ingot(page: ItemPage, manual: Manual) -> None:
 manual.on_item_page(change_steel_ingot)
 ```
 
-Pour composer une page sur un `book_texture` personnalisé, `ItemPage.content_offset = (x, y)` déplace la boîte et la recipe ensemble, `x` au pixel près et `y` en lignes de texte entières (9 pixels). `ItemPage.box_offset` déplace la boîte seule vers le bas, ou vers le haut en négatif, au pixel près. La boîte garde son infobulle sur chaque ligne qu'elle couvre.
+Pour composer une page sur un `book_texture` plus grand, `content_offset = (x, y)` déplace une page entière, de n'importe quel type, `x` au pixel près et `y` en lignes de texte entières (9 pixels). `content_offset` dans `beet.yml` déplace toutes les pages d'un coup, et la valeur fixée sur une page la remplace. Une `RawPage`, composée à la main, ne suit que sa propre valeur. Un composant dans une liste se déplace d'un bloc : gardez les lignes à centrer en composants ou chaînes séparés. Le corps du dialog fait 140 pixels de large et une ligne passe à la suivante dès que sa largeur plus un `x` positif le dépasse : une rangée de six boutons wiki (138 pixels) demande un `x` négatif ou nul. `ItemPage.box_offset` déplace la boîte seule vers le bas, ou vers le haut en négatif, au pixel près. La boîte garde son infobulle sur chaque ligne qu'elle couvre.
 
 `ItemPage.show_result = False` dessine une grille de craft sans sa case de résultat, pour une page dont la boîte montre déjà le résultat. La grille reste centrée seule et ne fonctionne qu'en haute résolution.
 
@@ -137,7 +138,7 @@ Pour composer une page à la main avec des fonts (décalages négatifs, plusieur
 
 ### Fond de livre et bouton home par page
 
-Chaque page (toute sous-classe de `Page`) accepte `book_texture` pour remplacer le fond du livre (`book.png`) et `home_texture` pour remplacer le bouton home (`home.png`) sur cette page seulement, par exemple un livre fermé sur la première page. Les deux prennent une image PIL prête, ou un chemin résolu d'abord comme chemin du projet, puis par rapport au dossier des templates, donc un nom de fichier de votre dossier `manual_overrides` fonctionne. `template_path(filename)` renvoie le chemin effectif d'un asset de template fourni ou remplacé. Un fond de livre est dessiné aussi large que `book.png`, donc une image plus haute que large dessine un livre plus haut.
+Chaque page (toute sous-classe de `Page`) accepte `book_texture` pour remplacer le fond du livre (`book.png`) et `home_texture` pour remplacer le bouton home (`home.png`) sur cette page seulement, par exemple un livre fermé sur la première page. Les deux prennent une image PIL prête, ou un chemin résolu d'abord comme chemin du projet, puis par rapport au dossier des templates, donc un nom de fichier de votre dossier `manual_overrides` fonctionne. `template_path(filename)` renvoie le chemin effectif d'un asset de template fourni ou remplacé. Un fond de livre est dessiné aussi large que `book.png`, donc une image plus haute que large dessine un livre plus haut, et le corps de la page est complété à sa hauteur pour que le bas ne soit pas coupé.
 
 ```python
 from stewbeet import CustomPage, Mem, Phase, get_manual
@@ -255,14 +256,16 @@ def tidy_buttons(m):
 
 ### Composer le category browser
 
-`on_item_page` ne voit que les pages d'item. Le category browser s'atteint par son ancre, une fois les pages par défaut créées. `CategoryBrowserPage.columns` fixe le nombre de cases par ligne (`max_items_per_row` par défaut) et `content_offset = (x, y)` déplace la grille, `x` au pixel près et `y` en lignes de texte entières. `book_texture` et `home_texture` fonctionnent comme sur toute page.
+`on_item_page` ne voit que les pages d'item. Le category browser et les pages de catégorie s'atteignent une fois les pages par défaut créées, le browser par son ancre. `CategoryBrowserPage.columns` fixe ses cases par ligne (`max_items_per_row` par défaut, que suivent les pages de catégorie). `content_offset`, `book_texture` et `home_texture` fonctionnent comme sur toute page.
 
 ```python
 @manual.on(Phase.PREPARED)
 def browser_layout(m):
     browser = m.get_page("category_browser")
     browser.columns = 3
-    browser.content_offset = (10, 9)
+    for page in m.pages:
+        if isinstance(page, (CategoryBrowserPage, CategoryPage)):
+            page.content_offset = (10, 9)
 ```
 
 ### Choisir la recipe principale d'une page d'item

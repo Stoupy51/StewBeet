@@ -8,7 +8,7 @@
 		{
 			"type": "minecraft:plain_message",
 			"contents": [
-				{"text": "V   ","font": "_your_namespace:manual","color": "white"},
+				{"text": "肸耩肹肺肻肼耩肽肾肻肿胀胁胂   ","font": "_your_namespace:manual","color": "white"},
 				{"text": "\n   ","click_event": {"action": "show_dialog","dialog": "_your_namespace:manual/page_3"},"hover_event": {"action": "show_text","value": [{"translate": "_your_namespace.go_to_previous_page","fallback": "Go to previous page"}," (3)"]}},
 				{"text": "4","font": "_your_namespace:manual","color": "white","click_event": {"action": "show_dialog","dialog": "_your_namespace:manual/page_1"},"hover_event": {"action": "show_text","value": [{"translate": "_your_namespace.go_to_first_page","fallback": "Go to first page"}]}},
 				{"text": "   ","click_event": {"action": "show_dialog","dialog": "_your_namespace:manual/page_5"},"hover_event": {"action": "show_text","value": [{"translate": "_your_namespace.go_to_next_page","fallback": "Go to next page"}," (5)"]}},
@@ -24,7 +24,7 @@
 				{"text": "","shadow_color": [0,0,0,0]},
 				{"text": "耨耩耪耩耫耩耬\n","font": "_your_namespace:manual","color": "white"},
 				[{"text":"\n\n\n\n\n","color": "black"}, {"translate": "_your_namespace.this_1024x256_texture_is_cut_into_glyph_tiles","fallback": "This 1024x256 texture is cut into glyph tiles."}],
-				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
 			],
 			"width": 140
 		}

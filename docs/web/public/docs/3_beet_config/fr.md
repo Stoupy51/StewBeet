@@ -317,6 +317,7 @@ manual:
     showcase_image: 3
     item_layout: "craft"
     item_box_gap: 4
+    content_offset: [0, 0]
     use_dialog: 1
 ```
 
@@ -334,6 +335,7 @@ manual:
 | `showcase_image` | `0` désactivé, `1` items du manual seulement, `2` tous les items custom, `3` les deux (recommandé) |
 | `item_layout` | Ce que montre une page d'item : `"craft"`, `"item"` (l'item dans sa boîte) ou `"item+craft"` (la boîte à gauche de la recipe) |
 | `item_box_gap` | Pixels entre la boîte et la recipe de `"item+craft"`, négatif pour dessiner la recipe sur la boîte |
+| `content_offset` | Pixels déplaçant toutes les pages vers la droite et le bas, `[x, y]` avec `y` en lignes de texte entières (9 pixels), pour un livre plus grand que celui par défaut |
 | `use_dialog` | `1` dialog plus un item `manual` qui l'ouvre (recommandé), `2` dialog seul |
 
 Les images de glyphes générées sont mises en cache dans le dossier `.beet_cache` de beet. Les rendus d'items vivent dans `iso_renders_path`, plus haut.

@@ -5,6 +5,7 @@ from stewbeet import (
 	BakedText,
 	ButtonLayout,
 	CategoryBrowserPage,
+	CategoryPage,
 	CraftingShapedRecipe,
 	CustomPage,
 	Ingr,
@@ -72,8 +73,8 @@ def main() -> None:
 		after="welcome",
 	)
 
-	# 2b) A texture past 256 pixels, too big for one glyph, is cut into tiles by itself, like book_texture in 3b.
-	#     The displayed width follows the image ratio, here 1024x256 at glyph_height=32 gives 128 pixels.
+	# 2b) A texture past 256 pixels is cut into tiles by itself: 1024x256 at glyph_height=32 is drawn 128 pixels wide.
+	#     Its book is taller than book.png (256x282 is drawn 330 pixels tall), and the body is padded to it so it is not cut.
 	manual.insert_page(
 		TexturePage(
 			anchor="banner",
@@ -84,6 +85,7 @@ def main() -> None:
 			],
 			body=[{"text": "\n\n\n\n\nThis 1024x256 texture is cut into glyph tiles.", "color": "black"}],
 			glyph_height=32,
+			book_texture=Image.open(f"{textures_folder}/manual/a_custom_book_page.png").resize((256, 282), Image.Resampling.NEAREST),
 		),
 		after="credits",
 	)
@@ -95,7 +97,7 @@ def main() -> None:
 			# The side grid starts 4 lines lower and 10 pixels left of the main grid, then offset moves both right and down.
 			page.button_layout = ButtonLayout(
 				columns=4, max_buttons=42, position="after_recipe",
-				side_grid=SideGrid(count=6, columns=2, gap=10, lines=4), offset=(7, 36),
+				side_grid=SideGrid(count=6, columns=2, gap=10, lines=4), offset=(9, 36),
 			)
 	manual.on_item_page(change_button_layout_for_steel_ingot)
 
@@ -146,14 +148,16 @@ def main() -> None:
 			page.main_craft = furnace
 	manual.on_item_page(show_vanilla_crafts)
 
-	# 3d) The category browser is not an item page, so on_item_page never sees it: reach it by its anchor once the pages exist.
-	#     Its grid takes a number of columns and moves right and down like the box and the recipe of an item page.
+	# 3d) Every page takes content_offset (pixels right, whole lines down) for a bigger book texture; beet.yml sets it for all.
+	#     The category pages are not item pages, so on_item_page never sees them: reach them once the pages exist.
 	@manual.on(Phase.PREPARED)
-	def tweak_category_browser(m: Manual) -> None: # pyright: ignore[reportUnusedFunction]
+	def tweak_category_pages(m: Manual) -> None: # pyright: ignore[reportUnusedFunction]
 		browser = m.get_page("category_browser")
 		if isinstance(browser, CategoryBrowserPage):
 			browser.columns = 3
-			browser.content_offset = (10, 9)
+		for page in m.pages:
+			if isinstance(page, (CategoryBrowserPage, CategoryPage)):
+				page.content_offset = (10, 9)
 
 	# 4) Phase hook: edit one specific item's page once the default pages exist.
 	#    Hooks run during manual creation, so get_page_for_item() returns a real page here.

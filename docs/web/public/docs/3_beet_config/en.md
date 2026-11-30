@@ -317,6 +317,7 @@ manual:
     showcase_image: 3
     item_layout: "craft"
     item_box_gap: 4
+    content_offset: [0, 0]
     use_dialog: 1
 ```
 
@@ -334,6 +335,7 @@ manual:
 | `showcase_image` | `0` off, `1` manual items only, `2` all custom items, `3` both (recommended) |
 | `item_layout` | What an item page shows: `"craft"`, `"item"` (the item in its box) or `"item+craft"` (the box left of the recipe) |
 | `item_box_gap` | Pixels between the box and the recipe of `"item+craft"`, negative to draw the recipe over the box |
+| `content_offset` | Pixels moving every page right and down, `[x, y]` with `y` in whole lines of text (9 pixels), for a book texture bigger than the default |
 | `use_dialog` | `1` dialog plus a `manual` item that opens it (recommended), `2` dialog only |
 
 Generated glyph images are cached in beet's `.beet_cache` folder. Item renders live in `iso_renders_path`, above.

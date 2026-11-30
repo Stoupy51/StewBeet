@@ -41,6 +41,7 @@ Set in `beet.yml` under `meta.stewbeet.manual`:
 | `showcase_image`    | `int`           | `3`                  | `0` off, `1` manual items, `2` all items, `3` both                       |
 | `item_layout`       | `str`           | `"craft"`            | What an item page shows: `"craft"`, `"item"` or `"item+craft"`, see below  |
 | `item_box_gap`      | `int`           | `4`                  | Pixels between the item's box and the recipe of `"item+craft"`           |
+| `content_offset`    | `[x, y]`        | `[0, 0]`             | Pixels moving every page right and down, for a bigger book texture      |
 | `debug_mode`        | `bool`          | `false`              | Draws a grid overlay to debug the layout                                 |
 | `json_dump_path`    | `str`           | `""`                 | Optional debug dump of the rendered pages                                |
 
@@ -60,7 +61,7 @@ def change_steel_ingot(page: ItemPage, manual: Manual) -> None:
 manual.on_item_page(change_steel_ingot)
 ```
 
-To lay a page out over a custom `book_texture`, `ItemPage.content_offset = (x, y)` moves the box and the recipe together, `x` to the pixel and `y` in whole lines of text (9 pixels). `ItemPage.box_offset` moves the box alone down, or up when negative, to the pixel. The box keeps its tooltip over every line it covers.
+To lay a page out over a bigger `book_texture`, `content_offset = (x, y)` moves a whole page, of any type, `x` to the pixel and `y` in whole lines of text (9 pixels). `content_offset` in `beet.yml` moves every page at once, and the value set on a page replaces it. A `RawPage`, laid out by hand, follows only its own value. A component nested in a list moves as one block, so keep the lines you want centered together as separate components or strings. The dialog body is 140 pixels wide and a line wraps once its width plus a positive `x` passes it, so a row of six wiki buttons (138 pixels) takes a negative `x` or none. `ItemPage.box_offset` moves the box alone down, or up when negative, to the pixel. The box keeps its tooltip over every line it covers.
 
 `ItemPage.show_result = False` draws a crafting grid without its result slot, for a page whose box already shows the result. The grid stays centered on its own and only works in high resolution.
 
@@ -137,7 +138,7 @@ To lay a page out with fonts by hand (negative offsets, several images side by s
 
 ### Per-page book background and home button
 
-Every page (any `Page` subclass) accepts `book_texture` to replace the book background (`book.png`) and `home_texture` to replace the home button (`home.png`) on that page only, for example a closed book on the first page. Both take a ready PIL image, or a path resolved as a project path first, then against the templates folder, so a filename from your `manual_overrides` folder works. `template_path(filename)` returns the effective path of a bundled or overridden template asset. A book texture is drawn as wide as `book.png`, so an image taller than wide draws a taller book.
+Every page (any `Page` subclass) accepts `book_texture` to replace the book background (`book.png`) and `home_texture` to replace the home button (`home.png`) on that page only, for example a closed book on the first page. Both take a ready PIL image, or a path resolved as a project path first, then against the templates folder, so a filename from your `manual_overrides` folder works. `template_path(filename)` returns the effective path of a bundled or overridden template asset. A book texture is drawn as wide as `book.png`, so an image taller than wide draws a taller book, and the page body is padded to its height so the bottom is not cut.
 
 ```python
 from stewbeet import CustomPage, Mem, Phase, get_manual
@@ -255,14 +256,16 @@ def tidy_buttons(m):
 
 ### Lay out the category browser
 
-`on_item_page` only sees item pages. The category browser is reached by its anchor, once the default pages exist. `CategoryBrowserPage.columns` sets the cells per row (`max_items_per_row` by default) and `content_offset = (x, y)` moves the grid, `x` to the pixel and `y` in whole lines of text. `book_texture` and `home_texture` work as on any page.
+`on_item_page` only sees item pages. The category browser and the category pages are reached once the default pages exist, the browser by its anchor. `CategoryBrowserPage.columns` sets its cells per row (`max_items_per_row` by default, which the category pages follow). `content_offset`, `book_texture` and `home_texture` work as on any page.
 
 ```python
 @manual.on(Phase.PREPARED)
 def browser_layout(m):
     browser = m.get_page("category_browser")
     browser.columns = 3
-    browser.content_offset = (10, 9)
+    for page in m.pages:
+        if isinstance(page, (CategoryBrowserPage, CategoryPage)):
+            page.content_offset = (10, 9)
 ```
 
 ### Choose the main recipe of an item page

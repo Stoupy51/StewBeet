@@ -15,7 +15,6 @@ from stouputils.lazy import ALWAYS_LAZY
 __lazy_modules__ = ALWAYS_LAZY
 
 import copy
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, cast
 
@@ -39,6 +38,7 @@ from ..glyphs import (
 from ..recipes import WikiButtonRender, convert_shapeless_to_shaped
 from ..refs import PageRef
 from .base import Page
+from .layout import LINE_HEIGHT, moved, wrap_lines
 
 if TYPE_CHECKING:
 	from ..manual import Manual
@@ -49,9 +49,6 @@ BOX_ADVANCE: int = 41
 
 BOX_HEIGHT: int = 40
 """ Pixels of the item's box, which hangs from the top of its line when ``box_offset`` is 0. """
-
-LINE_HEIGHT: int = 9
-""" Pixels between two lines of dialog text, Minecraft's font line height. """
 
 LINE_BASELINE: int = 7
 """ Pixels from the top of a line of text to its baseline, where a glyph of ascent 0 starts. """
@@ -85,8 +82,6 @@ class ItemPage(Page):
 	""" Whether a crafting grid shows its result slot, False when the page shows the result elsewhere (high resolution only). """
 	box_offset: int = 0
 	""" Pixels moving the box down, negative to move it up, without moving the recipe beside it. """
-	content_offset: tuple[int, int] = (0, 0)
-	""" Pixels moving the box and the recipe right and down: x exactly, y in whole lines of text (9 pixels), rounded. """
 	buttons: list[WikiButtonRender] = field(default_factory=list[WikiButtonRender])
 	""" The wiki buttons rendered on the page (populated during :meth:`build`). """
 	extra_buttons: list[WikiButtonRender] = field(default_factory=list[WikiButtonRender])
@@ -111,7 +106,7 @@ class ItemPage(Page):
 		""" Render the main recipe (or single-item box) followed by the wiki-button grid. """
 		name = self.item_id or self.anchor
 		obj = manual.object_for(name)
-		content: list[TextComponent] = self.main_content(manual, name)
+		content: list[TextComponent] = self.laid_out_content(manual, name)
 
 		# End of the main craft content: ButtonLayout.position == "after_recipe" inserts here
 		recipe_end: int = len(content)
@@ -141,14 +136,6 @@ class ItemPage(Page):
 		if isinstance(content[0], dict):
 			content[0] = {**content[0], "shadow_color": [0,0,0,0]}
 		return content
-
-	def main_content(self, manual: Manual, name: str) -> list[TextComponent]:
-		""" The content of :meth:`laid_out_content` moved by ``content_offset``.
-
-		content[0] sets the manual font and content[1] is the title, so the lines to move start at content[2].
-		"""
-		content: list[TextComponent] = self.laid_out_content(manual, name)
-		return [*content[:2], *self.moved(manual, content[2:], self.content_offset)]
 
 	def laid_out_content(self, manual: Manual, name: str) -> list[TextComponent]:
 		""" The page's main craft, the item alone in its box, or the box left of the craft, as the layout asks. """
@@ -202,7 +189,7 @@ class ItemPage(Page):
 		}
 		box_lines[0] = [space(-width), {**hover, "text": box}, space(gap)] if 0 in lines else [space(-width) + box + space(gap)]
 
-		return [*craft[:2], *self.wrap_lines(craft[2:], lambda line: box_lines.get(line, []), space(-width))]
+		return [*craft[:2], *wrap_lines(craft[2:], lambda line: box_lines.get(line, []), space(-width))]
 
 	def box_hover_lines(self) -> list[int]:
 		""" The lines, counted from the box's own, that the box covers over half of, each one carrying the item's tooltip.
@@ -217,38 +204,6 @@ class ItemPage(Page):
 			line for line in range((top + BOX_HEIGHT) // LINE_HEIGHT + 1)
 			if min(LINE_HEIGHT * (line + 1), top + BOX_HEIGHT) - max(LINE_HEIGHT * line, top) > LINE_HEIGHT / 2
 		]
-
-	@staticmethod
-	def moved(manual: Manual, parts: list[TextComponent], offset: tuple[int, int]) -> list[TextComponent]:
-		""" The parts moved right by ``offset[0]`` pixels and down by ``offset[1]`` pixels rounded to whole lines of text.
-
-		The spaces opening and closing every line cancel out, so the dialog centers each line as before and the move stays exact.
-		"""
-		x, y = offset
-		if x:
-			space = manual.glyphs.add_space
-			parts = ItemPage.wrap_lines(parts, lambda _line: [space(x)], space(-x))
-		return ["\n" * round(y / LINE_HEIGHT), *parts] if y else parts
-
-	@staticmethod
-	def wrap_lines(parts: list[TextComponent], starts: Callable[[int], list[TextComponent]], end: str) -> list[TextComponent]:
-		""" The parts with ``starts(n)`` opening their line ``n`` and ``end`` closing every line.
-
-		>>> ItemPage.wrap_lines(["a\\nb", {"text": "c"}], lambda line: [f"<{line}"], ">")
-		['<0', 'a', '>\\n', '<1', 'b', {'text': 'c'}, '>']
-		"""
-		content: list[TextComponent] = list(starts(0))
-		line: int = 0
-		for part in parts:
-			pieces: list[TextComponent] = list(part.split("\n")) if isinstance(part, str) else [part]
-			for index, piece in enumerate(pieces):
-				if index > 0:
-					line += 1
-					content += [end + "\n", *starts(line)]
-				if piece:
-					content.append(piece)
-		content.append(end)
-		return content
 
 	def box_glyph(self, manual: Manual, name: str) -> tuple[str, JsonDict]:
 		""" The glyph of the item in its box, hanging below its line, and the blank component showing the item's tooltip over it. """
@@ -416,7 +371,7 @@ class ItemPage(Page):
 			self.render_button_grid(grid, buttons, layout)
 		else:
 			grid = self.side_by_side_grid(buttons, layout.columns, layout.side_grid, manual)
-		return self.moved(manual, grid, layout.offset)
+		return moved(manual, grid, layout.offset, manual_font_inherited=True)
 
 	def render_button_grid(self, content: list[TextComponent], buttons: list[WikiButtonRender], layout: ButtonLayout) -> None:
 		""" Lay buttons into a grid, duplicating each line for the 2-row hover trick (ported). """

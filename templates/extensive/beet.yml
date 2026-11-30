@@ -187,6 +187,9 @@ meta:
             item_layout: "craft"
             # Pixels between the box and the recipe of "item+craft", negative to draw the recipe over the box.
             item_box_gap: 4
+            # Pixels moving every page right and down for a book texture bigger than the default: [x, y], y in whole lines of text (9 pixels).
+            # A page sets its own content_offset to replace it, see manual_customization.py.
+            content_offset: [0, 0]
             # Dialog-first manual (ingame_manual). 1 = dialog + manual item, 2 = dialog only (no item).
             use_dialog: 1
 

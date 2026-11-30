@@ -33,6 +33,8 @@ class RawPage(Page):
 	"""
 	content: list[TextComponent] = field(default_factory=list[TextComponent])
 	""" The ready-made dialog body, deep-copied at build time. """
+	content_offset: tuple[int, int] | None = (0, 0)
+	""" Not moved unless set, since the content is placed by hand and ``ManualConfig.content_offset`` would shift it. """
 
 	def build(self, manual: Manual) -> list[TextComponent]:
 		""" Return a deep copy of ``content`` (so later passes cannot mutate the original). """
