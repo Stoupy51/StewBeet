@@ -19,7 +19,9 @@ const FONT_PATH: string = join(import.meta.dir, '..', 'node_modules', '@fontsour
 
 /** One turn of the spark, in seconds: the GIF loops on it, and the 0.8 s flow fits it four times. */
 const LOOP_SECONDS = 3.2;
-const FPS = 20;
+const FPS = 60;
+/** A GIF delay is a count of hundredths of a second, so 60 fps is not representable and the file would triple. */
+const GIF_FPS = 20;
 
 const BROWSER_CANDIDATES: string[] = [
     process.env.CHROME_PATH ?? '',
@@ -57,7 +59,7 @@ function writeLoop(still: string, name: string): void {
         screenshot(frameAt(still, index / FPS), join(frames, `${String(index).padStart(3, '0')}.png`), 1);
     }
     const input = ['-framerate', String(FPS), '-i', join(frames, '%03d.png')];
-    Bun.spawnSync([ffmpeg!, '-y', '-loglevel', 'error', ...input, '-vf', 'split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none', '-loop', '0', join(OUTPUT_DIR, `${name}.gif`)]);
+    Bun.spawnSync([ffmpeg!, '-y', '-loglevel', 'error', ...input, '-vf', `fps=${GIF_FPS},split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none`, '-loop', '0', join(OUTPUT_DIR, `${name}.gif`)]);
     Bun.spawnSync([ffmpeg!, '-y', '-loglevel', 'error', '-stream_loop', '3', ...input, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', join(OUTPUT_DIR, `${name}.mp4`)]);
     rmSync(frames, { recursive: true });
 }
