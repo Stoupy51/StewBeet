@@ -88,6 +88,28 @@ uv run stewbeet build
 
 `build/` contient votre datapack et votre resource pack, avec un `pack.mcmeta` écrit pour la version `minecraft` définie dans `beet.yml`. Si vous avez gardé un `pyproject.toml` à vous, celui du template a été ignoré : ajoutez `stewbeet` à ses dépendances, ou compilez avec `uvx stewbeet build`.
 
+## Optionnel : écrire le datapack en Python
+
+Par défaut, votre `data/` est déplacé tel quel. `--python` va plus loin et écrit les functions, les tags et les fichiers JSON (advancements, loot tables, predicates, recipes...) sous forme d'appels StewBeet, un fichier Python par dossier, pour pouvoir en générer et en partager des parties depuis le code.
+
+```bash
+uvx stewbeet migrate minimal --python
+```
+
+<img src="/img/migration/migrate-python.svg" alt="stewbeet migrate sur Incendium : après les confirmations, ses 2 314 functions et ses 908 fichiers JSON et tags deviennent du Python, ses 381 structures et 22 autres fichiers sont copiés, et stewbeet build redonne les 3 625 fichiers." width="1280" height="720">
+
+Sans le flag, la commande demande. Elle demande toujours confirmation, puisque `data/` est remplacé par les fichiers Python et qu'on ne peut pas revenir en arrière : **faites une sauvegarde de votre pack avant.** `--yes` passe les questions mais ne convertit rien sans `--python`, et `--dry-run` montre ce qui serait écrit sans rien demander.
+
+- **Un dossier devient un fichier du même nom.** `data/mypack/function/zoom/` devient `src/functions/zoom.py`. Un dossier qui a des sous-dossiers, ou plus de 40 instructions, devient un package.
+- **`{ns}` et `v{version}` remplacent votre namespace et votre dossier `v1.2.3`**, pour que le code suive l'`id` et la `version` que la migration met dans `beet.yml`.
+- **Les fichiers worldgen** (structures, template pools, biomes, dimensions) sont convertis aussi. beet ne les charge que via `beet.contrib.worldgen`, que la migration ajoute à `require` dans `beet.yml`, avec ou sans `--python`.
+- **Les fichiers binaires** (`.nbt` de structures) sont copiés dans `src/data/` tels quels. **Les fichiers d'un type pour lequel beet n'a pas de registre**, comme les dossiers d'un mod, vont dans `src/extra/`, et `src/generate.py` les ajoute au pack compilé avec une courte fonction. Il en va de même des fichiers dont le nom n'est pas une resource location valide et des functions qui ne sont pas en UTF-8.
+- **Chaque fichier de `data/` est converti, copié ou ignoré**, et le plan affiche le nombre de chacun.
+- **Le JSON est écrit de façon compacte** : tout ce qui tient sur 100 colonnes passe sur une seule ligne, et seul le premier niveau d'un fichier est toujours déroulé, une entrée par ligne.
+- **Un pack construit par StewBeet** ne garde que ce que son auteur a écrit : les tags de load, les vérifications de dépendances et les libs embarquées sont réécrits par StewBeet. Le plan liste les fichiers qu'il écarte des autres namespaces. Migrez-le sur `basic`, le template qui met cela en place.
+- **Certains packs sont refusés.** Deux dossiers qui seraient écrits dans le même fichier Python (`a-b/` et `a_b/`), un dossier de plus de 40 fichiers avec un sous-dossier `part_1`, un lien symbolique dans `data/`, ou un pack sans namespace autre que `minecraft`. Rien n'est modifié.
+- **Les loot tables restent longues en Python.** Un pack avec des centaines de loot tables d'items donne des fichiers de milliers de lignes : gardez-les en données avec la migration par défaut.
+
 ## Avant et après
 
 L'exemple ci-dessus, migré sur `basic` :

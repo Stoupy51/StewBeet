@@ -8,6 +8,7 @@ import { SITE_ORIGIN } from '../utils/pageMeta';
 import type { Language } from '../context/LanguageContext';
 
 const STACK = `${SITE_ORIGIN}/img/stack/stewbeet-stack`;
+const MIGRATION = `${SITE_ORIGIN}/img/migration/migrate-python`;
 /** The manual GIF weighs 16 MB, so it stays out of the site image and is served from the repository. */
 const MANUAL_GIF = 'https://raw.githubusercontent.com/Stoupy51/StewBeet/main/docs/plugins/img/ingame_manual.gif';
 
@@ -33,6 +34,17 @@ const MEDIA: MediaItem[] = [
             { label: 'PNG FR light', url: `${STACK}.fr.light.png` },
             { label: 'SVG EN', url: `${STACK}.en.dark.svg` },
             { label: 'SVG FR', url: `${STACK}.fr.dark.svg` },
+        ],
+    },
+    {
+        title: { en: 'Migrating a datapack to Python', fr: 'Migrer un datapack en Python' },
+        text: { en: 'stewbeet migrate --python on Incendium: 3,625 files converted, then rebuilt. The MP4 plays in Discord, the SVG animates on the web.', fr: 'stewbeet migrate --python sur Incendium : 3 625 fichiers convertis, puis reconstruits. Le MP4 se joue sur Discord, le SVG s\'anime sur le web.' },
+        preview: `${MIGRATION}.dark.png`,
+        files: [
+            { label: 'MP4', url: `${MIGRATION}.mp4` },
+            { label: 'PNG', url: `${MIGRATION}.dark.png` },
+            { label: 'PNG light', url: `${MIGRATION}.light.png` },
+            { label: 'SVG', url: `${MIGRATION}.svg` },
         ],
     },
     {

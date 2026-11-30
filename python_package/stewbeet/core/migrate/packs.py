@@ -38,7 +38,8 @@ class FoundPack:
 		has_data, has_assets = (folder / "data").is_dir(), (folder / "assets").is_dir()
 		if not mcmeta_path.is_file() or not (has_data or has_assets):
 			return None
-		mcmeta: JsonDict = json.loads(mcmeta_path.read_text(encoding="utf-8"))
+		# Minecraft reads a pack.mcmeta that has a BOM or stray text after the object, so the migration does too
+		mcmeta: JsonDict = json.JSONDecoder().raw_decode(mcmeta_path.read_text(encoding="utf-8").lstrip("\ufeff").lstrip())[0]
 		return FoundPack(root=folder, has_data=has_data, has_assets=has_assets, mcmeta=mcmeta)
 
 	@property

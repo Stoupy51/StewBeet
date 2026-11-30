@@ -95,9 +95,14 @@ def generate_custom_records(
 
 
 def records_to_generate(records: dict[str, str] | str | None, records_folder: str) -> dict[str, str]:
-	""" Record id to sound file: the given mapping, or every sound of the records folder for None, "auto" or "all". """
+	""" Record id to sound file: the given mapping, or every sound of the records folder for None, "auto" or "all".
+
+	A project without a records folder, a datapack alone for instance, has no records.
+	"""
 	if records and records not in ("auto", "all"):
 		return records  # pyright: ignore[reportReturnType]
+	if not os.path.isdir(records_folder):
+		return {}
 	songs: list[str] = [x for x in sorted(os.listdir(records_folder)) if x.endswith((".ogg",".wav"))]
 	return {clean_record_name(file): file for file in songs}
 
