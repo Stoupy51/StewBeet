@@ -15,6 +15,9 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
+import stouputils as stp
+from beet import run_beet
+
 from .packs import FoundPack
 from .to_python import PythonSources, classify, contrib_plugins, convert_datapack
 
@@ -32,6 +35,9 @@ resource_pack:
     load: ["src"]
 """
 """ Appended to a template's beet.yml that only builds a datapack, when a resource pack is migrated. """
+
+BOLT_REQUIRE: re.Pattern[str] = re.compile(r"^[ ]*-[ ]*[\"']?bolt[\"']?[ ]*\r?\n", re.MULTILINE)
+""" The line of a beet.yml `require` list that loads bolt. """
 
 
 # Classes
@@ -271,6 +277,11 @@ def plan_config(
 		text = add_require_plugin(text, plugin)
 		changes.append(f"require: {plugin} added, the pack has files only it loads")
 
+	if datapack and BOLT_REQUIRE.search(text) and not builds(datapack.root, ["bolt", *plugins]) and builds(datapack.root, [*plugins]):
+		text = BOLT_REQUIRE.sub("", text)
+		changes.append("require: bolt removed")
+		warnings.append("The pack builds without bolt but not with it, so bolt left beet.yml: add it back if you write bolt code")
+
 	missing: list[tuple[str, str]] = []
 	if sources:
 		text, missing, python_changes, python_warnings = plan_python_config(text, sources)
@@ -292,6 +303,16 @@ def plan_config(
 		text = text.rstrip() + "\n" + RESOURCE_PACK_CONFIG
 		changes.append("resource_pack: added, the template only builds a datapack")
 	return WriteConfig(text, tuple(changes)), warnings
+
+
+def builds(root: Path, require: list[str]) -> bool:
+	""" Whether the datapack at `root` builds with these plugins and mecha, as the template's pipeline runs it. """
+	stp.info(f"Checking that the pack builds with {', '.join(require) or 'no plugin'}...")
+	try:
+		with run_beet({"require": require, "data_pack": {"load": [str(root)]}, "pipeline": ["mecha"]}):
+			return True
+	except Exception:
+		return False
 
 
 def plan_python_config(text: str, sources: PythonSources) -> tuple[str, list[tuple[str, str]], list[str], list[str]]:
