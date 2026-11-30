@@ -6,8 +6,8 @@
 <meta property="og:type" content="website" />
 <meta property="og:url" content="modules/stewbeet.plugins.auto.scoreboard_constants.html" />
 <meta property="og:site_name" content="StewBeet" />
-<meta property="og:description" content="Writes the set commands of every scoreboard constant the project uses into the load function. silent:" />
-<meta name="description" content="Writes the set commands of every scoreboard constant the project uses into the load function. silent:" />
+<meta property="og:description" content="Writes the set commands of every scoreboard constant the project uses into the secondary load function. silent:" />
+<meta name="description" content="Writes the set commands of every scoreboard constant the project uses into the secondary load function. silent:" />
 <title>scoreboard_constants - StewBeet</title><link rel="icon" href="https://raw.githubusercontent.com/Stoupy51/StewBeet/refs/heads/main/docs/stewbeet_1024x1024.png"><link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="🖋️ text_renders" href="stewbeet.plugins.auto.text_renders.html"><link rel="prev" title="🌐 lang_file" href="stewbeet.plugins.auto.lang_file.html"><script data-cfasync="false">(function(){
     const m = localStorage.getItem("breeze-mode") || "dark";
     const d = document.documentElement.dataset;
@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stewbeet/switcher.json"
-    data-current="3.18.2"
+    data-current="3.19.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>3.18.2</span>
+    <span>3.19.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -313,12 +313,13 @@
   </div>
 </div><section id="module-stewbeet.plugins.auto.scoreboard_constants">
 <span id="scoreboard-constants"></span><h1><span class="bz-emoji">🔢</span> scoreboard_constants<a class="headerlink" href="#module-stewbeet.plugins.auto.scoreboard_constants" title="Link to this heading">#</a></h1>
-<p>Writes the set commands of every scoreboard constant the project uses into the load function.</p>
+<p>Writes the set commands of every scoreboard constant the project uses into the secondary load function.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="stewbeet.plugins.auto.scoreboard_constants.beet_default">
 <span class="sig-name descname"><span class="pre">beet_default</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Context</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/auto/scoreboard_constants.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.auto.scoreboard_constants.beet_default" title="Link to this definition">#</a></dt>
 <dd><p>Main entry point for the scoreboard constants plugin.
-This plugin looks for all usage of scoreboard constants in the project and generates their set commands in the load function.</p>
+This plugin looks for all usage of scoreboard constants in the project
+and generates their set commands in the secondary load function, right after the score is created.</p>
 <p>Pattern is <code class="docutils literal notranslate"><span class="pre">#{integer}</span> <span class="pre">{ctx.project_id}.data</span></code></p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -413,5 +414,5 @@ This plugin looks for all usage of scoreboard constants in the project and gener
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=bbd8e9cb"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=56e6d702"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>
