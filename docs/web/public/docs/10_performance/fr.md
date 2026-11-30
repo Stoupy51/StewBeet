@@ -19,7 +19,7 @@ data modify storage {ns}:main output set from entity {display} item
 """)
 ```
 
-`persistent_item_display(name)` ajoute à la function de chargement un `forceload add` du chunk à `FORCELOAD_BLOCK` (x -30000000, z 1600, partagé avec Bookshelf, Furnace NBT Recipes, et d'autres) et un `execute unless entity <uuid> run summon` de l'entité, une fois par nom.
+`persistent_item_display(name)` ajoute à la function de chargement un `execute in minecraft:overworld run forceload add` du chunk à `FORCELOAD_BLOCK` (x -30000000, z 1600, partagé avec Bookshelf, Furnace NBT Recipes, et d'autres) et un `execute in minecraft:overworld unless entity <uuid> run summon` de l'entité, une fois par nom.
 L'UUID est dérivé de l'id du projet et du nom, donc il ne change jamais d'un build à l'autre et deux projets n'en partagent jamais un. La function unload tue l'entité, et laisse le forceload aux autres packs qui utilisent ce chunk.
 
 La position d'exécution reste celle de l'appelant : `execute as <uuid>` change `@s`, pas `~ ~ ~`.

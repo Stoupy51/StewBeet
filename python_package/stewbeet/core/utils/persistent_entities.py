@@ -19,6 +19,8 @@ def persistent_item_display(name: str) -> str:
 	a UUID selector is a direct lookup, and the entity is never created twice. The UUID depends only on
 	the project id and the name, and the unload function kills the entity.
 
+	Both commands run in the overworld, because a load runs in the dimension of the world spawn.
+
 	Args:
 		name: Unique within the project, ex: "pulverizer_recipe".
 	Returns:
@@ -26,9 +28,9 @@ def persistent_item_display(name: str) -> str:
 	"""
 	uuid = uuid5(NAMESPACE_URL, f"{Mem.ctx.project_id}:{name}")
 	x, z = FORCELOAD_BLOCK
-	forceload: str = f"forceload add {x} {z}"
+	forceload: str = f"execute in minecraft:overworld run forceload add {x} {z}"
 	summon: str = (
-		f"execute unless entity {uuid} run summon minecraft:item_display {x} 0 {z} "
+		f"execute in minecraft:overworld unless entity {uuid} run summon minecraft:item_display {x} 0 {z} "
 		f'{{UUID:uuid("{uuid}"),Tags:["smithed.entity","smithed.strict"],view_range:0f}}'
 	)
 	write_load_file(f"\n# Chunk of the persistent utility entities\n{forceload}\n", condition=lambda load: forceload not in load)
