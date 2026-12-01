@@ -11,7 +11,7 @@
     "test": "bun test",
     "my_server": "bun server.tsx",
     "stack-diagram": "bun scripts/build-stack-diagram.ts",
-    "migration-video": "bun scripts/render-animation.ts public/img/migration/migrate-python.svg public/img/migration/migrate-python.mp4 --fps 60 --loops 2",
+    "migration-video": "bun scripts/render-animation.ts public/img/migration/migrate-python.svg public/img/migration/migrate-python.mp4 --fps 60",
     "preview": "vite preview"
   },
   "dependencies": {
