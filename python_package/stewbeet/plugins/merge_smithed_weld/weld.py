@@ -370,6 +370,7 @@ def weld_pack_types(ctx: Context, pack_types: tuple[str, ...]) -> None:
 		merges[task.destination] = [task.signature, written.st_size, written.st_mtime_ns]
 		return None
 
+	logging.getLogger("weld").setLevel(logging.WARNING)
 	with Muffle(mute_stderr=True, replay_on_error=True, error_log_level=logging.ERROR, watch_loggers=["weld"]):
 		failures: list[Exception | None] = stp.multithreading(run_weld_task, tasks, max_workers=len(tasks))
 	cache.json["merges"] = merges
