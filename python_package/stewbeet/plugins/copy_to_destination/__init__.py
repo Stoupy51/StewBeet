@@ -11,6 +11,7 @@ import hashlib
 import os
 import posixpath
 import shutil
+from collections import Counter
 from dataclasses import dataclass, field
 
 import stouputils as stp
@@ -238,7 +239,12 @@ def _run_copy_tasks(ctx: Context, tasks: list[CopyTask]) -> CopyReport:
 	pending_remote: list[CopyTask] = [t for t in remote_tasks if not is_up_to_date(t)]
 	report.skipped = len(remote_tasks) - len(pending_remote)
 
-	runnable: list[CopyTask] = [t for t in tasks if not is_sftp_path(t.dst)] + pending_remote
+	local_tasks: list[CopyTask] = [t for t in tasks if not is_sftp_path(t.dst)]
+	missing_local_dirs = Counter(d for t in local_tasks if not os.path.exists(d := os.path.dirname(t.dst)))
+	for directory, count in missing_local_dirs.items():
+		stp.warning(f"Destination directory '{directory}' does not exist. Skipped {count} file(s).")
+
+	runnable: list[CopyTask] = [t for t in local_tasks if os.path.dirname(t.dst) not in missing_local_dirs] + pending_remote
 	if not runnable:
 		return report
 
@@ -309,12 +315,6 @@ def _copy_local(src: str, dst: str, max_retries: int = 10, delay: float = 1.0) -
 	# Delete the destination file if it exists (optional, best effort)
 	with contextlib.suppress(OSError):
 		os.remove(dst)
-
-	# Ensure the destination directory exists
-	dest_dir: str = os.path.dirname(dst)
-	if not os.path.exists(dest_dir):
-		stp.warning(f"Destination directory '{dest_dir}' does not exist. Cannot copy file '{src}'.")
-		return False
 
 	stp.retry(shutil.copy, exceptions=PermissionError, max_attempts=max_retries, delay=delay)(src, dst)
 	return True
