@@ -14,6 +14,7 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 import contextlib
+import logging
 import os
 import posixpath
 import threading
@@ -153,6 +154,9 @@ class SftpConnection:
 		"""
 		try:
 			import paramiko  # Local import: pulls in cryptography, useless for local-only destinations
+
+			# Its transport thread logs the authentication through beet's console handler, which fails on the stdout the main thread has closed by then
+			logging.getLogger("paramiko").setLevel(logging.WARNING)
 
 			# With a password in hand, skip paramiko's key hunt: it decrypts every ~/.ssh key and burns a
 			# failed publickey round trip before falling back to the password anyway.
