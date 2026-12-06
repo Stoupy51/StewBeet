@@ -37,6 +37,12 @@ DOWNLOAD_ATTEMPTS: int = 4
 DOWNLOAD_DELAY: float = 2.0
 """ Seconds before the second attempt, doubling from there, so a throttled API gets 2s, 4s and 8s to calm down. """
 
+JSON_MAX_AGE: int = 300
+""" Seconds a cached version list stays fresh. Past that it is fetched again, so a release published on Modrinth/Smithed
+is picked up within minutes, while builds run back to back never hit the network for it.
+Only these small JSON listings are refreshed: the zips are keyed by their own URL, which changes with every release.
+"""
+
 TRANSIENT_STATUS: frozenset[int] = frozenset({408, 425, 429, 500, 502, 503, 504})
 """ HTTP statuses worth another attempt: throttling, and the server side failures that clear on their own. """
 
@@ -59,6 +65,9 @@ which on Windows means one thread deleting or writing the file another still hol
 
 DOWNLOAD_LOCKS_GUARD: Lock = Lock()
 """ Guards DOWNLOAD_LOCKS itself, filled from the resolver threads. """
+
+REFRESH_WARNED: dict[str, bool] = {}
+""" Set under the "warned" key once a refresh failed, so an offline build reports it once instead of once per library. """
 
 HTTP_HINTS: dict[int, str] = {
 	400: "malformed request",
@@ -265,10 +274,42 @@ def download_to_cache(ctx: Context, url: str, path: Path | None = None) -> Path:
 		return attempt_download(cache, url, target)
 
 
+def refresh_json(cache: Cache, url: str, path: Path) -> None:
+	""" Fetch the JSON at *url* again when its copy is older than ``JSON_MAX_AGE``, keeping that copy if the refresh fails.
+
+	This is a single attempt: retrying cannot help here because a copy is already available to fall back on,
+	and beet counts the first attempt as the refresh, so a retry would silently keep the stale file anyway.
+	"""
+	with download_lock(path):
+		previous: bytes = path.read_bytes()
+		try:
+			cache.download(url, path, headers=HEADERS, max_age=JSON_MAX_AGE)
+			json.loads(path.read_bytes())
+		except Exception as exc:
+			reason: str = (
+				describe_body(path.read_text(encoding="utf-8", errors="replace"))
+				if isinstance(exc, ValueError) else describe_network_error(url, exc)
+			)
+			path.write_bytes(previous)
+			with CONNECTIVITY_LOCK:
+				first: bool = not REFRESH_WARNED.get("warned", False)
+				REFRESH_WARNED["warned"] = True
+			if first:
+				stp.warning(
+					f"Could not refresh '{url}', using the copy cached earlier (other failed refreshes are not repeated): {reason}"
+				)
+
+
 def cached_json(ctx: Context, url: str) -> Any | None:
-	""" Download and parse a JSON document, reporting why it failed instead of a bare parsing error. """
+	""" Download and parse a JSON document, refreshed when older than ``JSON_MAX_AGE``, reporting why it failed. """
 	try:
-		path: Path = download_to_cache(ctx, url)
+		cache: Cache = ctx.cache["stewbeet"]
+		path: Path = cache.get_path(url)
+		if path.is_file():
+			refresh_json(cache, url, path)
+		else:
+			path = download_to_cache(ctx, url, path)
+			cache.update(path, max_age=JSON_MAX_AGE)  # Stamp the fresh download, else the next call would fetch it again
 	except Exception as exc:
 		stp.warning(f"Failed to fetch '{url}': {describe_network_error(url, exc)}")
 		return None

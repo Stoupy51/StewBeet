@@ -36,8 +36,10 @@ from .network import (
 	DOWNLOAD_LOCKS_GUARD as DOWNLOAD_LOCKS_GUARD,
 	HEADERS as HEADERS,
 	HTTP_HINTS as HTTP_HINTS,
+	JSON_MAX_AGE as JSON_MAX_AGE,
 	PROBE_TIMEOUT as PROBE_TIMEOUT,
 	PROBE_URLS as PROBE_URLS,
+	REFRESH_WARNED as REFRESH_WARNED,
 	SOCKET_HINTS as SOCKET_HINTS,
 	TLS_HINTS as TLS_HINTS,
 	TLS_WORKAROUND as TLS_WORKAROUND,
@@ -54,6 +56,7 @@ from .network import (
 	host_answers as host_answers,
 	internet_reachable as internet_reachable,
 	is_transient as is_transient,
+	refresh_json as refresh_json,
 	socket_hint as socket_hint,
 )
 from .official_libs import (
