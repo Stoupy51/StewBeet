@@ -13,7 +13,7 @@ network
 --------------
 
 .. automodule:: stewbeet.dependencies.network
-   :members: CONNECTIVITY, CONNECTIVITY_LOCK, DOWNLOAD_ATTEMPTS, DOWNLOAD_DELAY, DOWNLOAD_LOCKS, DOWNLOAD_LOCKS_GUARD, HEADERS, HTTP_HINTS, PROBE_TIMEOUT, PROBE_URLS, SOCKET_HINTS, TLS_HINTS, TLS_WORKAROUND, TRANSIENT_STATUS, TransientDownloadError, attempt_download, cached_json, cached_zip, connectivity_verdict, describe_body, describe_network_error, download_lock, download_to_cache, host_answers, internet_reachable, is_transient, socket_hint
+   :members: CONNECTIVITY, CONNECTIVITY_LOCK, DOWNLOAD_ATTEMPTS, DOWNLOAD_DELAY, DOWNLOAD_LOCKS, DOWNLOAD_LOCKS_GUARD, HEADERS, HTTP_HINTS, JSON_MAX_AGE, PROBE_TIMEOUT, PROBE_URLS, REFRESH_WARNED, SOCKET_HINTS, TLS_HINTS, TLS_WORKAROUND, TRANSIENT_STATUS, TransientDownloadError, attempt_download, cached_json, cached_zip, connectivity_verdict, describe_body, describe_network_error, download_lock, download_to_cache, host_answers, internet_reachable, is_transient, refresh_json, socket_hint
 
 official_libs
 --------------------------
