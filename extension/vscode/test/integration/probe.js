@@ -28,18 +28,14 @@ function virtualUriFor(py, blockIndex) {
 /** @param {vscode.TextDocument} py */
 function snapshot(py) {
   const open = [];
-  const diagnostics = [];
   for (let i = 0; i < 4; i++) {
     const uri = virtualUriFor(py, i);
     if (vscode.workspace.textDocuments.some(d => d.uri.toString() === uri.toString())) open.push(i);
-    const found = vscode.languages.getDiagnostics(uri) || [];
-    if (found.length > 0) diagnostics.push(`${i}: ${found.map(d => `${d.range.start.line}:${d.range.start.character}`).join(",")}`);
   }
   const ours = (vscode.languages.getDiagnostics(py.uri) || [])
     .filter(d => String(d.source || "").startsWith("stewbeet"));
   return {
     virtualDocsOpen: open,
-    virtualDiagnostics: diagnostics,
     onPython: ours.map(d => `${d.range.start.line}:${d.range.start.character} ${d.message.slice(0, 30)}`),
   };
 }

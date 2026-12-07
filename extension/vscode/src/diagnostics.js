@@ -166,10 +166,8 @@ let livePasses = 0;
  * on them as the author types.
  */
 async function collectLive() {
-  // Waking a document is a round trip to the server, and an edit arrives long before the last
-  // pass has finished. A skipped pass costs nothing: the wake it skipped makes the server
-  // report, and that reports back here as another change.
-  if (collectingSince && Date.now() - collectingSince < PASS_TIMEOUT_MS) return;
+  // Asked again rather than dropped: the running pass may have read a file before it changed.
+  if (collectingSince && Date.now() - collectingSince < PASS_TIMEOUT_MS) return scheduleLive({ wake: "none" });
   collectingSince = Date.now();
   livePasses++;
   const wake = wakeNext;

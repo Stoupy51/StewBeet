@@ -74,6 +74,34 @@ function nowAt(at, file = FILE) {
 
 // The edits
 
+test("Switch shop/display.py rewritten by an agent while open: the build after it is read as it stands", () => {
+  drift.clear();
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "stewbeet-drift-"));
+  const file = path.join(root, "display.py");
+  const disk = ["ns = id", "write_function(path, ok)", "write_function(path, error)"];
+  const lines = disk.slice();
+  /** What VS Code reports for a line inserted at `at`, `isDirty` false once the buffer is reloaded from disk. */
+  const insert = (/** @type {number} */ at, /** @type {string} */ text) => {
+    lines.splice(at, 0, text);
+    const range = { start: { line: at, character: 0 }, end: { line: at, character: 0 } };
+    drift.noteChanges(file, [{ range, text: `${text}\n` }],
+      { isDirty: false, getText: () => lines.join("\n"), lineCount: lines.length, lineAt: line => ({ text: lines[line] }) });
+  };
+  fs.writeFileSync(file, disk.join("\n"));
+  drift.noteOpen(file, { lineCount: lines.length, lineAt: line => ({ text: lines[line] }) });
+
+  // A first keystroke can be reported before the buffer is marked dirty, and disk still tells it apart.
+  insert(0, "# typed");
+  drift.rebase();
+  assert.deepEqual(nowAt([0, 1], file), [1, 2], "an unsaved line is not in what the build read");
+
+  fs.writeFileSync(file, ["import os", ...lines].join("\n"));
+  insert(0, "import os");
+  drift.rebase();
+  assert.deepEqual(nowAt([0, 1, 2], file), [0, 1, 2], "the build read the rewritten file");
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
 test("typing inside a line moves nothing, and costs no table", () => {
   drift.clear();
   const doc = buffer("say a\nsay b\nsay c");

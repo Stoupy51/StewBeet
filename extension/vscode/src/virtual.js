@@ -25,6 +25,7 @@ const {
 } = require("./projection");
 const navigation = require("./navigation");
 const sourcemap = require("./sourcemap");
+const { heldFor } = require("./spyglassfilter");
 
 // Constants
 
@@ -192,13 +193,12 @@ async function projectionFor(doc, blockIndex) {
   const build = await buildViewOf(doc, scan);
   // The first search for the build ran while waiting, and a bolt file's lines depend on what it found.
   // Every block waiting on it wakes here, and one reprojection serves them all.
-  if (navigation.knownMaps() !== maps) {
-    if (reprojectedFor !== navigation.knownMaps()) {
-      reprojectedFor = navigation.knownMaps();
-      reproject();
-    }
-    return projectionFor(doc, blockIndex);
+  if (navigation.knownMaps() !== maps && reprojectedFor !== navigation.knownMaps()) {
+    reprojectedFor = navigation.knownMaps();
+    reproject();
   }
+  // An edit can land while waiting too, and the text read before it must not be cached as the new version.
+  if (navigation.knownMaps() !== maps || doc.version !== scan.version) return projectionFor(doc, blockIndex);
   const { text: projected, table, masked } = isBolt(doc)
     ? projectBolt(text, {
       commands: scan.commands, from: block.from, to: block.to, generated: build.generated,
@@ -623,7 +623,7 @@ async function diagnosticsFor(doc, { wake: waking }) {
 
   const moved = [];
   for (const { uri, projection } of projected) {
-    for (const diagnostic of vscode.languages.getDiagnostics(uri)) {
+    for (const diagnostic of heldFor(uri)) {
       if (explainedByMask(diagnostic.range.start, projection.masked)) continue;
       if (outsideContent(diagnostic.range.start, projection.table, projection.contentStart, projection.contentEnd)) continue;
       if (inTrailingWhitespace(projection.text, diagnostic.range.start)) continue;

@@ -1,16 +1,21 @@
 // @ts-check
 "use strict";
 
-// Dropping what Spyglass reports on a bolt source, which it parses as mcfunction and underlines throughout.
+// Keeping out of the Problems panel what Spyglass reports on a virtual document or a bolt source.
+//
+// A virtual document is padding around one block, with masks where a value is unknown, so only what
+// ./virtual.js filters and moves onto the source is worth showing. A bolt source is parsed as
+// mcfunction and underlined throughout.
 //
 // Spyglass keeps its language client to itself, but the collection that client publishes into is an
 // instance of the extension host's DiagnosticCollection, and every extension in the host shares its
-// prototype. Filtering `set` there keeps the file in Spyglass's index: the function it defines stays
-// declared for the files that call it, and only the parse errors on its bolt lines are lost.
+// prototype. Filtering `set` there keeps a bolt file in Spyglass's index: the function it defines
+// stays declared for the files that call it, and only the parse errors on its bolt lines are lost.
 // The collection has a generated name, so Spyglass's diagnostics are told apart by their source.
 
 const fs = require("fs");
 const vscode = require("vscode");
+const { SCHEME } = require("./projection");
 const { looksLikeBolt, isBuildOutput } = require("./bolt");
 const sourcemap = require("./sourcemap");
 const navigation = require("./navigation");
@@ -22,10 +27,18 @@ const SPYGLASS_SOURCE = "spyglassmc";
 
 const CFG_KEY = "StewBeet";
 
+/** What was last published against each virtual document. @type {Map<string, readonly vscode.Diagnostic[]>} */
+const held = new Map();
+
+/** What the server says about a virtual document, read from the editor when `set` could not be filtered. @param {vscode.Uri} uri */
+function heldFor(uri) {
+  return held.get(uri.toString()) ?? vscode.languages.getDiagnostics(uri);
+}
+
 // Registration
 
 /**
- * Filter Spyglass's diagnostics on bolt sources for as long as the extension is active.
+ * Filter Spyglass's diagnostics on virtual documents and bolt sources for as long as the extension is active.
  *
  * Bolt-ness follows the same rule as the language id switch: the build's maps first, the text for
  * a project not built yet, never a file the build wrote, and nothing when `boltInMcfunction` is off.
@@ -71,6 +84,10 @@ function registerSpyglassFilter(context, onBuild) {
    * @param {readonly vscode.Diagnostic[] | undefined} list
    */
   function kept(collection, uri, list) {
+    if (uri.scheme === SCHEME) {
+      held.set(uri.toString(), list ?? []);
+      return [];
+    }
     if (!list || !list.some(fromSpyglass)) return list;
     spyglass = collection;
     return isBolt(uri) ? list.filter(d => !fromSpyglass(d)) : list;
@@ -127,5 +144,6 @@ function readText(filePath) {
 
 module.exports = {
   SPYGLASS_SOURCE,
+  heldFor,
   registerSpyglassFilter,
 };

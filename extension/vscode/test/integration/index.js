@@ -214,21 +214,12 @@ exports.run = async () => {
     await completionsAt(py.uri, new vscode.Position(16, 5), " ");
     await sleep(4000);
 
-    const virtualDiagnostics = vscode.languages.getDiagnostics(virtualUri) || [];
-    note("virtual_diagnosticCount", virtualDiagnostics.length);
-    note("virtual_diagnostics", virtualDiagnostics.slice(0, 4).map(
-      d => `${d.range.start.line}:${d.range.start.character} ${d.message}`));
     note("virtual_documentStaysOpen",
       vscode.workspace.textDocuments.some(d => d.uri.toString() === virtualUri.toString()));
 
-    expect("US5 the server reports on virtual documents", virtualDiagnostics.length > 0);
-
-    // The quotes are Python, and projecting them earned a diagnostic saying `"""` is not a
-    // command. Line 15 and line 17 are the two quote lines around the broken block.
-    const onQuoteLines = virtualDiagnostics.filter(d => d.range.start.line === 15 || d.range.start.line === 17);
-    note("virtual_quoteLineNoise", onQuoteLines.map(d => d.range.start.line));
-    expect("US5 the string quotes raise nothing", onQuoteLines.length === 0,
-      onQuoteLines.map(d => `${d.range.start.line}: ${d.message.slice(0, 40)}`));
+    // Their padding and masks raise errors of their own, which the Problems panel must not list.
+    const listed = vscode.languages.getDiagnostics(virtualUri) || [];
+    expect("US5 nothing is listed against a virtual document", listed.length === 0, listed.map(d => d.message.slice(0, 40)));
 
     // ...and the whole point: it reaches the Python file without any generated file involved.
     await sleep(2000);
@@ -245,6 +236,12 @@ exports.run = async () => {
     note("us5_relayedOntoPython", ours.map(d => `${d.range.start.line}: ${d.message.slice(0, 45)}`));
     expect("US5 the error reaches the Python file with no build file opened",
       ours.some(d => d.range.start.line === 16), ours.map(d => d.range.start.line));
+
+    // The quotes are Python, and projecting them earned a diagnostic saying `"""` is not a
+    // command. Line 15 and line 17 are the two quote lines around the broken block.
+    const onQuoteLines = ours.filter(d => d.range.start.line === 15 || d.range.start.line === 17);
+    expect("US5 the string quotes raise nothing", onQuoteLines.length === 0,
+      onQuoteLines.map(d => `${d.range.start.line}: ${d.message.slice(0, 40)}`));
 
     // US6: a real mistake on a line that also carries an unresolvable interpolation.
     //

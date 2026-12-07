@@ -21,9 +21,10 @@
 // follow: alt+down reports one edit replacing two lines with the same two, swapped, and only
 // their text says which is which.
 //
-// Deliberately free of any "vscode" dependency, like ./sourcemap.js: the tracking is a pure
-// function of the changes, and that is the half worth testing.
+// Deliberately free of any "vscode" dependency, like ./sourcemap.js: the tracking is a function
+// of the changes and of what is on disk, and that is the half worth testing.
 
+const fs = require("fs");
 const path = require("path");
 
 // Constants
@@ -107,7 +108,7 @@ function inverseOf(lines) {
  *
  * @param {string} file
  * @param {readonly { range: { start:{line:number,character:number}, end:{line:number,character:number} }, text:string }[]} changes
- * @param {{ lineCount:number, lineAt:(line:number) => { text:string } }} doc  After the changes.
+ * @param {{ lineCount:number, lineAt:(line:number) => { text:string }, isDirty?:boolean, getText?:() => string }} doc  After the changes.
  */
 function noteChanges(file, changes, doc) {
   if (changes.length === 0) return;
@@ -139,6 +140,11 @@ function noteChanges(file, changes, doc) {
   // The remembered lines are only ever read against the buffer they came from, so a disagreement
   // about how many there are means it is no longer that buffer and they are read again.
   buffers.set(key, text && text.length === doc.lineCount ? text : allLines(doc));
+
+  // An agent or git rewriting an open file reaches the buffer as a change no save follows.
+  // `isDirty` alone is not enough, since a first keystroke can be reported before the buffer is marked.
+  if (table && doc.isDirty === false && fs.existsSync(file)
+    && new TextDecoder().decode(fs.readFileSync(file)) === doc.getText?.()) noteSave(file);
 }
 
 /**
