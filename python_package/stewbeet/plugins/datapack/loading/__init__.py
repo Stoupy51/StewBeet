@@ -42,10 +42,13 @@ def beet_default(ctx: Context):
 	# Setup enumerate and resolve functions
 	write_versioned_function("load/enumerate",
 f"""
-# If current major is too low, set it to the current major
+# If current major is too low, take this whole version, so an older version's minor and patch do not stay
+execute unless score #{ctx.project_id}.major load.status matches {major}.. run scoreboard players set #{ctx.project_id}.patch load.status {patch}
+execute unless score #{ctx.project_id}.major load.status matches {major}.. run scoreboard players set #{ctx.project_id}.minor load.status {minor}
 execute unless score #{ctx.project_id}.major load.status matches {major}.. run scoreboard players set #{ctx.project_id}.major load.status {major}
 
-# If current minor is too low, set it to the current minor (only if major is correct)
+# If current minor is too low, take this minor and its patch (only if major is correct)
+execute if score #{ctx.project_id}.major load.status matches {major} unless score #{ctx.project_id}.minor load.status matches {minor}.. run scoreboard players set #{ctx.project_id}.patch load.status {patch}
 execute if score #{ctx.project_id}.major load.status matches {major} unless score #{ctx.project_id}.minor load.status matches {minor}.. run scoreboard players set #{ctx.project_id}.minor load.status {minor}
 
 # If current patch is too low, set it to the current patch (only if major and minor are correct)
