@@ -44,6 +44,7 @@ MORE_DATA_PACK_FORMATS: dict[tuple[int, ...], FormatSpecifier] = {
 	(26, 1, 2): (101, 1),
 	(26, 2): (107, 1),
 	(26, 3): (121, 0),
+	(26, 4): (129, 0),
 
 	(9999, 0, 0): (9999, 0),
 }
@@ -81,6 +82,7 @@ MORE_ASSETS_PACK_FORMATS: dict[tuple[int, ...], FormatSpecifier] = {
 	(26, 1, 2): (84, 0),
 	(26, 2): (88, 0),
 	(26, 3): (97, 1),
+	(26, 4): (104, 0),
 
 	(9999, 0, 0): (9999, 0),
 }
@@ -105,6 +107,7 @@ MORE_DATA_VERSIONS: dict[tuple[int, ...], int] = {
 	(26, 1, 2): 4790,
 	(26, 2): 4903,
 	(26, 3): 5023,
+	(26, 4): 5136,
 }
 LATEST_MC_VERSION: str = ".".join(str(x) for x in list(MORE_DATA_VERSIONS.keys())[-1])
 base.LATEST_MINECRAFT_VERSION = LATEST_MC_VERSION
