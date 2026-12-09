@@ -820,6 +820,52 @@
 			"margin": 1.002
 		}
 	},
+	"fluid_tank": {
+		"id": "fluid_tank",
+		"base_item": "minecraft:furnace",
+		"manual_category": "miscellaneous",
+		"recipes": [],
+		"components": {
+			"custom_data": {"fluid_block": {"max_storage": [8000],"io": {"up": 1,"down": -1},"transfer": 100,"blocked_faces": ["front"]},"_your_namespace": {"fluid_tank": true},"smithed": {"id": "_your_namespace:fluid_tank","origin": "_your_namespace","ignore": {"functionality": true,"crafting": true}}},
+			"container": [{"slot": 0,"item": {"id": "minecraft:stone","count": 1,"components": {"minecraft:custom_data": {"smithed": {"block": {"id": "_your_namespace:fluid_tank","from": "_your_namespace"}}}}}}],
+			"tooltip_display": {"hidden_components": ["minecraft:container"]},
+			"item_model": "_your_namespace:fluid_tank",
+			"item_name": {"text": "Fluid Tank"},
+			"lore": [["",{"text": "ꀁ","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"text": "Extensive Template","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"render": "steel_ingot","height": 10,"resolution": 64,"color": "white","italic": false}]]
+		},
+		"skip_gives": false,
+		"vanilla_block": {
+			"id": "minecraft:glass",
+			"contents": false,
+			"block_facing": false,
+			"visual_facing": "player",
+			"uvlock": false,
+			"margin": 1.002
+		}
+	},
+	"fluid_pipe": {
+		"id": "fluid_pipe",
+		"base_item": "minecraft:furnace",
+		"manual_category": "miscellaneous",
+		"recipes": [],
+		"components": {
+			"custom_data": {"fluid_block": {"transfer": 100},"_your_namespace": {"fluid_pipe": true},"smithed": {"id": "_your_namespace:fluid_pipe","origin": "_your_namespace","ignore": {"functionality": true,"crafting": true}}},
+			"container": [{"slot": 0,"item": {"id": "minecraft:stone","count": 1,"components": {"minecraft:custom_data": {"smithed": {"block": {"id": "_your_namespace:fluid_pipe","from": "_your_namespace"}}}}}}],
+			"tooltip_display": {"hidden_components": ["minecraft:container"]},
+			"item_model": "_your_namespace:fluid_pipe",
+			"item_name": {"text": "Fluid Pipe"},
+			"lore": [["",{"text": "ꀁ","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"text": "Extensive Template","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"render": "steel_ingot","height": 10,"resolution": 64,"color": "white","italic": false}]]
+		},
+		"skip_gives": false,
+		"vanilla_block": {
+			"id": "minecraft:glass",
+			"contents": false,
+			"block_facing": false,
+			"visual_facing": "none",
+			"uvlock": false,
+			"margin": 1.002
+		}
+	},
 	"beer_mug": {
 		"id": "beer_mug",
 		"base_item": "minecraft:recovery_compass",

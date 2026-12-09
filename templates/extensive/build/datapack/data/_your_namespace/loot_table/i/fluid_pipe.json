@@ -1,0 +1,58 @@
+{
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "minecraft:furnace",
+					"modifier": [
+						{
+							"type": "minecraft:set_components",
+							"components": {
+								"minecraft:custom_data": {
+									"fluid_block": {
+										"transfer": 100
+									},
+									"_your_namespace": {
+										"fluid_pipe": true
+									},
+									"smithed": {
+										"id": "_your_namespace:fluid_pipe",
+										"origin": "_your_namespace",
+										"ignore": {"functionality": true,"crafting": true}
+									}
+								},
+								"minecraft:container": [
+									{
+										"slot": 0,
+										"item": {"id": "minecraft:stone","count": 1,"components": {"minecraft:custom_data": {"smithed": {"block": {"id": "_your_namespace:fluid_pipe","from": "_your_namespace"}}}}}
+									}
+								],
+								"minecraft:tooltip_display": {
+									"hidden_components": [
+										"minecraft:container"
+									]
+								},
+								"minecraft:item_model": "_your_namespace:fluid_pipe",
+								"minecraft:item_name": {
+									"translate": "_your_namespace.fluid_pipe","fallback": "Fluid Pipe"
+								},
+								"minecraft:lore": [
+									[
+										"",
+										{"text": "ꀁ","color": "white","italic": false,"font": "_your_namespace:tooltip"},
+										" ",
+										{"translate": "_your_namespace.extensive_template","fallback": "Extensive Template","color": "white","italic": false,"font": "_your_namespace:tooltip"},
+										" ",
+										{"text": "聐","font": "_your_namespace:renders","color": "white","italic": false}
+									]
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

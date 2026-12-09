@@ -19,5 +19,5 @@ scoreboard objectives add _your_namespace.last_hit dummy
 
 # Add a message when loading
 tellraw @a ["Here is a message when loading the datapack, located in `src/link.py`\n\n\n"]
-tellraw @a [{"text": "聏","font": "_your_namespace:renders"}, {"text": "聐","font": "_your_namespace:renders"}, "\n\n\n\n"]
+tellraw @a [{"text": "聑","font": "_your_namespace:renders"}, {"text": "聒","font": "_your_namespace:renders"}, "\n\n\n\n"]
 

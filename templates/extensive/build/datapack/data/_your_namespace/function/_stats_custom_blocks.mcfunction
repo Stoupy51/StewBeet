@@ -19,6 +19,8 @@ scoreboard players add #total_vanilla_furnace _your_namespace.data 0
 scoreboard players add #total_vanilla_diamond_block _your_namespace.data 0
 scoreboard players add #total_vanilla_cobblestone _your_namespace.data 0
 scoreboard players add #total_vanilla_barrier _your_namespace.data 0
+scoreboard players add #total_fluid_pipe _your_namespace.data 0
+scoreboard players add #total_fluid_tank _your_namespace.data 0
 scoreboard players add #total_lamp _your_namespace.data 0
 scoreboard players add #total_ruby_ore _your_namespace.data 0
 scoreboard players add #total_fast_furnace _your_namespace.data 0
@@ -58,6 +60,8 @@ tellraw @s [[{text:"- ", color: "gold"}, {translate: "_your_namespace.total_plan
 tellraw @s [[{text:"- ", color: "gold"}, {translate: "_your_namespace.total_fast_furnace",fallback: "Total 'Fast Furnace'"}, ": "], {score: {name: "#total_fast_furnace", objective: "_your_namespace.data"}, color: "yellow"}]
 tellraw @s [[{text:"- ", color: "gold"}, {translate: "_your_namespace.total_ruby_ore",fallback: "Total 'Ruby Ore'"}, ": "], {score: {name: "#total_ruby_ore", objective: "_your_namespace.data"}, color: "yellow"}]
 tellraw @s [[{text:"- ", color: "gold"}, {translate: "_your_namespace.total_lamp",fallback: "Total 'Lamp'"}, ": "], {score: {name: "#total_lamp", objective: "_your_namespace.data"}, color: "yellow"}]
+tellraw @s [[{text:"- ", color: "gold"}, {translate: "_your_namespace.total_fluid_tank",fallback: "Total 'Fluid Tank'"}, ": "], {score: {name: "#total_fluid_tank", objective: "_your_namespace.data"}, color: "yellow"}]
+tellraw @s [[{text:"- ", color: "gold"}, {translate: "_your_namespace.total_fluid_pipe",fallback: "Total 'Fluid Pipe'"}, ": "], {score: {name: "#total_fluid_pipe", objective: "_your_namespace.data"}, color: "yellow"}]
 tellraw @s [[{text:"- ", color: "gray"}, {translate: "_your_namespace.vanilla_minecraft_barrier",fallback: "Vanilla 'minecraft:barrier'"}, ": "], {score: {name: "#total_vanilla_barrier", objective: "_your_namespace.data"}, color: "white"}]
 tellraw @s [[{text:"- ", color: "gray"}, {translate: "_your_namespace.vanilla_minecraft_cobblestone",fallback: "Vanilla 'minecraft:cobblestone'"}, ": "], {score: {name: "#total_vanilla_cobblestone", objective: "_your_namespace.data"}, color: "white"}]
 tellraw @s [[{text:"- ", color: "gray"}, {translate: "_your_namespace.vanilla_minecraft_diamond_block",fallback: "Vanilla 'minecraft:diamond_block'"}, ": "], {score: {name: "#total_vanilla_diamond_block", objective: "_your_namespace.data"}, color: "white"}]

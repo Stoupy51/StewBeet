@@ -1,0 +1,10 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"t": "_your_namespace:item/steel_block",
+		"particle": "_your_namespace:item/steel_block"
+	},
+	"elements": [
+		{"from": [0.986,-0.016,0.986],"to": [15.014,16.016,15.014],"faces": {"north": {"uv": [1,0,15,16],"texture": "#t"},"south": {"uv": [1,0,15,16],"texture": "#t"},"east": {"uv": [1,0,15,16],"texture": "#t"},"west": {"uv": [1,0,15,16],"texture": "#t"},"up": {"uv": [1,1,15,15],"texture": "#t"},"down": {"uv": [1,1,15,15],"texture": "#t"}}}
+	]
+}

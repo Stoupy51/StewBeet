@@ -26,6 +26,7 @@ from .destroying import (
 	write_vanilla_checks,
 )
 from .energy import write_energy
+from .fluid import write_fluid
 from .host_states import write_host_state
 from .interactions import write_interactions
 from .machines import write_machine
@@ -88,6 +89,7 @@ def beet_default(ctx: Context):
 	write_stats_totals(ns, has_growing_seed)
 	write_head_searches(ns)
 	write_energy(ns)
+	write_fluid(ns)
 
 
 # Functions

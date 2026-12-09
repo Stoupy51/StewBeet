@@ -2,11 +2,11 @@
 	"type": "minecraft:dialog_list",
 	"title": [
 		"",
-		{"text": "职","font": "_your_namespace:renders","shadow_color": [0,0,0,0]},
+		{"text": "聎","font": "_your_namespace:renders","shadow_color": [0,0,0,0]},
 		" ",
 		{"translate": "_your_namespace.extensive_template_manual","fallback": "Extensive Template Manual","underlined": true},
 		" ",
-		{"text": "职","font": "_your_namespace:renders","shadow_color": [0,0,0,0]}
+		{"text": "聎","font": "_your_namespace:renders","shadow_color": [0,0,0,0]}
 	],
 	"dialogs": [
 		"_your_namespace:manual/page_1",
@@ -59,7 +59,9 @@
 		"_your_namespace:manual/page_48",
 		"_your_namespace:manual/page_49",
 		"_your_namespace:manual/page_50",
-		"_your_namespace:manual/page_51"
+		"_your_namespace:manual/page_51",
+		"_your_namespace:manual/page_52",
+		"_your_namespace:manual/page_53"
 	],
 	"exit_action": {
 		"label": {"translate": "gui.back"},
