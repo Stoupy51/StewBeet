@@ -18,6 +18,16 @@ energy
 
 .. automodule:: stewbeet.plugins.datapack.custom_blocks.energy
 
+faces
+----------
+
+.. automodule:: stewbeet.plugins.datapack.custom_blocks.faces
+
+fluid
+----------
+
+.. automodule:: stewbeet.plugins.datapack.custom_blocks.fluid
+
 host_states
 ----------------------
 
