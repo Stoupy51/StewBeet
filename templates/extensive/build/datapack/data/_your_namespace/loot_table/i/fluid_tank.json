@@ -11,7 +11,7 @@
 							"type": "minecraft:set_components",
 							"components": {
 								"minecraft:custom_data": {
-									"fluid": {
+									"fluid_block": {
 										"max_storage": [8000],
 										"io": {"up": 1,"down": -1},
 										"transfer": 100,

@@ -68,13 +68,13 @@ def main():
 		id="fluid_tank",
 		vanilla_block=VanillaBlock(id="minecraft:glass", visual_facing="player"),
 		override_model=shape("steel_block", box(1, 0, 1, 15, 16, 15)),
-		components={"custom_data": {"fluid": {"max_storage": [8000], "io": {"up": 1, "down": -1}, "transfer": 100, "blocked_faces": ["front"]}}},
+		components={"custom_data": {"fluid_block": {"max_storage": [8000], "io": {"up": 1, "down": -1}, "transfer": 100, "blocked_faces": ["front"]}}},
 	)
 	Block(
 		id="fluid_pipe",
 		vanilla_block=VanillaBlock(id="minecraft:glass"),
 		override_model=shape("steel_block", box(5, 5, 5, 11, 11, 11)),
-		components={"custom_data": {"fluid": {"transfer": 100}}},
+		components={"custom_data": {"fluid_block": {"transfer": 100}}},
 	)
 
 	# A drink giving its mug back (a stack of 16 gives 15 drinks and the mug) and 30 seconds of nausea

@@ -826,7 +826,7 @@
 		"manual_category": "miscellaneous",
 		"recipes": [],
 		"components": {
-			"custom_data": {"fluid": {"max_storage": [8000],"io": {"up": 1,"down": -1},"transfer": 100,"blocked_faces": ["front"]},"_your_namespace": {"fluid_tank": true},"smithed": {"id": "_your_namespace:fluid_tank","origin": "_your_namespace","ignore": {"functionality": true,"crafting": true}}},
+			"custom_data": {"fluid_block": {"max_storage": [8000],"io": {"up": 1,"down": -1},"transfer": 100,"blocked_faces": ["front"]},"_your_namespace": {"fluid_tank": true},"smithed": {"id": "_your_namespace:fluid_tank","origin": "_your_namespace","ignore": {"functionality": true,"crafting": true}}},
 			"container": [{"slot": 0,"item": {"id": "minecraft:stone","count": 1,"components": {"minecraft:custom_data": {"smithed": {"block": {"id": "_your_namespace:fluid_tank","from": "_your_namespace"}}}}}}],
 			"tooltip_display": {"hidden_components": ["minecraft:container"]},
 			"item_model": "_your_namespace:fluid_tank",
@@ -849,7 +849,7 @@
 		"manual_category": "miscellaneous",
 		"recipes": [],
 		"components": {
-			"custom_data": {"fluid": {"transfer": 100},"_your_namespace": {"fluid_pipe": true},"smithed": {"id": "_your_namespace:fluid_pipe","origin": "_your_namespace","ignore": {"functionality": true,"crafting": true}}},
+			"custom_data": {"fluid_block": {"transfer": 100},"_your_namespace": {"fluid_pipe": true},"smithed": {"id": "_your_namespace:fluid_pipe","origin": "_your_namespace","ignore": {"functionality": true,"crafting": true}}},
 			"container": [{"slot": 0,"item": {"id": "minecraft:stone","count": 1,"components": {"minecraft:custom_data": {"smithed": {"block": {"id": "_your_namespace:fluid_pipe","from": "_your_namespace"}}}}}}],
 			"tooltip_display": {"hidden_components": ["minecraft:container"]},
 			"item_model": "_your_namespace:fluid_pipe",

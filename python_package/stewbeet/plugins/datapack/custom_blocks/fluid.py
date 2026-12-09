@@ -1,11 +1,12 @@
 """ Registers the custom blocks with fluid settings in the FluidCrafting library, and refuses pipes on their blocked faces.
 
-A block whose `custom_data.fluid` has `max_storage` is a tank, any other one a pipe:
+The settings sit under `fluid_block` because FluidCrafting reads `custom_data.fluid` as the fluid an item holds.
+A block whose `custom_data.fluid_block` has `max_storage` is a tank, any other one a pipe:
 
 .. code-block:: python
 
-	{"fluid": {"max_storage": [8000], "io": {"up": 1, "down": -1}, "transfer": 100, "blocked_faces": ["front"]}}
-	{"fluid": {"transfer": 100}}
+	{"fluid_block": {"max_storage": [8000], "io": {"up": 1, "down": -1}, "transfer": 100, "blocked_faces": ["front"]}}
+	{"fluid_block": {"transfer": 100}}
 """
 # Lazy imports (PEP 810), ignored before Python 3.15
 from stouputils.lazy import ALWAYS_LAZY
@@ -24,10 +25,10 @@ from .faces import connection_refusals
 
 # Functions
 def write_fluid(ns: str) -> None:
-	""" Register every placeable custom block whose `custom_data` has `fluid`, and refuse pipes on its `blocked_faces`. """
+	""" Register every placeable custom block whose `custom_data` has `fluid_block`, and refuse pipes on its `blocked_faces`. """
 	fluid_blocks: dict[str, JsonDict] = {
 		item: fluid for item, data in Mem.definitions.items()
-		if (fluid := Item.from_dict(data, item).components.get("custom_data", {}).get("fluid", {}))
+		if (fluid := Item.from_dict(data, item).components.get("custom_data", {}).get("fluid_block", {}))
 		and BlockFunctions(item).place_secondary in Mem.ctx.data.functions
 	}
 	if not fluid_blocks:
