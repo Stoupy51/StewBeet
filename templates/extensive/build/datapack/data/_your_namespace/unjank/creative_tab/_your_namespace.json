@@ -7,8 +7,8 @@
 				"_your_namespace": {"steel_ingot": true}
 			},
 			"minecraft:lore": [
-				[{"translate": "_your_namespace.smelted_from","fallback": "Smelted from ","color": "gray","italic": false},{"text": "聍","font": "_your_namespace:renders"},[{"text":" ","color": "gray","italic": false}, {"translate": "_your_namespace.raw_steel_2","fallback": "raw steel"}]],
-				["",{"text": "ꀁ","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"translate": "_your_namespace.extensive_template","fallback": "Extensive Template","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"text": "聎","font": "_your_namespace:renders","color": "white","italic": false}]
+				[{"translate": "_your_namespace.smelted_from","fallback": "Smelted from ","color": "gray","italic": false},{"text": "聏","font": "_your_namespace:renders"},[{"text":" ","color": "gray","italic": false}, {"translate": "_your_namespace.raw_steel_2","fallback": "raw steel"}]],
+				["",{"text": "ꀁ","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"translate": "_your_namespace.extensive_template","fallback": "Extensive Template","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"text": "聐","font": "_your_namespace:renders","color": "white","italic": false}]
 			],
 			"minecraft:item_model": "_your_namespace:steel_ingot",
 			"minecraft:item_name": {
@@ -59,6 +59,8 @@
 				"_your_namespace:i/fast_furnace",
 				"_your_namespace:i/ruby_ore",
 				"_your_namespace:i/lamp",
+				"_your_namespace:i/fluid_tank",
+				"_your_namespace:i/fluid_pipe",
 				"_your_namespace:i/beer_mug",
 				"_your_namespace:i/beer",
 				"_your_namespace:i/bolt",

@@ -1,8 +1,7 @@
 
 # Imports
-from stouputils.typing import JsonDict
-
 from stewbeet import *  # type: ignore
+from stouputils.typing import JsonDict
 
 
 # Functions
@@ -61,6 +60,21 @@ def main():
 		id="lamp",
 		vanilla_block=VanillaBlock(id="minecraft:light[level=15]", interaction=Interaction()),
 		override_model=shape("lamp", box(5, 0, 5, 11, 1, 11), box(4, 1, 4, 12, 9, 12), box(5, 9, 5, 11, 10, 11), box(7, 10, 7, 9, 13, 9)),
+	)
+
+	# FluidCrafting blocks (put the library in the libs folder to use them): a tank holding 8 buckets in its single slot,
+	# filled from above, emptied from below, and refusing pipes on its front, then a pipe moving 100 mB a tick at most
+	Block(
+		id="fluid_tank",
+		vanilla_block=VanillaBlock(id="minecraft:glass", visual_facing="player"),
+		override_model=shape("steel_block", box(1, 0, 1, 15, 16, 15)),
+		components={"custom_data": {"fluid": {"max_storage": [8000], "io": {"up": 1, "down": -1}, "transfer": 100, "blocked_faces": ["front"]}}},
+	)
+	Block(
+		id="fluid_pipe",
+		vanilla_block=VanillaBlock(id="minecraft:glass"),
+		override_model=shape("steel_block", box(5, 5, 5, 11, 11, 11)),
+		components={"custom_data": {"fluid": {"transfer": 100}}},
 	)
 
 	# A drink giving its mug back (a stack of 16 gives 15 drinks and the mug) and 30 seconds of nausea

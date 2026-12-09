@@ -8,6 +8,7 @@
 #			_your_namespace:custom_blocks/chair/place_main
 #			_your_namespace:custom_blocks/plank_stairs/place_main
 #			_your_namespace:custom_blocks/fast_furnace/place_main
+#			_your_namespace:custom_blocks/fluid_tank/place_main
 #
 
 # Set up score

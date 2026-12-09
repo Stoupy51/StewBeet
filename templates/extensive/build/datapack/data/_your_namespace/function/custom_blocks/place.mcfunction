@@ -21,5 +21,7 @@ execute if data storage smithed.custom_block:main blockApi{id: "_your_namespace:
 execute if data storage smithed.custom_block:main blockApi{id: "_your_namespace:fast_furnace"} run function _your_namespace:custom_blocks/fast_furnace/place_main
 execute if data storage smithed.custom_block:main blockApi{id: "_your_namespace:ruby_ore"} run function _your_namespace:custom_blocks/ruby_ore/place_main
 execute if data storage smithed.custom_block:main blockApi{id: "_your_namespace:lamp"} run function _your_namespace:custom_blocks/lamp/place_main
+execute if data storage smithed.custom_block:main blockApi{id: "_your_namespace:fluid_tank"} run function _your_namespace:custom_blocks/fluid_tank/place_main
+execute if data storage smithed.custom_block:main blockApi{id: "_your_namespace:fluid_pipe"} run function _your_namespace:custom_blocks/fluid_pipe/place_main
 tag @s remove _your_namespace.placer
 

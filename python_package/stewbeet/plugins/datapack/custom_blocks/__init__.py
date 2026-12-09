@@ -25,8 +25,8 @@ from .destroying import (
 	write_signal_listeners,
 	write_vanilla_checks,
 )
-from .fluid import write_fluid
 from .energy import write_energy
+from .fluid import write_fluid
 from .host_states import write_host_state
 from .interactions import write_interactions
 from .machines import write_machine
