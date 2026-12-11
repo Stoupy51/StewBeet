@@ -10,22 +10,21 @@ def beet_default(ctx: Context):
 	ns: str = ctx.project_id
 	ver: str = ctx.project_version
 
-	# The plugin writes constants to the load/confirm_load file via write_load_file
-	confirm_path: str = f"{ns}:v{ver}/load/confirm_load"
-	assert confirm_path in ctx.data.functions, \
-		f"confirm_load function must exist (required by scoreboard_constants): {confirm_path}"
-	confirm_content: str = ctx.data.functions[confirm_path].text
+	# The plugin sets the constants in load/secondary, right after the objective is created
+	secondary_path: str = f"{ns}:v{ver}/load/secondary"
+	assert secondary_path in ctx.data.functions, \
+		f"secondary load function must exist (required by scoreboard_constants): {secondary_path}"
+	content: str = ctx.data.functions[secondary_path].text
+	objective: str = f"scoreboard objectives add {ns}.data dummy"
+	assert objective in content, "secondary must create the data objective"
+	after_objective: str = content.split(objective, 1)[1]
 
-	# All three constants used in the compute function must be initialised
-	assert f"scoreboard players set #0 {ns}.data 0" in confirm_content, \
-		"confirm_load must initialise constant #0"
-	assert f"scoreboard players set #42 {ns}.data 42" in confirm_content, \
-		"confirm_load must initialise constant #42"
-	assert f"scoreboard players set #100 {ns}.data 100" in confirm_content, \
-		"confirm_load must initialise constant #100"
+	# All three constants used in the compute function must be initialised after the objective exists
+	for constant in (0, 42, 100):
+		assert f"scoreboard players set #{constant} {ns}.data {constant}" in after_objective, \
+			f"secondary must initialise constant #{constant} after creating the objective"
 
-	# Constants from the original loading functions (if any) must NOT be duplicated
-	# (they are added only once each, the plugin uses a set)
-	assert confirm_content.count("scoreboard players set #42") == 1, \
-		"constant #42 must appear exactly once in confirm_load"
+	# The plugin collects the constants in a set, so each one is set once
+	assert content.count("scoreboard players set #42") == 1, \
+		"constant #42 must appear exactly once in secondary"
 
