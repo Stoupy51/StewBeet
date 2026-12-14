@@ -105,12 +105,12 @@ gui = setup_gui_in_resource_packs({
 
 Chaque PNG de `<textures_folder>/gui/` devient un item model. Celui dont le nom contient une clé du dictionnaire est dessiné sur tout l'écran du conteneur, depuis le slot que nomme sa `GuiTranslation` :
 
-| Translation | Slot qui porte le model |
-|---|---|
-| `furnace_bottom` | Le slot de combustible d'un furnace |
-| `furnace_top` | Le slot d'ingrédient d'un furnace |
-| `brewing_stand` | Le slot de combustible d'un brewing stand |
-| `barrel_bottom_right` | Le 27e slot d'un barrel |
+| Translation           | Slot qui porte le model                   |
+|-----------------------|-------------------------------------------|
+| `furnace_bottom`      | Le slot de combustible d'un furnace       |
+| `furnace_top`         | Le slot d'ingrédient d'un furnace         |
+| `brewing_stand`       | Le slot de combustible d'un brewing stand |
+| `barrel_bottom_right` | Le 27e slot d'un barrel (container.26)    |
 
 Tout autre PNG devient un item plat. La function renvoie le model de chaque fichier, comme `{"gui/electric_furnace.png": "simplenergy:gui/electric_furnace"}`, pour l'item que vous mettez dans ce slot.
 

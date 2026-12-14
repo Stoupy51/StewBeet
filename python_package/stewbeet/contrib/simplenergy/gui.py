@@ -28,7 +28,7 @@ class GuiTranslation(Enum):
 	furnace_top: list[int] = [ 0, 39, -76 ]
 	""" Assume you are placing GUI item model in the __ingredient__ slot of a furnace. """
 	barrel_bottom_right: list[int] = [ -78, 75, -76 ]
-	""" Assume you are placing GUI item model in the __27th__ slot of a barrel. """
+	""" Assume you are placing GUI item model in the __27th__ slot of a barrel (container.26). """
 
 # Setup GUI in resource packs
 def setup_gui_in_resource_packs(gui_translations: dict[str, GuiTranslation]) -> dict[str, str]:
