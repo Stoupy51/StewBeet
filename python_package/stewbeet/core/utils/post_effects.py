@@ -16,6 +16,7 @@ from stouputils.typing import JsonDict
 
 from ..__memory__ import Mem
 from .io import set_json_encoder
+from .versions import minecraft_version_at_least
 
 # Constants
 POST_SHADER_HEADER: str = """#version 330
@@ -23,8 +24,6 @@ POST_SHADER_HEADER: str = """#version 330
 """
 """ Preamble of every post shader from Minecraft 26.3, where each `in` and `out` also needs a `layout(location = N)`. """
 
-SCREENQUAD_VERTEX_SHADER: str = "minecraft:core/screenquad"
-""" Vanilla fullscreen-triangle vertex shader, emitting `texCoord` at location 0. """
 
 POST_CLOCK_GLSL: str = """#ifndef CLOCK_GLSL
 #define CLOCK_GLSL
@@ -122,19 +121,19 @@ def timed_post_effect(
 	passes: list[JsonDict] = [
 		*(pre_passes or []),
 		{
-			"vertex_shader": SCREENQUAD_VERTEX_SHADER,
+			"vertex_shader": screen_vertex_shader(),
 			"fragment_shader": f"{ns}:post/clock",
 			"inputs": [{"sampler_name": "Clock", "target": "clock"}],
 			"output": "clock_next",
 		},
 		{
-			"vertex_shader": SCREENQUAD_VERTEX_SHADER,
+			"vertex_shader": screen_vertex_shader(),
 			"fragment_shader": f"{ns}:post/copy",
 			"inputs": [{"sampler_name": "In", "target": "clock_next"}],
 			"output": "clock",
 		},
 		{
-			"vertex_shader": SCREENQUAD_VERTEX_SHADER,
+			"vertex_shader": screen_vertex_shader(),
 			"fragment_shader": fragment_shader,
 			"inputs": [
 				{"sampler_name": "Clock", "target": "clock_next"},
@@ -145,7 +144,7 @@ def timed_post_effect(
 			"uniforms": uniforms,
 		},
 		{
-			"vertex_shader": SCREENQUAD_VERTEX_SHADER,
+			"vertex_shader": screen_vertex_shader(),
 			"fragment_shader": f"{ns}:post/copy",
 			"inputs": [{"sampler_name": "In", "target": "swap"}],
 			"output": "minecraft:main",
@@ -173,4 +172,12 @@ def post_uniform(name: str, kind: str, value: float | list[float]) -> JsonDict:
 	{'name': 'Duration', 'type': 'float', 'value': 2.0}
 	"""
 	return {"name": name, "type": kind, "value": value}
+
+
+def screen_vertex_shader() -> str:
+	""" Vanilla fullscreen vertex shader of the targeted Minecraft version, emitting `texCoord` at location 0.
+
+	Minecraft 26.4 renamed `screenquad` to `screentriangle`.
+	"""
+	return "minecraft:core/screentriangle" if minecraft_version_at_least((26, 4)) else "minecraft:core/screenquad"
 

@@ -306,8 +306,8 @@ from .utils.post_effects import (
 	POST_CLOCK_GLSL as POST_CLOCK_GLSL,
 	POST_COPY_FSH as POST_COPY_FSH,
 	POST_SHADER_HEADER as POST_SHADER_HEADER,
-	SCREENQUAD_VERTEX_SHADER as SCREENQUAD_VERTEX_SHADER,
 	post_uniform as post_uniform,
+	screen_vertex_shader as screen_vertex_shader,
 	timed_post_effect as timed_post_effect,
 )
 from .utils.sounds import (

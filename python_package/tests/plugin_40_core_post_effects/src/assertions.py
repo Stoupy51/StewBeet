@@ -3,13 +3,14 @@
 from beet import Context
 from stouputils.typing import JsonDict
 
-from stewbeet import post_uniform, timed_post_effect
+from stewbeet import post_uniform, screen_vertex_shader, timed_post_effect
 
 
 # Main entry point
 def beet_default(ctx: Context):
 	ns: str = ctx.project_id
-	blur: JsonDict = {"vertex_shader": "minecraft:core/screenquad", "fragment_shader": f"{ns}:post/blur", "output": "blurred"}
+	assert screen_vertex_shader() == "minecraft:core/screenquad", screen_vertex_shader()
+	blur: JsonDict = {"vertex_shader": screen_vertex_shader(), "fragment_shader": f"{ns}:post/blur", "output": "blurred"}
 	timed_post_effect(
 		"intro", f"{ns}:post/intro", {"IntroConfig": [post_uniform("Duration", "float", 40.0)]},
 		inputs=[{"sampler_name": "Blurred", "target": "blurred"}],
