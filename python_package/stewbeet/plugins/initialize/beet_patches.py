@@ -189,6 +189,7 @@ def console_safe_emit(emit: Callable[[Any, logging.LogRecord], None]) -> Callabl
 	prompt_toolkit needs a real Windows console. In Git Bash or a redirected output it raises, and a caller swallowing the error
 	(such as a weld run under `Muffle`) then fails without a word.
 	"""
+	assert sys.platform == "win32"
 	from prompt_toolkit.output.win32 import NoConsoleScreenBufferError
 
 	def wrapper(self: Any, record: logging.LogRecord, /) -> None:
