@@ -28,6 +28,11 @@ smithed
 
 .. automodule:: stewbeet.plugins.custom_recipes.smithed
 
+unjank
+------------
+
+.. automodule:: stewbeet.plugins.custom_recipes.unjank
+
 vanilla
 --------------
 
