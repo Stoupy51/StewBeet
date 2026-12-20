@@ -30,6 +30,7 @@ if TYPE_CHECKING:
 	from ..manual import Manual
 
 
+# Manual hooks can reorder the items before the category grid is drawn.
 @dataclass(kw_only=True, slots=True)
 class CategoryPage(Page):
 	""" A page showing every item of one category as a clickable grid. """

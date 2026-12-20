@@ -1,4 +1,9 @@
 """ Which side of a custom block a cable or pipe touches, numbered as the energy and FluidCrafting libraries both number them. """
+# Lazy imports (PEP 810), ignored before Python 3.15
+from stouputils.lazy import ALWAYS_LAZY
+
+__lazy_modules__ = ALWAYS_LAZY
+
 # Constants
 DIRECTIONS: tuple[str, ...] = ("up", "down", "north", "south", "east", "west")
 """ The directions in the order the libraries number them, each followed by its opposite. """

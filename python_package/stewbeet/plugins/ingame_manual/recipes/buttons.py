@@ -14,6 +14,7 @@ from stouputils.typing import JsonDict
 from ..refs import PageRef
 
 
+# The recipe renderer sets the target once it knows which ingredient page to link.
 @dataclass(kw_only=True, slots=True)
 class WikiButtonRender:
 	""" A single wiki button (icon + hover) with a deferred click target.

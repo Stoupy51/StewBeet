@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 	from ..manual import Manual
 
 
+# Hooks can edit the raw text components before page references are resolved.
 @dataclass(kw_only=True, slots=True)
 class RawPage(Page):
 	""" A page that simply yields its pre-built ``content``.

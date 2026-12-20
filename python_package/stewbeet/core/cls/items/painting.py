@@ -15,6 +15,7 @@ from ..resource import Resource
 from .item import Item
 
 
+# Painting supplies missing metadata from its ID and the project author.
 @dataclass(kw_only=True, slots=True)
 class PaintingData(StMapping):
 	""" Data class for painting-specific data.
@@ -39,6 +40,7 @@ class PaintingData(StMapping):
 	""" Height of the painting in blocks. """
 
 # Class
+# Construction adds the variant component before registering the item.
 @dataclass(kw_only=True, slots=True)
 class Painting(Item):
 	""" Represents a custom painting item.

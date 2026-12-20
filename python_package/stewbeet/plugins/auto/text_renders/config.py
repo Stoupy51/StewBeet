@@ -53,7 +53,7 @@ def to_resource_path(name: str) -> str:
 
 
 # Classes
-@dataclass(kw_only=True, slots=True)
+@dataclass(frozen=True, kw_only=True, slots=True)
 class TextRendersConfig:
 	""" Typed mirror of the ``text_renders`` stewbeet config block.
 

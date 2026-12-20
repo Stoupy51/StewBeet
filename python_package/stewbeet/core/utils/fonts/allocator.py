@@ -35,6 +35,7 @@ def get_font(i: int) -> str:
 
 
 # Classes
+# Concurrent page renders share the code point counter and provider index.
 @dataclass(slots=True)
 class GlyphAllocator:
 	""" Owns the dynamic unicode counter and the bitmap font-provider registry.

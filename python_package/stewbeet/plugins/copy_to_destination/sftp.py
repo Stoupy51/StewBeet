@@ -132,6 +132,7 @@ class SftpChannels(threading.local):
 	""" This thread's channel on the shared transport, opened on first use. """
 
 
+# The warm-up thread sets client or error before signalling ready.
 @dataclass
 class SftpConnection:
 	""" One authenticated SSH transport, plus one SFTP channel per thread that asks for it. """
@@ -155,7 +156,7 @@ class SftpConnection:
 		try:
 			import paramiko  # Local import: pulls in cryptography, useless for local-only destinations
 
-			# Its transport thread logs the authentication through beet's console handler, which fails on the stdout the main thread has closed by then
+			# The transport thread can log authentication after beet closes stdout.
 			logging.getLogger("paramiko").setLevel(logging.WARNING)
 
 			# With a password in hand, skip paramiko's key hunt: it decrypts every ~/.ssh key and burns a

@@ -154,6 +154,7 @@ class CraftingShapedRecipe(RecipeBase):
 
 
 
+# Construction selects the shapeless type before validating the ingredient list.
 @dataclass
 class CraftingShapelessRecipe(RecipeBase):
 	""" Recipe for shapeless crafting.
@@ -225,6 +226,7 @@ class SmeltingRecipe(RecipeBase):
 		self.validate_numeric_fields(self.experience, self.cookingtime)
 
 
+# Construction sets the recipe type that controls blast furnace timing.
 @dataclass
 class BlastingRecipe(RecipeBase):
 	""" Recipe for blasting in a blast furnace.
@@ -252,6 +254,7 @@ class BlastingRecipe(RecipeBase):
 		self.validate_numeric_fields(self.experience, self.cookingtime)
 
 
+# Construction sets the recipe type that controls smoker timing.
 @dataclass
 class SmokingRecipe(RecipeBase):
 	""" Recipe for smoking in a smoker.
@@ -279,6 +282,7 @@ class SmokingRecipe(RecipeBase):
 		self.validate_numeric_fields(self.experience, self.cookingtime)
 
 
+# Construction selects the campfire type before validating the cooking time.
 @dataclass
 class CampfireCookingRecipe(RecipeBase):
 	""" Recipe for cooking on a campfire.
@@ -348,6 +352,7 @@ class SmithingTransformRecipe(RecipeBase):
 			self.validate_ingredient(ingredient, name.capitalize())
 
 
+# Construction selects the trim type even when the caller provides a custom pattern.
 @dataclass
 class SmithingTrimRecipe(RecipeBase):
 	""" Recipe for applying armor trims.
@@ -423,6 +428,7 @@ class PulverizingRecipe(RecipeBase):
 		self.validate_ingredient(self.ingredient)
 
 
+# Construction assigns the Stardust type before validating the forge inputs.
 @dataclass
 class AwakenedForgeRecipe(RecipeBase):
 	""" Custom recipe for Stardust awakened forge.

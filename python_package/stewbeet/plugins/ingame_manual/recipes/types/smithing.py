@@ -9,7 +9,6 @@ from stouputils.lazy import ALWAYS_LAZY
 
 __lazy_modules__ = ALWAYS_LAZY
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar
 
 from beet.core.utils import TextComponent
@@ -24,9 +23,9 @@ if TYPE_CHECKING:
 	from ..renderer import RecipeRenderer
 
 
-@dataclass(slots=True)
 class SmithingTransformRenderer(CraftRenderer):
 	""" ``smithing_transform`` recipes (base + template + addition -> result). """
+	__slots__ = ()
 	types: ClassVar[tuple[str, ...]] = (SmithingTransformRecipe.type,)
 	name: ClassVar[str] = "Smithing Transform"
 
@@ -53,9 +52,9 @@ class SmithingTransformRenderer(CraftRenderer):
 		content.append("\n")
 
 
-@dataclass(slots=True)
 class SmithingTrimRenderer(CraftRenderer):
 	""" ``smithing_trim`` recipes (no result item; the trim pattern slot is shown empty). """
+	__slots__ = ()
 	types: ClassVar[tuple[str, ...]] = (SmithingTrimRecipe.type,)
 	name: ClassVar[str] = "Smithing Trim"
 

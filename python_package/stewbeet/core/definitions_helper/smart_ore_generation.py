@@ -26,6 +26,7 @@ if TYPE_CHECKING:
 
 
 # Classes
+# Construction captures the pack declaration site for source maps.
 @dataclass(kw_only=True, slots=True)
 class CustomOreGeneration(StMapping):
 	""" Where, how often and how large the veins of one custom ore generate, through the Smart Ore Generation library.

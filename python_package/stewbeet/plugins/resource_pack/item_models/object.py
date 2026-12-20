@@ -71,16 +71,9 @@ class AutoModel:
 		"used_textures":    "Set of used textures.",
 	}
 
-	# Class variables
 	DEFAULT_PARENT: str = "item/generated"
-	def __init__(self, data: Item, source_textures: dict[str, str], ignore_textures: bool = False):
-		""" Initialize the AutoModel.
 
-		Args:
-			data:            The item data from the definitions.
-			source_textures: Dictionary of source textures.
-			ignore_textures: Whether to ignore texture-related errors.
-		"""
+	def __init__(self, data: Item, source_textures: dict[str, str], ignore_textures: bool = False):
 		self.obj: Item = data
 		self.ns: str = Mem.ctx.project_id
 		self.block_or_item: str = "item"
@@ -89,36 +82,17 @@ class AutoModel:
 		self.source_textures: dict[str, str] = source_textures
 		self.ignore_textures: bool = ignore_textures
 
-		# Initialize model data
 		self.parent: str = self.DEFAULT_PARENT
 		self.textures: JsonDict = {}
 
 	@classmethod
 	def from_definitions(cls, data: Item, source_textures: dict[str, str], ignore_textures: bool = False) -> AutoModel:
-		""" Create an AutoModel from a definitions entry.
-
-		Args:
-			data:            The item data from the definitions.
-			source_textures: Dictionary of source textures.
-			ignore_textures: Whether to ignore textures in the model.
-
-		Returns:
-			AutoModel: The created AutoModel instance.
-		"""
+		""" Create a model from an item definition, optionally tolerating missing textures. """
 		return cls(data, source_textures, ignore_textures)
 
 	@stp.handle_error(exceptions=ValueError, error_log=stp.LogLevels.ERROR_TRACEBACK)
 	def get_powered_texture(self, variants: list[str], side: str, on_off: str) -> str:
-		""" Get the powered texture for a given side.
-
-		Args:
-			variants: List of texture variants.
-			side:     The side to get the texture for.
-			on_off:   The power state suffix.
-
-		Returns:
-			str: The texture path.
-		"""
+		""" Prefer the texture matching the power state, falling back to the side's base texture. """
 		if on_off:
 			for texture in variants:
 				if texture.endswith(side + on_off):

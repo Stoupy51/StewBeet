@@ -46,6 +46,7 @@ class SideGrid:
 Position = str  # "after_recipe" | "bottom" | "top" | callable
 
 
+# Manual hooks can change the grid and add buttons before rendering a page.
 @dataclass(kw_only=True, slots=True)
 class ButtonLayout:
 	""" Controls wiki-button rendering for a page.

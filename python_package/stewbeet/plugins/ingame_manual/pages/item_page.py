@@ -63,6 +63,7 @@ SPACING_ADVANCE: int = 6
 """ Pixels of the spacing after a button, which the last button of a row goes without. """
 
 
+# Preparation collects recipes and buttons before the pack adjusts their layout.
 @dataclass(kw_only=True, slots=True)
 class ItemPage(Page):
 	""" A page describing a single item: its main recipe, then a grid of wiki buttons.

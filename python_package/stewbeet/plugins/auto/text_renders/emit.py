@@ -52,6 +52,7 @@ type GlyphKey = tuple[str, int, int, int, int, int | None]
 
 
 # Classes
+# Each emission updates the provider cache and remembers the oversize decision for this build.
 @dataclass(slots=True)
 class GlyphEmitter:
 	""" Allocates a glyph per distinct render request and writes the resulting font.

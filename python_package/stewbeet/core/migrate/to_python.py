@@ -1,9 +1,7 @@
 """ Turn a datapack into StewBeet source: functions, JSON files and tags written as Python, one file per folder.
 
-beet classifies every file of the pack. Functions become `write_function` calls, JSON files and tags `write_json_resource`
-and `write_tag` calls on the registry beet put them in, and binary files (structures) are copied as they are.
-A pack that StewBeet built keeps only what its author wrote: the load tags, the dependency checks and the libraries
-bundled in it are written again by StewBeet, while `confirm_load` and `tick` become `write_load_file` and `write_tick_file`.
+StewBeet regenerates load tags, dependency checks and libraries. Binary files are copied verbatim.
+For StewBeet packs, `confirm_load` and `tick` become `write_load_file` and `write_tick_file`.
 """
 # Lazy imports (PEP 810), ignored before Python 3.15
 from stouputils.lazy import ALWAYS_LAZY

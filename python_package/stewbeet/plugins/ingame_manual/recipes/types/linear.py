@@ -9,7 +9,6 @@ from stouputils.lazy import ALWAYS_LAZY
 
 __lazy_modules__ = ALWAYS_LAZY
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar
 
 from beet.core.utils import TextComponent
@@ -32,9 +31,9 @@ if TYPE_CHECKING:
 	from ..renderer import RecipeRenderer
 
 
-@dataclass(slots=True)
 class LinearRenderer(CraftRenderer):
 	""" Shared single-row layout (ingredient on the left, result on the right). """
+	__slots__ = ()
 
 	def render_body(self, r: RecipeRenderer, craft: JsonDict, name: str, content: list[TextComponent], result_component: JsonDict, page_font: str, use_dialog: bool, add_change_page_to_ingr: bool) -> None:
 		""" One ingredient -> result row, duplicated for the two-row hover trick. """
@@ -51,9 +50,9 @@ class LinearRenderer(CraftRenderer):
 		content.append("\n")
 
 
-@dataclass(slots=True)
 class StonecuttingRenderer(LinearRenderer):
 	""" ``stonecutting`` recipes. """
+	__slots__ = ()
 	types: ClassVar[tuple[str, ...]] = (StonecuttingRecipe.type,)
 	name: ClassVar[str] = "Stonecutting"
 
@@ -62,9 +61,9 @@ class StonecuttingRenderer(LinearRenderer):
 		return STONECUTTING_FONT
 
 
-@dataclass(slots=True)
 class PulverizingRenderer(LinearRenderer):
 	""" SimplEnergy ``simplenergy_pulverizing`` recipes. """
+	__slots__ = ()
 	types: ClassVar[tuple[str, ...]] = (PulverizingRecipe.type,)
 	name: ClassVar[str] = "(SimplEnergy) Pulverizing"
 
@@ -73,9 +72,9 @@ class PulverizingRenderer(LinearRenderer):
 		return PULVERIZING_FONT
 
 
-@dataclass(slots=True)
 class MiningRenderer(LinearRenderer):
 	""" Pseudo-recipe generated from no-silk-touch drops. """
+	__slots__ = ()
 	types: ClassVar[tuple[str, ...]] = ("mining",)
 	name: ClassVar[str] = "Mining"
 

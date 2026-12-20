@@ -33,7 +33,7 @@ def beet_default(ctx: Context):
 	assert f"function #{ns}:calls/mechanization/right_click" in text(f"{ns}:custom_blocks/_interaction/used")
 	assert '"#mechanization:calls/right_click"' in ctx.data.function_tags[f"{ns}:calls/mechanization/right_click"].text
 
-	# Clicks run as the display, a left click before the hit counts, and a seat no longer ending the dispatch
+	# Clicks run as the display before hit counting, even when the block has a seat.
 	use: str = text(f"{ns}:custom_blocks/_interaction/use")
 	assert f"execute if entity @s[tag={ns}.bf_lamp] positioned ~ ~0.5 ~ as @n[type=item_display" in use
 	assert "return run" not in use

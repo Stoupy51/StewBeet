@@ -28,6 +28,7 @@ from .item import Item
 
 
 # Class
+# Construction fills the container or entity data according to the host item.
 @dataclass(kw_only=True, slots=True)
 class Block(Item):
 	""" Represents a block item with vanilla block properties.
@@ -254,6 +255,7 @@ class Block(Item):
 		})
 		return mapping
 
+# Construction forces the alternative host before Block builds its placement data.
 @dataclass(kw_only=True, slots=True)
 class BlockAlternative(Block):
 	""" Represents a block that uses an item frame for placement (e.g., servo inserter/extractor).
@@ -270,6 +272,7 @@ class BlockAlternative(Block):
 		self.base_item = CUSTOM_BLOCK_ALTERNATIVE
 		super().__post_init__()
 
+# Construction selects the head host before Block resolves placement.
 @dataclass(kw_only=True, slots=True)
 class BlockHead(Block):
 	""" Represents a block that uses a player head for placement.

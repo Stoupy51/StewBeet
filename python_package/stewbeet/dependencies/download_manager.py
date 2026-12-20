@@ -31,7 +31,7 @@ BUILD_CACHE: dict[str, list[DownloadedLib]] = {}
 """ Downloaded libraries of the current build, keyed by cache directory. """
 
 
-@dataclass(slots=True)
+@dataclass(frozen=True, slots=True)
 class DownloadedLib:
 	lib_ns: str
 	name: str

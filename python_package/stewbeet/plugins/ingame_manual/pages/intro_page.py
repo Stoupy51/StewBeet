@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 	from ..manual import Manual
 
 
+# Navigation binds the intro's book glyph once its texture is available.
 @dataclass(kw_only=True, slots=True)
 class IntroPage(Page):
 	""" The first page: manual name, logo glyph, then the project's intro text. """

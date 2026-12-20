@@ -9,7 +9,6 @@ from stouputils.lazy import ALWAYS_LAZY
 
 __lazy_modules__ = ALWAYS_LAZY
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar
 
 from beet.core.utils import TextComponent
@@ -39,9 +38,9 @@ if TYPE_CHECKING:
 	from ..renderer import RecipeRenderer
 
 
-@dataclass(slots=True)
 class ShapedRenderer(CraftRenderer):
 	""" crafting_shaped / crafting_shapeless (shapeless is converted to shaped before rendering). """
+	__slots__ = ()
 	types: ClassVar[tuple[str, ...]] = ("crafting_shaped", "crafting_shapeless")
 	name: ClassVar[str] = ""  # crafting recipes show no hover title
 

@@ -22,6 +22,7 @@ if TYPE_CHECKING:
 	from ..manual import Manual
 
 
+# Layout hooks can set the column count after category discovery.
 @dataclass(kw_only=True, slots=True)
 class CategoryBrowserPage(Page):
 	""" The "Category browser" page: one clickable cell per category page. """

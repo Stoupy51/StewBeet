@@ -139,7 +139,7 @@ scoreboard objectives add {ns}.growth_stage dummy
 
 
 def write_seed_destroy(ns: str) -> None:
-	""" Break a seed whose block below is no longer the one it is planted on. """
+	""" Break a seed if the block below it fails the planting condition. """
 	content: str = ""
 	for item, data in Mem.definitions.items():
 		if data.get(GROWING_SEED):

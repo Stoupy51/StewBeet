@@ -34,6 +34,7 @@ if TYPE_CHECKING:
 	from .renderer import RecipeRenderer
 
 
+# A frozen base would prevent pack authors from adding mutable fields to their renderer dataclasses.
 @dataclass(slots=True)
 class CraftRenderer:
 	""" Base class for a recipe-type renderer.
@@ -98,9 +99,7 @@ def register_craft_renderer(renderer: CraftRenderer) -> CraftRenderer:
 def load_builtin_renderers() -> dict[str, CraftRenderer]:
 	""" Import the built-in renderer modules once, then return the populated registry.
 
-	Those modules register themselves as a side effect of executing, which under PEP 810 never
-	happens on its own since nothing imports them by name. Every lookup goes through here instead
-	of relying on the package import that used to pull them in eagerly.
+	Registration runs at import time, so each module needs an explicit import under PEP 810.
 
 	Returns:
 		dict[str, CraftRenderer]: The registry, with every built-in renderer present

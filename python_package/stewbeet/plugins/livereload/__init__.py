@@ -129,7 +129,7 @@ def _sftp_upload_livereload(local_zip: Path, datapack_url: str) -> str | None:
 
 
 def _sftp_remove_livereload(zip_url: str) -> None:
-	""" Remove the previously uploaded helper zip from a remote `sftp://` datapacks folder. """
+	""" Remove the helper zip from a remote `sftp://` datapacks folder. """
 	with contextlib.suppress(Exception):
 		SftpPool.remove(zip_url)
 

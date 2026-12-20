@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 	from ..manual import Manual
 
 
+# Pack hooks can edit the body and declared glyphs before rendering.
 @dataclass(kw_only=True, slots=True)
 class CustomPage(Page):
 	""" A page with a developer-supplied component body and optional extra glyphs.

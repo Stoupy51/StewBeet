@@ -14,7 +14,7 @@ __lazy_modules__ = ALWAYS_LAZY
 from dataclasses import dataclass
 
 
-@dataclass(slots=True)
+@dataclass(frozen=True, slots=True)
 class PageRef:
 	""" A deferred reference to a manual page.
 

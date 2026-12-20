@@ -28,6 +28,7 @@ if TYPE_CHECKING:
 	from ..manual import Manual
 
 
+# Hooks can replace the background and adjust the glyph offsets before baking.
 @dataclass(kw_only=True, slots=True)
 class TexturePage(Page):
 	""" A full-texture page with optional baked-in text and trailing MC components. """

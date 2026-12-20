@@ -56,7 +56,7 @@ if TYPE_CHECKING:
 	from .pages.base import Page
 
 
-@dataclass(eq=False, slots=True)
+@dataclass(frozen=True, eq=False, slots=True)
 class DialogEmitter:
 	""" Builds one dialog per manual page plus the open-manual plumbing.
 

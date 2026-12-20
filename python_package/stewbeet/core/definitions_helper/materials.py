@@ -134,12 +134,12 @@ def generate_everything_about_this_material(
 	m: Material = Material.of(material, equipments_config, ignore_recipes, textures_folder())
 	base: str = m.base
 
-	for item in (base, f"{base}_fragment", f"{base}_ingot", f"{base}_nugget", f"raw_{base}", f"{base}_dust", f"{base}_stick", f"{base}_rod"):
-		if m.has(item):
-			write_ingredient(m, item)
-	for block in (f"{base}_block", f"{base}_ore", f"deepslate_{base}_ore", f"raw_{base}_block"):
-		if m.has(block):
-			write_placeable(m, block)
+	ingredients = (base, f"{base}_fragment", f"{base}_ingot", f"{base}_nugget", f"raw_{base}", f"{base}_dust", f"{base}_stick", f"{base}_rod")
+	blocks = (f"{base}_block", f"{base}_ore", f"deepslate_{base}_ore", f"raw_{base}_block")
+	for item in filter(m.has, ingredients):
+		write_ingredient(m, item)
+	for block in filter(m.has, blocks):
+		write_placeable(m, block)
 
 	top_layer, bottom_layer = write_equipment_asset(m)
 	if equipments_config is not None:

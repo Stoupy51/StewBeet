@@ -19,6 +19,7 @@ from ..resource import Resource
 
 
 # Class
+# Construction normalizes component keys to match the local item registry.
 @dataclass(slots=True)
 class ExternalItem(StMapping):
 	""" Represents an item from an external datapack.

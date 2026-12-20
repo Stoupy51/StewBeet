@@ -39,6 +39,7 @@ class CopyTask:
 	group: str
 	""" Label used to group destinations in the summary log. """
 
+# The copy pass counts remote cache hits and records which groups were copied.
 @dataclass
 class CopyReport:
 	""" Outcome of a batch of copy tasks. """

@@ -52,6 +52,7 @@ class Phase(enum.Enum):
 	BEFORE_EMIT = "before_emit"
 
 
+# Discovery builds the page index and hooks can queue edits until rendering.
 @dataclass(eq=False)
 class Manual:
 	""" Orchestrates manual generation and exposes the public extension API.

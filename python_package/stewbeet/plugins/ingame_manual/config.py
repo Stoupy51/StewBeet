@@ -37,6 +37,7 @@ type ItemLayout = Literal["craft", "item", "item+craft"]
 """ What an item page shows: its main recipe (the item in its box when it has none), the box only, or the box left of the recipe. """
 
 
+# Initialization caps the page dimensions and resolves the cache paths for the current build.
 @dataclass(kw_only=True, slots=True)
 class ManualConfig:
 	""" Typed mirror of the ``manual`` stewbeet config block.

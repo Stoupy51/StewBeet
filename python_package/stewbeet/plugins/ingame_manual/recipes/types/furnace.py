@@ -9,7 +9,6 @@ from stouputils.lazy import ALWAYS_LAZY
 
 __lazy_modules__ = ALWAYS_LAZY
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar
 
 from beet.core.utils import TextComponent
@@ -27,9 +26,9 @@ if TYPE_CHECKING:
 	from ..renderer import RecipeRenderer
 
 
-@dataclass(slots=True)
 class FurnaceBase(CraftRenderer):
 	""" Shared layout/glyph/image for all furnace recipes (uses the default single-ingredient hover). """
+	__slots__ = ()
 
 	def static_glyph(self, craft: JsonDict) -> str:
 		""" The furnace template glyph (same for the whole furnace family). """
@@ -69,30 +68,30 @@ class FurnaceBase(CraftRenderer):
 		save_png(template, f"{r.config.font_cache_path}/page/{output_filename}.png")
 
 
-@dataclass(slots=True)
 class SmeltingRenderer(FurnaceBase):
 	""" ``smelting`` recipes (regular furnace). """
+	__slots__ = ()
 	types: ClassVar[tuple[str, ...]] = (SmeltingRecipe.type,)
 	name: ClassVar[str] = "Smelting"
 
 
-@dataclass(slots=True)
 class BlastingRenderer(FurnaceBase):
 	""" ``blasting`` recipes (blast furnace). """
+	__slots__ = ()
 	types: ClassVar[tuple[str, ...]] = (BlastingRecipe.type,)
 	name: ClassVar[str] = "Blasting"
 
 
-@dataclass(slots=True)
 class SmokingRenderer(FurnaceBase):
 	""" ``smoking`` recipes (smoker). """
+	__slots__ = ()
 	types: ClassVar[tuple[str, ...]] = (SmokingRecipe.type,)
 	name: ClassVar[str] = "Smoking"
 
 
-@dataclass(slots=True)
 class CampfireRenderer(FurnaceBase):
 	""" ``campfire_cooking`` recipes. """
+	__slots__ = ()
 	types: ClassVar[tuple[str, ...]] = (CampfireCookingRecipe.type,)
 	name: ClassVar[str] = "Campfire Cooking"
 

@@ -9,7 +9,6 @@ from stouputils.lazy import ALWAYS_LAZY
 
 __lazy_modules__ = ALWAYS_LAZY
 
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar
 
 from beet.core.utils import TextComponent
@@ -32,9 +31,9 @@ if TYPE_CHECKING:
 	from ..renderer import RecipeRenderer
 
 
-@dataclass(slots=True)
 class AwakenedForgeRenderer(CraftRenderer):
 	""" Stardust Fragment ``stardust_awakened_forge`` recipes (3x3 or 3x4 grid). """
+	__slots__ = ()
 	types: ClassVar[tuple[str, ...]] = (AwakenedForgeRecipe.type,)
 	name: ClassVar[str] = "(Stardust Fragment) Awakened Forge"
 

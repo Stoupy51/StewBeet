@@ -33,6 +33,7 @@ if TYPE_CHECKING:
 Transformer = Callable[[list[TextComponent], "Manual"], list[TextComponent]]
 
 
+# Navigation assigns each page its book and home glyphs after the layout hooks run.
 @dataclass(kw_only=True, slots=True)
 class Page:
 	""" Base class for every manual page.

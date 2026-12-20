@@ -42,7 +42,7 @@ type Span = tuple[int | None, int | None, int | None, int | None]
 
 
 # Classes
-@dataclass(slots=True)
+@dataclass(frozen=True, slots=True)
 class WriteCall:
 	""" A write call found in a source file, and where its content argument starts.
 
@@ -201,6 +201,7 @@ Nobody edits a file halfway through a build, and `beet watch` starts a new one.
 The alternative is a `stat` on every project frame of every write, which is the plugin's single biggest cost.
 """
 
+# The parser loads entries on demand and marks the index dirty when a file changes.
 @dataclass(slots=True)
 class PersistedIndex:
 	""" The write calls of every source file seen by earlier builds, with the size and modification time they were read at. """
@@ -276,7 +277,7 @@ def load_index() -> dict[str, list[object]]:
 
 
 def store_index() -> None:
-	""" Write the persisted index back when this build parsed anything, dropping the files that no longer exist. """
+	""" Save the index after parsing and drop entries for missing files. """
 	if not PERSISTED.dirty:
 		return
 	files: dict[str, list[object]] = {path: entry for path, entry in PERSISTED.files.items() if os.path.exists(path)}

@@ -50,7 +50,7 @@ WIKI_ICON_TEMPLATES: dict[str, str] = {
 """ Wiki icon background per craft type, the green ingredient-of-craft template being the default. """
 
 
-@dataclass(kw_only=True, slots=True)
+@dataclass(frozen=True, kw_only=True, slots=True)
 class BakedText:
 	""" A piece of text to draw directly onto a :class:`~.pages.texture_page.TexturePage` background.
 
@@ -67,6 +67,7 @@ class BakedText:
 	shadow: tuple[int, int, int, int] | None = None  # Optional shadow color
 
 
+# Rendering caches the border color and records which icons have been written.
 @dataclass(slots=True)
 class GlyphImageBuilder:
 	""" Builds every manual texture and registers its glyph provider.

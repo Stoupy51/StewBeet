@@ -35,6 +35,7 @@ if TYPE_CHECKING:
 
 
 # Class
+# Definition helpers populate the registered item in place, including its recipes and components.
 @dataclass(kw_only=True, slots=True)
 class Item(StMapping):
 	""" Represents an item with a unique identifier.

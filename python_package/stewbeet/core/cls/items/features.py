@@ -108,6 +108,7 @@ class RangedWeapon:
 	name: str = "Heavy Draw"
 	""" What the tooltip calls its enchantment, red as a curse so a grindstone keeps it. """
 
+# Construction resolves the host ID and the two facing modes together.
 @dataclass(kw_only=True, slots=True)
 class VanillaBlock(StMapping):
 	""" Represents a vanilla block with explicit facing semantics.
@@ -267,6 +268,7 @@ class VanillaBlock(StMapping):
 			return {f"shape={shape}": "" if shape == "straight" else f"_{shape}" for shape in STAIRS_SHAPES}
 		return {"lit=false": "", "lit=true": "_on"} if self.base_id in LIT_HOSTS else {}
 
+# Pack definitions can tune the count and XP of an ore after material generation.
 @dataclass(kw_only=True, slots=True)
 class NoSilkTouchDrop(StMapping):
 	""" Defines deterministic drops when the block is broken without silk touch.
@@ -298,6 +300,7 @@ class NoSilkTouchDrop(StMapping):
 			if isinstance(value, dict):
 				assert "min" in value and "max" in value, "If count or experience is a dict, it must contain 'min' and 'max' keys."
 
+# Pack definitions can adjust rolls and Fortune on individual drops before emitting the seed table.
 @dataclass(kw_only=True, slots=True)
 class GrowingSeedLoot(StMapping):
 	""" Defines a single loot entry for a growing seed.
@@ -315,6 +318,7 @@ class GrowingSeedLoot(StMapping):
 	fortune: JsonDict | None = None
 	""" (Optional) The fortune modifier for the loot, e.g. {"extra":0,"probability":0.5}. """
 
+# Construction strips the vanilla namespace from the planting substrate.
 @dataclass(kw_only=True, slots=True)
 class GrowingSeed(StMapping):
 	""" Defines a seed that grows over time (Stardust Seed from Stardust Fragment).
