@@ -1,0 +1,15 @@
+{
+	"category": "smithed.crafter:crafter",
+	"slots": {
+		"grid_0_0": {"source": {"type": "unjank:item","item": {"id": "brown_egg","count": 1}}},
+		"grid_0_1": {"source": {"type": "unjank:item","item": {"id": "brown_egg","count": 1}}},
+		"grid_0_2": {"source": {"type": "unjank:item","item": {"id": "brown_egg","count": 1}}},
+		"grid_1_0": {"source": {"type": "unjank:item","item": {"id": "brown_egg","count": 1}}},
+		"grid_1_1": {"source": {"type": "unjank:item","item": {"id": "beetroot","count": 1}}},
+		"grid_1_2": {"source": {"type": "unjank:item","item": {"id": "brown_egg","count": 1}}},
+		"grid_2_0": {"source": {"type": "unjank:item","item": {"id": "brown_egg","count": 1}}},
+		"grid_2_1": {"source": {"type": "unjank:item","item": {"id": "brown_egg","count": 1}}},
+		"grid_2_2": {"source": {"type": "unjank:item","item": {"id": "brown_egg","count": 1}}},
+		"result": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/stewbeet_painting"]},"count": 1}
+	}
+}

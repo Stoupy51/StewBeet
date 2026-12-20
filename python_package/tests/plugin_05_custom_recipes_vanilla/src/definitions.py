@@ -61,6 +61,24 @@ def beet_default(ctx: Context):
 		],
 	)
 
+	# Recipe with a project ingredient: no vanilla file, it would craft the base item into the custom result
+	Item(
+		id="dust",
+		base_item="minecraft:gunpowder",
+		manual_category="misc",
+	)
+	Item(
+		id="dusted_item",
+		base_item="minecraft:gold_ingot",
+		manual_category="misc",
+		recipes=[
+			CraftingShapelessRecipe(
+				category="misc",
+				ingredients=[Ingr(f"{ctx.project_id}:dust"), Ingr("minecraft:string")],
+			)
+		],
+	)
+
 	add_item_model_component()
 	add_item_name_and_lore_if_missing()
 	add_private_custom_data_for_namespace()

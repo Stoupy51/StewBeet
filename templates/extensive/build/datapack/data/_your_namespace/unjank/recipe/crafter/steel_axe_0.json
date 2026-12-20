@@ -1,0 +1,11 @@
+{
+	"category": "smithed.crafter:crafter",
+	"slots": {
+		"grid_0_0": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/steel_ingot"]}},
+		"grid_0_1": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/steel_ingot"]}},
+		"grid_1_0": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/steel_ingot"]}},
+		"grid_1_1": {"source": {"type": "unjank:item","item": {"id": "stick","count": 1}}},
+		"grid_2_1": {"source": {"type": "unjank:item","item": {"id": "stick","count": 1}}},
+		"result": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/steel_axe"]},"count": 1}
+	}
+}

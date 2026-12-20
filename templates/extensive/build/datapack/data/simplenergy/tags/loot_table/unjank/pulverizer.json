@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "simplenergy:i/pulverizer",
+      "required": false
+    }
+  ]
+}

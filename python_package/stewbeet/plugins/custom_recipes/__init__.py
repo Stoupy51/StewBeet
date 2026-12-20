@@ -14,6 +14,7 @@ from .awakened_forge import AwakenedForgeRecipeHandler
 from .furnace import FurnaceRecipeHandler
 from .pulverizer import PulverizerRecipeHandler
 from .smithed import SmithedRecipeHandler
+from .unjank import write_unjank_recipes
 from .vanilla import VanillaRecipeHandler
 
 
@@ -35,4 +36,5 @@ def beet_default(ctx: Context) -> None:
 	FurnaceRecipeHandler.routine()
 	PulverizerRecipeHandler.routine()
 	AwakenedForgeRecipeHandler.routine()
+	write_unjank_recipes()
 

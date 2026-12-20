@@ -1,0 +1,8 @@
+{
+	"category": "smithed.crafter:crafter",
+	"slots": {
+		"grid_0_0": {"source": {"type": "unjank:item","item": {"id": "stone","count": 1}}},
+		"grid_1_0": {"source": {"type": "unjank:item","item": {"id": "stone","count": 1}}},
+		"result": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/stone_stick"]},"count": 4}
+	}
+}

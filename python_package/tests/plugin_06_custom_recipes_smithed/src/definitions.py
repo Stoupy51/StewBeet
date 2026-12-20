@@ -6,7 +6,13 @@ from stewbeet import *
 
 
 # Main entry point
-def beet_default(ctx: Context):
+def beet_default(ctx: Context) -> None:
+	ExternalItem(id="other_pack:gear", custom_data_predicate={"other_pack": {"gear": True}}, loot_table="other_pack:i/gear")
+	ExternalItem(
+		id="other_pack:plate", custom_data_predicate={"other_pack": {"plate": True}},
+		components={"item_model": "other_pack:plate"},
+	)
+
 	# Item with a 3x3 shaped recipe (requires Smithed Crafter)
 	Item(
 		id="shaped_custom",
@@ -15,12 +21,23 @@ def beet_default(ctx: Context):
 		recipes=[
 			CraftingShapedRecipe(
 				category="misc",
-				shape=["XXX", "XYX", "XXX"],
+				shape=["X X", " Y ", "X X"],
 				ingredients={
 					"X": Ingr("minecraft:stone"),
 					"Y": Ingr("minecraft:diamond"),
 				},
 			)
+		],
+	)
+
+	Item(
+		id="powder",
+		base_item="minecraft:gunpowder",
+		recipes=[
+			PulverizingRecipe(ingredient=Ingr("minecraft:iron_ingot"), result_count=2),
+			PulverizingRecipe.from_dict({
+				"ingredient": Ingr("powder"), "result": Ingr("minecraft:flint"), "result_count": {"min": 4, "max": 6},
+			}),
 		],
 	)
 
@@ -34,7 +51,8 @@ def beet_default(ctx: Context):
 				category="misc",
 				ingredients=[
 					Ingr("shaped_custom"),   # custom item ingredient
-					Ingr("minecraft:flint"),
+					Ingr("other_pack:gear"),
+					Ingr("other_pack:plate"),
 				],
 				result_count=3,
 			)

@@ -1,0 +1,8 @@
+{
+	"category": "smithed.crafter:crafter",
+	"slots": {
+		"grid_0_0": {"source": {"type": "unjank:item","item": {"id": "book","count": 1}}},
+		"grid_0_1": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/steel_ingot"]}},
+		"result": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/manual"]},"count": 1}
+	}
+}

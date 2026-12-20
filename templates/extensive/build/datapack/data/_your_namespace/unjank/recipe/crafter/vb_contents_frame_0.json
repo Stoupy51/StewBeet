@@ -1,0 +1,8 @@
+{
+	"category": "smithed.crafter:crafter",
+	"slots": {
+		"grid_0_0": {"source": {"type": "unjank:item","item": {"id": "item_frame","count": 1}}},
+		"grid_0_1": {"source": {"type": "unjank:item","item": {"id": "string","count": 1}}},
+		"result": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/vb_contents_frame"]},"count": 1}
+	}
+}

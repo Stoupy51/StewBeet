@@ -1,0 +1,8 @@
+{
+	"category": "smithed.crafter:crafter",
+	"slots": {
+		"grid_0_0": {"source": {"type": "unjank:item","item": {"id": "furnace","count": 1}}},
+		"grid_0_1": {"source": {"type": "unjank:item","item": {"id": "coal","count": 1}}},
+		"result": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/vb_block_states"]},"count": 1}
+	}
+}

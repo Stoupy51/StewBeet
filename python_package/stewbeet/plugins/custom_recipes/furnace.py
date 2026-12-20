@@ -79,7 +79,10 @@ class FurnaceRecipeHandler:
 		# Create a vanilla recipe for the furnace
 		ingredient_vanilla: str = recipe.ingredient.to_vanilla_item_id()
 		result_item: str = result_ingr.to_id().replace(':', '_')
-		path: str = f"vanilla_items/{recipe.type}__{ingredient_vanilla.split(':')[1]}__{result_item}"
+		path: str = f"vanilla_items/{recipe.type}__{result_item}"
+		# Same result from another ingredient: the ingredient name tells the two keys apart.
+		if path in Mem.ctx.data["furnace_nbt_recipes"].recipes:
+			path = f"vanilla_items/{recipe.type}__{ingredient_vanilla.split(':')[1]}__{result_item}"
 		type = f"minecraft:{recipe.type}"
 		json_file: JsonDict = {
 			"type": type,

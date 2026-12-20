@@ -1,0 +1,15 @@
+{
+	"category": "smithed.crafter:crafter",
+	"slots": {
+		"grid_0_0": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/raw_steel"]}},
+		"grid_0_1": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/raw_steel"]}},
+		"grid_0_2": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/raw_steel"]}},
+		"grid_1_0": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/raw_steel"]}},
+		"grid_1_1": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/raw_steel"]}},
+		"grid_1_2": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/raw_steel"]}},
+		"grid_2_0": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/raw_steel"]}},
+		"grid_2_1": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/raw_steel"]}},
+		"grid_2_2": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/raw_steel"]}},
+		"result": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/raw_steel_block"]},"count": 1}
+	}
+}

@@ -25,6 +25,12 @@ def beet_default(ctx: Context):
 				category="misc",
 				ingredient=Ingr("minecraft:raw_iron"),
 			),
+			SmeltingRecipe(
+				experience=0.7,
+				cookingtime=200,
+				category="misc",
+				ingredient=Ingr("minecraft:iron_ore"),
+			),
 		],
 	)
 

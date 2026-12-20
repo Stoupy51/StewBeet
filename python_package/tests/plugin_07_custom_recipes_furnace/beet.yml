@@ -26,6 +26,7 @@ resource_pack:
 pipeline:
     - "src.definitions"
     - "stewbeet.plugins.custom_recipes"
+    - "stewbeet.plugins.datapack.loot_tables"
     - "src.assertions"
 
 meta:

@@ -323,15 +323,20 @@ advancement revoke @s only {ns}:unlock_recipes
 		Mem.ctx.data[Mem.ctx.project_id].recipes[name] = set_json_encoder(Recipe(content), max_level=-1)
 
 
+def is_vanilla_item(ingredient: JsonDict) -> bool:
+	""" Whether an ingredient names a vanilla item, the only kind a vanilla recipe file can hold. """
+	return ingredient.get("item", "").startswith("minecraft:")
+
+
 def has_plain_ingredients(recipe: RecipeBase) -> bool:
-	""" Whether every ingredient of a recipe is a plain item, all a vanilla recipe file can name, and a trim has its pattern. """
+	""" Whether every ingredient of a recipe is a vanilla item, and a trim has its pattern. """
 	if isinstance(recipe, CraftingShapelessRecipe):
-		return all(x.get("item") for x in recipe.ingredients)
+		return all(is_vanilla_item(x) for x in recipe.ingredients)
 	if isinstance(recipe, CraftingShapedRecipe):
-		return all(x.get("item") for x in recipe.ingredients.values())
+		return all(is_vanilla_item(x) for x in recipe.ingredients.values())
 	if isinstance(recipe, SmithingTrimRecipe):
-		return bool(recipe.base.get("item") and recipe.addition.get("item") and recipe.template.get("item") and recipe.pattern)
+		return bool(recipe.pattern) and all(is_vanilla_item(x) for x in (recipe.base, recipe.addition, recipe.template))
 	if isinstance(recipe, SmithingTransformRecipe):
-		return bool(recipe.base.get("item") and recipe.addition.get("item") and recipe.template.get("item"))
-	return bool(cast(CookingRecipe | StonecuttingRecipe, recipe).ingredient.get("item"))
+		return all(is_vanilla_item(x) for x in (recipe.base, recipe.addition, recipe.template))
+	return is_vanilla_item(cast(CookingRecipe | StonecuttingRecipe, recipe).ingredient)
 

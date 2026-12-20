@@ -1,0 +1,32 @@
+{
+	"title": "Smithed Crafter",
+	"menu_type": "minecraft:generic_9x3",
+	"icon": {
+		"type": "unjank:item",
+		"item": {"id": "minecraft:furnace","components": {"minecraft:item_model": "smithed.crafter:table","minecraft:item_name": "Heavy workbench"}}
+	},
+	"workstations": [
+		{"type": "unjank:item","item": {"id": "minecraft:furnace","components": {"minecraft:item_model": "smithed.crafter:table","minecraft:item_name": "Heavy workbench"}}}
+	],
+	"background": {
+		"texture": "stewbeet:textures/gui/unjank/crafting.png",
+		"texture_width": 116,
+		"texture_height": 54,
+		"u": 0,
+		"v": 0,
+		"width": 116,
+		"height": 54
+	},
+	"slots": {
+		"grid_0_0": {"role": "input","x": 1,"y": 1,"slot": 2},
+		"grid_0_1": {"role": "input","x": 19,"y": 1,"slot": 3},
+		"grid_0_2": {"role": "input","x": 37,"y": 1,"slot": 4},
+		"grid_1_0": {"role": "input","x": 1,"y": 19,"slot": 11},
+		"grid_1_1": {"role": "input","x": 19,"y": 19,"slot": 12},
+		"grid_1_2": {"role": "input","x": 37,"y": 19,"slot": 13},
+		"grid_2_0": {"role": "input","x": 1,"y": 37,"slot": 20},
+		"grid_2_1": {"role": "input","x": 19,"y": 37,"slot": 21},
+		"grid_2_2": {"role": "input","x": 37,"y": 37,"slot": 22},
+		"result": {"role": "output","x": 95,"y": 19}
+	}
+}

@@ -1,0 +1,26 @@
+{
+	"menu_type": "minecraft:furnace",
+	"title": {
+		"translate": "gui.jei.category.smelting"
+	},
+	"icon": {
+		"type": "unjank:item",
+		"item": {"id": "minecraft:furnace"}
+	},
+	"workstations": [
+		{"type": "unjank:item","item": {"id": "minecraft:furnace"}}
+	],
+	"background": {
+		"texture": "stewbeet:textures/gui/unjank/cooking.png",
+		"texture_width": 82,
+		"texture_height": 54,
+		"u": 0,
+		"v": 0,
+		"width": 82,
+		"height": 54
+	},
+	"slots": {
+		"input": {"role": "input","x": 1,"y": 1,"slot": 0},
+		"result": {"role": "output","x": 61,"y": 19}
+	}
+}

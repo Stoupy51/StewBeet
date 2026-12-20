@@ -42,6 +42,9 @@ def beet_default(ctx: Context):
 	assert stonecutting_data["result"].get("count") == 2, \
 		"stonecutting result_count must be 2"
 
+	assert "dusted_item" not in ctx.data[ns].recipes, \
+		"a recipe with a project ingredient must not get a vanilla recipe file"
+
 	# Smithing transform recipe
 	assert "smithed_item" in ctx.data[ns].recipes, \
 		"smithed_item must have a vanilla recipe file"
@@ -59,9 +62,4 @@ def beet_default(ctx: Context):
 	unlock_criteria: JsonDict = ctx.data[ns].advancements["unlock_recipes"].data["criteria"]
 	assert all(len(criterion["conditions"]["items"]) == 1 for criterion in unlock_criteria.values()), \
 		"each unlock_recipes criterion must test only the changed stack, through a single item predicate"
-	assert f"{ns}:utils/get_all_recipes" in ctx.data.functions, \
-		"utils/get_all_recipes function must be generated"
-	get_all_content: str = ctx.data.functions[f"{ns}:utils/get_all_recipes"].text
-	assert "recipe give @s" in get_all_content, \
-		"get_all_recipes must contain recipe give commands"
 

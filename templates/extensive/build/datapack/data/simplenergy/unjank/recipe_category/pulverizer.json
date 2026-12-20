@@ -1,0 +1,24 @@
+{
+	"title": "Pulverizer",
+	"menu_type": "minecraft:generic_9x3",
+	"icon": {
+		"type": "unjank:group",
+		"items": [{"type": "unjank:loot","loot": "#simplenergy:unjank/pulverizer"},{"type": "unjank:item","item": {"id": "minecraft:furnace"}}]
+	},
+	"workstations": [
+		{"type": "unjank:loot","loot": "#simplenergy:unjank/pulverizer"}
+	],
+	"background": {
+		"texture": "stewbeet:textures/gui/unjank/pulverizing.png",
+		"texture_width": 82,
+		"texture_height": 36,
+		"u": 0,
+		"v": 0,
+		"width": 82,
+		"height": 36
+	},
+	"slots": {
+		"input": {"role": "input","x": 1,"y": 9,"slot": 0},
+		"result": {"role": "output","x": 61,"y": 9}
+	}
+}
