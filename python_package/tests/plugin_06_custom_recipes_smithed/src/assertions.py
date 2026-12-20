@@ -89,6 +89,10 @@ def beet_default(ctx: Context) -> None:
 	seed = files["unjank/recipe/growing_seeds/seed_0.json"].convert(JsonFile).data["slots"]
 	assert seed["input"]["source"]["loot"] == [f"{ns}:i/seed"]
 	assert seed["context"]["source"]["item"]["id"] == "minecraft:diamond_block"
+	for slot in (forge["slots"]["forge"], ore["context"], seed["context"]):
+		hints = slot["source"]["item"]["components"]["minecraft:lore"]
+		assert all(line["italic"] is False and line["color"] == "gray" for line in hints)
+		assert hints[-1]["extra"][0]["color"] == "aqua"
 	assert "2m 5s" in str(seed["context"]) and "0-4" in str(seed["context"])
 	assert seed["result"] == {"source": {"type": "unjank:loot", "loot": [f"{ns}:i/powder"]}, "count": 1}
 	diamond = files["unjank/recipe/growing_seeds/seed_1.json"].convert(JsonFile).data["slots"]["result"]

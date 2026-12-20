@@ -282,7 +282,7 @@ def translated(
 	return Replacement(replace_start, replace_end, new_fragment)
 
 
-def handle_file(content: TextFileBase[str] | None, ctx: Context | None = None) -> None:
+def handle_file[T](content: TextFileBase[T] | None, ctx: Context | None = None) -> None:
 	""" Replace in place every useful {"text": "..."} component of a file with a lang key.
 
 	Strings without alphanumeric characters, too short or holding macros are skipped.

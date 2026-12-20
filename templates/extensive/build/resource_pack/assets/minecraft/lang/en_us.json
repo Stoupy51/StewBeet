@@ -1,5 +1,6 @@
 {
 	"_your_namespace.banner": "Banner",
+	"_your_namespace.base_drops": "Base drops",
 	"_your_namespace.beer": "Beer",
 	"_your_namespace.beer_mug": "Beer Mug",
 	"_your_namespace.beetroot": "Beetroot",
@@ -151,5 +152,6 @@
 	"_your_namespace.welcome": "Welcome",
 	"_your_namespace.welcome_to_the_extensive_template": "Welcome to the Extensive Template!",
 	"_your_namespace.when_consumed": "When consumed",
+	"_your_namespace.without_silk_touch": "Without Silk Touch",
 	"_your_namespace.you_can_write_anything_you_want_here": "You can write anything you want here."
 }

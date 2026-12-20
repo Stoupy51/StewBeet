@@ -2,6 +2,8 @@
 # Assertions for: stewbeet.plugins.auto.lang_file
 
 # Imports
+from beet import JsonFile
+
 from stewbeet import Context, JsonDict
 
 
@@ -30,9 +32,13 @@ def beet_default(ctx: Context):
 	assert any("Copper Wire" in v for v in all_values), \
 		"en_us must contain 'Copper Wire' (auto-generated from id)"
 
-	# "A shiny ring" from the lore component
-	assert any("A shiny ring" in v for v in all_values), \
-		"en_us must contain the lore text 'A shiny ring'"
+	recipe = ctx.data[ctx.project_id].extra["unjank/recipe/ring.json"]
+	assert isinstance(recipe, JsonFile)
+	icon = recipe.data["slots"]["input"]["source"]["item"]
+	lore = icon["components"]["minecraft:lore"]
+	ring = ctx.data.loot_tables[f"{ctx.project_id}:i/gold_ring"].data["pools"][0]["entries"][0]
+	assert lore == ring["functions"][0]["components"]["minecraft:lore"]
+	assert lang_data[lore[0]["translate"]] == "A shiny ring"
 
 	# Translate keys must follow a stable pattern
 	# At least one key should be namespace-qualified (contains "tns")

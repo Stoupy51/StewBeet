@@ -1,6 +1,6 @@
 
 # Imports
-from beet import Context
+from beet import Context, JsonFile
 
 from stewbeet import *
 
@@ -8,7 +8,7 @@ from stewbeet import *
 # Main entry point
 def beet_default(ctx: Context):
 	# Item with a recognisable name: the lang plugin must create a translate entry for it
-	Item(
+	ring = Item(
 		id="gold_ring",
 		base_item="minecraft:gold_ingot",
 		manual_category="misc",
@@ -29,4 +29,10 @@ def beet_default(ctx: Context):
 	add_item_name_and_lore_if_missing()
 	add_private_custom_data_for_namespace()
 	add_smithed_ignore_vanilla_behaviours_convention()
+
+	icon = {"id": "minecraft:gold_ingot", "components": {"minecraft:lore": ring.components["lore"]}}
+	ctx.data[ctx.project_id].extra["unjank/recipe/ring.json"] = JsonFile({
+		"category": "tns:crafting",
+		"slots": {"input": {"source": {"type": "unjank:item", "item": icon}}},
+	})
 

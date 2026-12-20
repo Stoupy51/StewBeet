@@ -2,7 +2,7 @@
 	"category": "stewbeet:mining",
 	"slots": {
 		"input": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/deepslate_steel_ore"]}},
-		"context": {"source": {"type": "unjank:item","item": {"id": "minecraft:diamond_pickaxe","components": {"minecraft:lore": ["Without Silk Touch","Base drops: 1"]}}}},
+		"context": {"source": {"type": "unjank:item","item": {"id": "minecraft:diamond_pickaxe","components": {"minecraft:lore": [{"translate": "_your_namespace.without_silk_touch","fallback": "Without Silk Touch","color": "gray","italic": false},{"translate": "_your_namespace.base_drops","fallback": "Base drops","color": "gray","italic": false,"extra": [{"text": ": ","color": "aqua","extra": ["1"]}]}]}}}},
 		"result": {"source": {"type": "unjank:loot","loot": ["_your_namespace:i/raw_steel"]},"count": 1}
 	}
 }

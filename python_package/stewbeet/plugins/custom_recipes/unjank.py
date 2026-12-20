@@ -82,7 +82,14 @@ SMITHED_CRAFTER_CATEGORY: JsonDict = {
 COOKING_STATIONS: dict[str, str] = {"smelting": "furnace", "blasting": "blast_furnace", "smoking": "smoker"}
 
 # Functions
-def forge_station(lore: list[str]) -> JsonDict:
+def recipe_hint(label: str, value: str = "") -> JsonDict:
+	line: JsonDict = {"text": label, "color": "gray", "italic": False}
+	if value:
+		line["extra"] = [{"text": ": ", "color": "aqua", "extra": [value]}]
+	return line
+
+
+def forge_station(lore: list[JsonDict]) -> JsonDict:
 	return {"type": "unjank:item", "item": {"id": "minecraft:recovery_compass", "components": {
 		"minecraft:item_model": "stardust:awakened_stardust", "minecraft:item_name": "Awakened Forge", "minecraft:lore": lore,
 	}}}
@@ -179,7 +186,7 @@ def forge_slots(item: str, recipe: AwakenedForgeRecipe) -> JsonDict:
 	]
 	slots: JsonDict = {f"input_{i}": {"source": item_source(ingr), "count": count} for i, (ingr, count) in enumerate(stacks)}
 	# Unjank 0.2.4 sends counts but its JEI plugin displays every stack as one.
-	lore = ["Drop these stacks on the central glass:", *(f"{count}x {ingr.to_name()}" for ingr, count in stacks)]
+	lore = [recipe_hint("Drop on the central glass"), *(recipe_hint(ingr.to_name(), str(count)) for ingr, count in stacks)]
 	slots["forge"] = {"source": forge_station(lore)}
 	slots["result"] = result_slot(item, recipe)
 	return slots
@@ -195,18 +202,19 @@ def write_harvests() -> None:
 			drop = NoSilkTouchDrop(id=drop)
 		if isinstance(drop, NoSilkTouchDrop) and drop.id:
 			tool = (block.mining or Mining(level="diamond")).tools[0]
-			mining[item] = harvest_slots(item, tool, "Without Silk Touch", drop.id, drop.count)
+			mining[item] = harvest_slots(item, tool, recipe_hint("Without Silk Touch"), drop.id, drop.count)
 
 		seed = block.growing_seed
 		if not seed or isinstance(seed.loots, str):
 			continue
 		minutes, seconds = divmod(seed.seconds, 60)
+		grow_time = recipe_hint("Grow time", f"{minutes}m {seconds}s")
 		soil = f"minecraft:{seed.planted_on}"
 		for i, loot in enumerate(seed.loots):
 			# A namespaced non-vanilla pool points to another loot table, not a single item.
 			if loot.id.rpartition(":")[0] not in ("", "minecraft"):
 				continue
-			seeds[f"{item}_{i}"] = harvest_slots(item, soil, f"Grow time: {minutes}m {seconds}s", loot.id, loot.rolls)
+			seeds[f"{item}_{i}"] = harvest_slots(item, soil, grow_time, loot.id, loot.rolls)
 
 	write_harvest_category("mining", "minecraft:diamond_pickaxe", mining)
 	write_harvest_category("growing_seeds", "minecraft:wheat_seeds", seeds)
@@ -226,7 +234,7 @@ def write_harvest_category(name: str, icon: str, recipes: dict[str, JsonDict]) -
 	})
 
 
-def harvest_slots(item: str, context: str, detail: str, result: str, count: int | JsonDict) -> JsonDict:
+def harvest_slots(item: str, context: str, detail: JsonDict, result: str, count: int | JsonDict) -> JsonDict:
 	match count:
 		case int(size):
 			amount = str(size)
@@ -234,7 +242,7 @@ def harvest_slots(item: str, context: str, detail: str, result: str, count: int 
 			size, amount = low, f"{low}-{high}"
 		case _:
 			size, amount = 1, "Variable"
-	lore = [detail, f"Base drops: {amount}"]
+	lore = [detail, recipe_hint("Base drops", amount)]
 	return {
 		"input": {"source": item_source(Ingr(item))},
 		"context": {"source": {"type": "unjank:item", "item": {"id": context, "components": {"minecraft:lore": lore}}}},
