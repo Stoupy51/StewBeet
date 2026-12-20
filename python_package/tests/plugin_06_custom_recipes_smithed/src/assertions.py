@@ -58,3 +58,40 @@ def beet_default(ctx: Context) -> None:
 	recycled: JsonDict = ctx.data[ns].extra["unjank/recipe/pulverizer/powder_1.json"].convert(JsonFile).data
 	assert recycled["slots"]["result"] == {"source": {"type": "unjank:item", "item": {"id": "flint", "count": 1}}, "count": 4}
 
+	for owner, name in (("stardust", "awakened_forge"), ("stewbeet", "mining"), ("stewbeet", "growing_seeds")):
+		display: JsonDict = ctx.data[owner].extra[f"unjank/recipe_category/{name}.json"].convert(JsonFile).data
+		assert "menu_type" not in display
+		assert all("slot" not in slot for slot in display["slots"].values())
+		background = display["background"]
+		path = background["texture"].replace(":textures/", ":").removesuffix(".png")
+		assert ctx.assets.textures[path].image.size == (background["width"], background["height"])
+
+	files = ctx.data[ns].extra
+	forge = files["unjank/recipe/awakened_forge/forge_bow_0.json"].convert(JsonFile).data
+	assert forge["category"] == "stardust:awakened_forge"
+	category = ctx.data["stardust"].extra["unjank/recipe_category/awakened_forge.json"].convert(JsonFile).data
+	for source in (category["icon"], *category["workstations"], forge["slots"]["forge"]["source"]):
+		assert source["item"]["components"]["minecraft:item_model"] == "stardust:awakened_stardust"
+	stacks = [forge["slots"][f"input_{i}"] for i in range(4)]
+	assert [stack["count"] for stack in stacks] == [4, 64, 32, 1]
+	assert stacks[0]["source"]["loot"] == [f"{ns}:i/powder"]
+	assert stacks[1]["source"] == stacks[2]["source"] == {"type": "unjank:item", "item": {"id": "string", "count": 1}}
+	assert forge["slots"]["result"]["source"]["loot"] == [f"{ns}:i/forge_bow"]
+
+	ore = files["unjank/recipe/mining/ore.json"].convert(JsonFile).data["slots"]
+	assert ore["input"]["source"]["loot"] == [f"{ns}:i/ore"]
+	assert ore["context"]["source"]["item"]["id"] == "minecraft:iron_pickaxe"
+	assert "2-6" in str(ore["context"])
+	assert ore["result"]["source"]["loot"] == [f"{ns}:i/powder"]
+	assert files["unjank/recipe/mining/gravel.json"].convert(JsonFile).data["slots"]["result"]["source"]["item"]["id"] == "flint"
+	assert "unjank/recipe/mining/unknown.json" not in files
+
+	seed = files["unjank/recipe/growing_seeds/seed_0.json"].convert(JsonFile).data["slots"]
+	assert seed["input"]["source"]["loot"] == [f"{ns}:i/seed"]
+	assert seed["context"]["source"]["item"]["id"] == "minecraft:diamond_block"
+	assert "2m 5s" in str(seed["context"]) and "0-4" in str(seed["context"])
+	assert seed["result"] == {"source": {"type": "unjank:loot", "loot": [f"{ns}:i/powder"]}, "count": 1}
+	diamond = files["unjank/recipe/growing_seeds/seed_1.json"].convert(JsonFile).data["slots"]["result"]
+	assert diamond == {"source": {"type": "unjank:item", "item": {"id": "diamond", "count": 1}}, "count": 2}
+	assert "unjank/recipe/growing_seeds/seed_2.json" not in files
+

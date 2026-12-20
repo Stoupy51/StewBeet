@@ -59,6 +59,21 @@ def beet_default(ctx: Context) -> None:
 		],
 	)
 
+	Item(id="forge_bow", recipes=[AwakenedForgeRecipe(ingredients=[
+		Ingr("powder", count=4), Ingr("minecraft:string", count=96), Ingr("minecraft:bow"),
+	])])
+	Block(id="ore", mining=Mining(level="iron"), no_silk_touch_drop=NoSilkTouchDrop(id="powder", count={"min": 2, "max": 6}))
+	Block(id="gravel", no_silk_touch_drop="minecraft:flint")
+	Block(id="unknown", no_silk_touch_drop=NoSilkTouchDrop(loot_table="other_pack:variable"))
+	BlockAlternative(id="seed", growing_seed=GrowingSeed(
+		texture_basename="seed", seconds=125, planted_on="minecraft:diamond_block",
+		loots=[
+			GrowingSeedLoot(id="powder", rolls={"type": "minecraft:uniform", "min": 0, "max": 4}),
+			GrowingSeedLoot(id="minecraft:diamond", rolls=2),
+			GrowingSeedLoot(id="other_pack:variable"),
+		],
+	))
+
 	add_item_model_component()
 	add_item_name_and_lore_if_missing()
 	add_private_custom_data_for_namespace()

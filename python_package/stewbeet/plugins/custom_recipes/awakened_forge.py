@@ -53,7 +53,10 @@ class AwakenedForgeRecipeHandler:
 		ingredients = ingredients[1:]
 
 		# Prepare the check line
-		predicates: list[str] = [predicate for ingredient in ingredients for predicate in self.stack_predicates(ingredient)]
+		predicates = [
+			ExternalItem.json_dump(ingredient.to_predicate(count=count))
+			for ingredient in ingredients for count in self.stack_counts(ingredient)
+		]
 		line: str = "execute if data entity @s Item" + ExternalItem.json_dump(first_ingredient.to_predicate(count=first_count))
 		line += "".join(f" if entity @n[type=item,nbt={{Item:{predicate}}},distance=..1]" for predicate in predicates)
 		line += f" run return run function {Mem.ctx.project_id}:calls/stardust/forge_recipes/{result_function}/timer"
@@ -94,15 +97,10 @@ tag @e[type=item,tag=stardust.temp] remove stardust.temp
 		return line
 
 	@staticmethod
-	def stack_predicates(ingredient: Ingr) -> list[str]:
-		""" The item predicate of each stack, of at most 64, the ingredient's count takes. """
-		predicates: list[str] = []
-		count: int = ingredient.get("count", 1)
-		while True:
-			predicates.append(ExternalItem.json_dump(ingredient.to_predicate(count=min(count, 64))))
-			count -= 64
-			if count <= 0:
-				return predicates
+	def stack_counts(ingredient: Ingr) -> list[int]:
+		""" The forge matches each dropped stack separately, including the last partial stack. """
+		full, rest = divmod(ingredient.get("count", 1), 64)
+		return [64] * full + ([rest] if rest else [])
 
 	def generate_recipes(self) -> None:
 		""" Generate all pulverizer recipes. """

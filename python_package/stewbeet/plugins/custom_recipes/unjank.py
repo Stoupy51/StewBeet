@@ -12,12 +12,29 @@ from stouputils.typing import JsonDict
 
 from ...core import set_json_encoder
 from ...core.__memory__ import Mem
-from ...core.cls.items.item import Item
+from ...core.cls.items.block import Block
+from ...core.cls.items.features import Mining, NoSilkTouchDrop
 from ...core.cls.recipes.ingredients import Ingr
-from ...core.cls.recipes.recipe import CraftingShapedRecipe, CraftingShapelessRecipe, PulverizingRecipe, RecipeBase
+from ...core.cls.recipes.recipe import (
+	AwakenedForgeRecipe,
+	CraftingShapedRecipe,
+	CraftingShapelessRecipe,
+	PulverizingRecipe,
+	RecipeBase,
+)
 from ...core.utils.io import write_function
 from .. import source_maps
+from .awakened_forge import AwakenedForgeRecipeHandler
 from .furnace import NBT_FURNACE_RECIPES
+
+
+# Functions
+def background(name: str, width: int, height: int) -> JsonDict:
+	return {
+		"texture": f"stewbeet:textures/gui/unjank/{name}.png", "texture_width": width, "texture_height": height,
+		"u": 0, "v": 0, "width": width, "height": height,
+	}
+
 
 # Constants
 PULVERIZER_STATION: JsonDict = {"type": "unjank:loot", "loot": "#simplenergy:unjank/pulverizer"}
@@ -38,15 +55,7 @@ PULVERIZER_CATEGORY: JsonDict = {
 	# unjank takes the first resolved icon, even when SimplEnergy is absent.
 	"icon": {"type": "unjank:group", "items": [PULVERIZER_STATION, {"type": "unjank:item", "item": {"id": "minecraft:furnace"}}]},
 	"workstations": [PULVERIZER_STATION],
-	"background": {
-		"texture": "stewbeet:textures/gui/unjank/pulverizing.png",
-		"texture_width": 82,
-		"texture_height": 36,
-		"u": 0,
-		"v": 0,
-		"width": 82,
-		"height": 36,
-	},
+	"background": background("pulverizing", 82, 36),
 	"slots": {
 		"input": {"role": "input", "x": 1, "y": 9, "slot": 0},
 		"result": {"role": "output", "x": 61, "y": 9},
@@ -59,15 +68,7 @@ SMITHED_CRAFTER_CATEGORY: JsonDict = {
 	"menu_type": "minecraft:generic_9x3",
 	"icon": SMITHED_CRAFTER_STATION,
 	"workstations": [SMITHED_CRAFTER_STATION],
-	"background": {
-		"texture": "stewbeet:textures/gui/unjank/crafting.png",
-		"texture_width": 116,
-		"texture_height": 54,
-		"u": 0,
-		"v": 0,
-		"width": 116,
-		"height": 54,
-	},
+	"background": background("crafting", 116, 54),
 	"slots": {
 		**{
 			f"grid_{row}_{col}": {"role": "input", "x": 1 + 18 * col, "y": 1 + 18 * row, "slot": 9 * row + 2 + col}
@@ -80,28 +81,49 @@ SMITHED_CRAFTER_CATEGORY: JsonDict = {
 
 COOKING_STATIONS: dict[str, str] = {"smelting": "furnace", "blasting": "blast_furnace", "smoking": "smoker"}
 
-
 # Functions
+def forge_station(lore: list[str]) -> JsonDict:
+	return {"type": "unjank:item", "item": {"id": "minecraft:recovery_compass", "components": {
+		"minecraft:item_model": "stardust:awakened_stardust", "minecraft:item_name": "Awakened Forge", "minecraft:lore": lore,
+	}}}
+
+
 def write_unjank_recipes() -> None:
 	""" Export custom recipes with their final items for JEI through unjank. """
 	pulverizer: dict[str, JsonDict] = {}
 	smithed: dict[str, JsonDict] = {}
+	forge: dict[str, JsonDict] = {}
 	cooking: dict[str, dict[str, JsonDict]] = {kind: {} for kind in NBT_FURNACE_RECIPES}
-	for item, _ in source_maps.attributed(Mem.definitions.items()):
-		for index, recipe in enumerate(Item.from_id(item).recipes):
+	for item, definition in source_maps.attributed(Mem.definitions.items()):
+		for index, recipe in enumerate(definition.recipes):
 			name: str = f"{item}_{index}"
-			if recipe["type"] == PulverizingRecipe.type:
-				pulverizer[name] = pulverizing_slots(item, recipe)
-			elif recipe["type"] == CraftingShapedRecipe.type:
-				smithed[name] = shaped_slots(item, CraftingShapedRecipe.from_dict(recipe))
-			elif recipe["type"] == CraftingShapelessRecipe.type:
-				smithed[name] = shapeless_slots(item, CraftingShapelessRecipe.from_dict(recipe))
-			elif recipe["type"] in NBT_FURNACE_RECIPES:
-				cooked = NBT_FURNACE_RECIPES[recipe["type"]].from_dict(recipe)
-				cooking[recipe["type"]][name] = {
-					"input": {"source": item_source(cooked.ingredient)}, "result": result_slot(item, cooked),
-				}
+			match recipe["type"]:
+				case PulverizingRecipe.type:
+					pulverizer[name] = pulverizing_slots(item, recipe)
+				case CraftingShapedRecipe.type:
+					smithed[name] = shaped_slots(item, CraftingShapedRecipe.from_dict(recipe))
+				case CraftingShapelessRecipe.type:
+					smithed[name] = shapeless_slots(item, CraftingShapelessRecipe.from_dict(recipe))
+				case AwakenedForgeRecipe.type:
+					forge[name] = forge_slots(item, AwakenedForgeRecipe.from_dict(recipe))
+				case kind if kind in NBT_FURNACE_RECIPES:
+					cooked = NBT_FURNACE_RECIPES[kind].from_dict(recipe)
+					cooking[kind][name] = {"input": {"source": item_source(cooked.ingredient)}, "result": result_slot(item, cooked)}
+				case _:
+					continue
 
+	write_harvests()
+	if forge:
+		station = forge_station([])
+		write_category(owner="stardust", name="awakened_forge", recipes=forge, category={
+			"title": "Awakened Forge", "icon": station, "workstations": [station],
+			"background": background("awakened_forge", 134, 54),
+			"slots": {
+				**{f"input_{i}": {"role": "input", "x": 1 + 18 * (i % 4), "y": 1 + 18 * (i // 4)} for i in range(12)},
+				"forge": {"role": "crafting_station", "x": 83, "y": 2},
+				"result": {"role": "output", "x": 113, "y": 19},
+			},
+		})
 	if pulverizer:
 		Mem.ctx.data.loot_tables_tags["simplenergy:unjank/pulverizer"] = LootTableTag({
 			"values": [{"id": "simplenergy:i/pulverizer", "required": False}],
@@ -123,10 +145,7 @@ def write_unjank_recipes() -> None:
 		write_category(owner="furnace_nbt_recipes", name=kind, recipes=recipes, category={
 			"menu_type": menu,
 			"title": {"translate": f"gui.jei.category.{kind}"}, "icon": station, "workstations": [station],
-			"background": {
-				"texture": "stewbeet:textures/gui/unjank/cooking.png", "texture_width": 82, "texture_height": 54,
-				"u": 0, "v": 0, "width": 82, "height": 54,
-			},
+			"background": background("cooking", 82, 54),
 			"slots": {"input": {"role": "input", "x": 1, "y": 1, "slot": 0}, "result": {"role": "output", "x": 61, "y": 19}},
 		})
 		write_function(
@@ -151,6 +170,77 @@ def write_category(owner: str, name: str, category: JsonDict, recipes: dict[str,
 		Mem.ctx.data[ns].extra[f"unjank/recipe/{name}/{recipe_name}.json"] = set_json_encoder(
 			JsonFile({"category": f"{owner}:{name}", "slots": slots})
 		)
+
+
+def forge_slots(item: str, recipe: AwakenedForgeRecipe) -> JsonDict:
+	stacks = [
+		(ingredient, count)
+		for ingredient in recipe.ingredients for count in AwakenedForgeRecipeHandler.stack_counts(ingredient)
+	]
+	slots: JsonDict = {f"input_{i}": {"source": item_source(ingr), "count": count} for i, (ingr, count) in enumerate(stacks)}
+	# Unjank 0.2.4 sends counts but its JEI plugin displays every stack as one.
+	lore = ["Drop these stacks on the central glass:", *(f"{count}x {ingr.to_name()}" for ingr, count in stacks)]
+	slots["forge"] = {"source": forge_station(lore)}
+	slots["result"] = result_slot(item, recipe)
+	return slots
+
+
+def write_harvests() -> None:
+	mining: dict[str, JsonDict] = {}
+	seeds: dict[str, JsonDict] = {}
+	blocks = ((item, block) for item, block in Mem.definitions.items() if isinstance(block, Block))
+	for item, block in source_maps.attributed(blocks):
+		drop = block.no_silk_touch_drop
+		if isinstance(drop, str):
+			drop = NoSilkTouchDrop(id=drop)
+		if isinstance(drop, NoSilkTouchDrop) and drop.id:
+			tool = (block.mining or Mining(level="diamond")).tools[0]
+			mining[item] = harvest_slots(item, tool, "Without Silk Touch", drop.id, drop.count)
+
+		seed = block.growing_seed
+		if not seed or isinstance(seed.loots, str):
+			continue
+		minutes, seconds = divmod(seed.seconds, 60)
+		soil = f"minecraft:{seed.planted_on}"
+		for i, loot in enumerate(seed.loots):
+			# A namespaced non-vanilla pool points to another loot table, not a single item.
+			if loot.id.rpartition(":")[0] not in ("", "minecraft"):
+				continue
+			seeds[f"{item}_{i}"] = harvest_slots(item, soil, f"Grow time: {minutes}m {seconds}s", loot.id, loot.rolls)
+
+	write_harvest_category("mining", "minecraft:diamond_pickaxe", mining)
+	write_harvest_category("growing_seeds", "minecraft:wheat_seeds", seeds)
+
+
+def write_harvest_category(name: str, icon: str, recipes: dict[str, JsonDict]) -> None:
+	if not recipes:
+		return
+	write_category(owner="stewbeet", name=name, recipes=recipes, category={
+		"title": name.replace("_", " ").title(), "icon": {"type": "unjank:item", "item": {"id": icon}}, "workstations": [],
+		"background": background("harvesting", 82, 36),
+		"slots": {
+			"input": {"role": "input", "x": 1, "y": 19 if name == "mining" else 1},
+			"context": {"role": "crafting_station", "x": 1, "y": 1 if name == "mining" else 19},
+			"result": {"role": "output", "x": 61, "y": 10},
+		},
+	})
+
+
+def harvest_slots(item: str, context: str, detail: str, result: str, count: int | JsonDict) -> JsonDict:
+	match count:
+		case int(size):
+			amount = str(size)
+		case {"min": int(low), "max": int(high)}:
+			size, amount = low, f"{low}-{high}"
+		case _:
+			size, amount = 1, "Variable"
+	lore = [detail, f"Base drops: {amount}"]
+	return {
+		"input": {"source": item_source(Ingr(item))},
+		"context": {"source": {"type": "unjank:item", "item": {"id": context, "components": {"minecraft:lore": lore}}}},
+		# A seed can roll zero, but unjank only accepts positive slot counts.
+		"result": {"source": item_source(Ingr(result)), "count": max(1, size)},
+	}
 
 
 def pulverizing_slots(item: str, recipe: RecipeBase) -> JsonDict:
