@@ -5,23 +5,9 @@ from stouputils.typing import JsonDict
 
 def beet_default(ctx: Context) -> None:
 	ns: str = ctx.project_id
-	category: JsonDict = ctx.data["smithed.crafter"].extra["unjank/recipe_category/crafter.json"].convert(JsonFile).data
-	station: JsonDict = {
-		"type": "unjank:item",
-		"item": {"id": "minecraft:furnace", "components": {
-			"minecraft:item_model": "smithed.crafter:table", "minecraft:item_name": "Heavy workbench",
-		}},
-	}
-	assert category["icon"] == station
-	assert category["workstations"] == [station]
-	assert category["menu_type"] == "minecraft:generic_9x3"
-	assert category["slots"]["grid_2_2"] == {"role": "input", "x": 37, "y": 37, "slot": 22}
-	grid = [category["slots"][f"grid_{row}_{col}"]["slot"] for row in range(3) for col in range(3)]
-	assert grid == [2, 3, 4, 11, 12, 13, 20, 21, 22]
-	assert category["slots"]["result"] == {"role": "output", "x": 95, "y": 19}
-	assert (category["background"]["width"], category["background"]["height"]) == (116, 54)
-	assert ctx.assets.textures["stewbeet:gui/unjank/crafting"].image.size == (116, 54)
-	assert "unjank/recipe_category/smithed_crafter.json" not in ctx.data["smithed"].extra
+	assert "unjank/recipe_category/crafter.json" not in ctx.data["smithed.crafter"].extra
+	assert "stewbeet:gui/unjank/crafting" not in ctx.assets.textures
+	assert f"{ns}:calls/smithed_crafter/unjank" not in ctx.data.functions
 
 	shaped: JsonDict = ctx.data[ns].extra["unjank/recipe/crafter/shaped_custom_0.json"].convert(JsonFile).data
 	assert shaped["category"] == "smithed.crafter:crafter"

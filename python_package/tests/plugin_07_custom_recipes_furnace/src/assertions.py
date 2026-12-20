@@ -55,18 +55,15 @@ def beet_default(ctx: Context) -> None:
 	assert "unjank/recipe_category/crafter.json" not in ctx.data["smithed.crafter"].extra
 	assert "unjank/recipe_category/pulverizer.json" not in ctx.data["simplenergy"].extra
 
-	for kind, station, recipe, ingredient, result in (
-		("smelting", "furnace", "smelted_bar_0", "raw_iron", "smelted_bar"),
-		("smelting", "furnace", "smelted_bar_2", "iron_ore", "smelted_bar"),
-		("blasting", "blast_furnace", "smelted_bar_1", "raw_iron", "smelted_bar"),
-		("smoking", "smoker", "smoked_food_0", "beef", "smoked_food"),
+	assert "stewbeet:gui/unjank/cooking" not in ctx.assets.textures
+	assert f"{ns}:calls/furnace_nbt_recipes/unjank" not in ctx.data.functions
+	for kind, recipe, ingredient, result in (
+		("smelting", "smelted_bar_0", "raw_iron", "smelted_bar"),
+		("smelting", "smelted_bar_2", "iron_ore", "smelted_bar"),
+		("blasting", "smelted_bar_1", "raw_iron", "smelted_bar"),
+		("smoking", "smoked_food_0", "beef", "smoked_food"),
 	):
-		category = ctx.data["furnace_nbt_recipes"].extra[f"unjank/recipe_category/{kind}.json"].convert(JsonFile).data
-		assert category["workstations"] == [{"type": "unjank:item", "item": {"id": f"minecraft:{station}"}}]
-		assert category["icon"] == category["workstations"][0]
-		assert category["menu_type"] == f"minecraft:{station}"
-		assert category["slots"]["input"]["slot"] == 0
-		assert (category["background"]["width"], category["background"]["height"]) == (82, 54)
+		assert f"unjank/recipe_category/{kind}.json" not in ctx.data["furnace_nbt_recipes"].extra
 		assert ctx.data[ns].extra[f"unjank/recipe/{kind}/{recipe}.json"].convert(JsonFile).data == {
 			"category": f"furnace_nbt_recipes:{kind}", "slots": {
 				"input": {"source": {"type": "unjank:item", "item": {"id": ingredient, "count": 1}}},
