@@ -52,18 +52,20 @@ def beet_default(ctx: Context) -> None:
 		assert ctx.data.function_tags[f"furnace_nbt_recipes:v1/{kind}_recipes"].data["values"] == [
 			f"{ns}:calls/furnace_nbt_recipes/{kind}_recipes"
 		]
+	assert "vanilla_crafted" in ctx.data[ns].recipes
+	assert not any(path.startswith("unjank/recipe/crafter/") for path in ctx.data[ns].extra)
 	assert "unjank/recipe_category/crafter.json" not in ctx.data["smithed.crafter"].extra
 	assert "unjank/recipe_category/pulverizer.json" not in ctx.data["simplenergy"].extra
 
-	assert "stewbeet:gui/unjank/cooking" not in ctx.assets.textures
-	assert f"{ns}:calls/furnace_nbt_recipes/unjank" not in ctx.data.functions
+	# Before 26.4 the library has no category of its own, so the pack declares them
+	assert f"{ns}:calls/furnace_nbt_recipes/unjank" in ctx.data.functions
 	for kind, recipe, ingredient, result in (
 		("smelting", "smelted_bar_0", "raw_iron", "smelted_bar"),
 		("smelting", "smelted_bar_2", "iron_ore", "smelted_bar"),
 		("blasting", "smelted_bar_1", "raw_iron", "smelted_bar"),
 		("smoking", "smoked_food_0", "beef", "smoked_food"),
 	):
-		assert f"unjank/recipe_category/{kind}.json" not in ctx.data["furnace_nbt_recipes"].extra
+		assert f"unjank/recipe_category/{kind}.json" in ctx.data["furnace_nbt_recipes"].extra
 		assert ctx.data[ns].extra[f"unjank/recipe/{kind}/{recipe}.json"].convert(JsonFile).data == {
 			"category": f"furnace_nbt_recipes:{kind}", "slots": {
 				"input": {"source": {"type": "unjank:item", "item": {"id": ingredient, "count": 1}}},

@@ -22,6 +22,9 @@ from ...core.cls.recipes.recipe import (
 	PulverizingRecipe,
 	RecipeBase,
 )
+from ...core.utils.io import write_function
+from ...core.utils.versions import minecraft_version_at_least
+from ...dependencies.official_libs import OFFICIAL_LIBS
 from .. import source_maps
 from .awakened_forge import AwakenedForgeRecipeHandler
 from .furnace import NBT_FURNACE_RECIPES
@@ -52,6 +55,30 @@ PULVERIZER_CATEGORY: JsonDict = {
 	},
 }
 """ One input and one output, without a fuel slot for this electric machine. """
+
+CRAFTER_STATION: JsonDict = {"type": "unjank:loot", "loot": ["smithed.crafter:blocks/table"]}
+""" The heavy workbench item of the Smithed Crafter library. """
+
+CRAFTER_CATEGORY: JsonDict = {
+	"title": {"translate": "block.smithed.crafter"},
+	"menu_type": "minecraft:generic_9x3",
+	"icon": CRAFTER_STATION,
+	"workstations": [CRAFTER_STATION],
+	"background": {
+		"texture": "minecraft:textures/gui/container/crafting_table.png", "texture_width": 256, "texture_height": 256,
+		"u": 29, "v": 16, "width": 116, "height": 54,
+	},
+	"slots": {
+		**{
+			f"grid_{row}_{col}": {"role": "input", "x": 1 + 18 * col, "y": 1 + 18 * row, "slot": 9 * row + 2 + col}
+			for row in range(3) for col in range(3)
+		},
+		"result": {"role": "output", "x": 95, "y": 19},
+	},
+}
+""" Written until the library declares it itself: https://github.com/Smithed-MC/Libraries/pull/74 """
+
+COOKING_STATIONS: dict[str, str] = {"smelting": "furnace", "blasting": "blast_furnace", "smoking": "smoker"}
 
 # Functions
 def recipe_hint(label: str, value: str = "") -> JsonDict:
@@ -108,16 +135,52 @@ def write_unjank_recipes() -> None:
 			"values": [{"id": "simplenergy:i/pulverizer", "required": False}],
 		})
 		write_category(owner="simplenergy", name="pulverizer", category=PULVERIZER_CATEGORY, recipes=pulverizer)
-	write_recipes("smithed.crafter", "crafter", smithed)
+	# Without the library vanilla recipes do the crafting, and a category no pack declares stops the server
+	if smithed and OFFICIAL_LIBS["smithed.crafter"]["is_used"]:
+		write_category(owner="smithed.crafter", name="crafter", category=CRAFTER_CATEGORY, recipes=smithed)
+		write_function(
+			f"{Mem.ctx.project_id}:calls/smithed_crafter/unjank",
+			'execute if block ~ ~ ~ barrel if data storage smithed.custom_block:main {blockApi:{id:"smithed:crafter"}} '
+			'run data modify block ~ ~ ~ components."minecraft:custom_data".unjank.container_id set value "smithed.crafter:crafter"',
+			tags=["smithed.crafter:block/place"],
+		)
 	for kind, recipes in cooking.items():
-		write_recipes("furnace_nbt_recipes", kind, recipes)
+		# Furnace NBT Recipes declares its categories from 1.14.0, which needs Minecraft 26.4
+		if recipes and not minecraft_version_at_least((26, 4)):
+			write_cooking_category(kind, recipes)
+		else:
+			write_recipes("furnace_nbt_recipes", kind, recipes)
+
+
+def write_cooking_category(kind: str, recipes: dict[str, JsonDict]) -> None:
+	""" The category of a furnace kind, and the placed blocks that open it. """
+	block: str = COOKING_STATIONS[kind]
+	menu: str = f"minecraft:{block}"
+	station: JsonDict = {"type": "unjank:item", "item": {"id": menu}}
+	write_category(owner="furnace_nbt_recipes", name=kind, recipes=recipes, category={
+		"menu_type": menu,
+		"title": {"translate": f"gui.jei.category.{kind}"}, "icon": station, "workstations": [station],
+		"background": {
+			"texture": f"minecraft:textures/gui/container/{block}.png", "texture_width": 256, "texture_height": 256,
+			"u": 55, "v": 16, "width": 82, "height": 54,
+		},
+		"slots": {"input": {"role": "input", "x": 1, "y": 1, "slot": 0}, "result": {"role": "output", "x": 61, "y": 19}},
+	})
+	write_function(
+		f"{Mem.ctx.project_id}:calls/furnace_nbt_recipes/unjank",
+		f'execute if block ~ ~ ~ {menu} unless data block ~ ~ ~ components."minecraft:custom_data".unjank.container_id '
+		'run data modify block ~ ~ ~ components."minecraft:custom_data".unjank.container_id '
+		f'set value "furnace_nbt_recipes:{kind}"',
+		tags=["furnace_nbt_recipes:v1/configure_furnace"],
+	)
 
 
 def write_category(owner: str, name: str, category: JsonDict, recipes: dict[str, JsonDict]) -> None:
 	Mem.ctx.data[owner].extra[f"unjank/recipe_category/{name}.json"] = set_json_encoder(JsonFile(category))
-	assets: Path = Path(__file__).parent / "assets"
-	texture: str = category["background"]["texture"].removeprefix("stewbeet:textures/").removesuffix(".png")
-	Mem.ctx.assets.textures[f"stewbeet:{texture}"] = Texture(source_path=assets / f"{Path(texture).name}.png")
+	texture: str = category["background"]["texture"]
+	if texture.startswith("stewbeet:"):
+		source: Path = Path(__file__).parent / "assets" / Path(texture).name
+		Mem.ctx.assets.textures[texture.replace(":textures/", ":").removesuffix(".png")] = Texture(source_path=source)
 	write_recipes(owner, name, recipes)
 
 

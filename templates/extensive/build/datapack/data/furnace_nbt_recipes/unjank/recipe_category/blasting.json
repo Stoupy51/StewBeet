@@ -1,0 +1,26 @@
+{
+	"menu_type": "minecraft:blast_furnace",
+	"title": {
+		"translate": "gui.jei.category.blasting"
+	},
+	"icon": {
+		"type": "unjank:item",
+		"item": {"id": "minecraft:blast_furnace"}
+	},
+	"workstations": [
+		{"type": "unjank:item","item": {"id": "minecraft:blast_furnace"}}
+	],
+	"background": {
+		"texture": "minecraft:textures/gui/container/blast_furnace.png",
+		"texture_width": 256,
+		"texture_height": 256,
+		"u": 55,
+		"v": 16,
+		"width": 82,
+		"height": 54
+	},
+	"slots": {
+		"input": {"role": "input","x": 1,"y": 1,"slot": 0},
+		"result": {"role": "output","x": 61,"y": 19}
+	}
+}

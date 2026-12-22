@@ -49,6 +49,14 @@ def beet_default(ctx: Context):
 		],
 	)
 
+	# Vanilla ingredients only, so the pack does without Smithed Crafter
+	Item(
+		id="vanilla_crafted",
+		base_item="minecraft:stick",
+		manual_category="misc",
+		recipes=[CraftingShapelessRecipe(category="misc", ingredients=[Ingr("minecraft:raw_iron")])],
+	)
+
 	add_item_model_component()
 	add_item_name_and_lore_if_missing()
 	add_private_custom_data_for_namespace()

@@ -5,9 +5,11 @@ from stouputils.typing import JsonDict
 
 def beet_default(ctx: Context) -> None:
 	ns: str = ctx.project_id
-	assert "unjank/recipe_category/crafter.json" not in ctx.data["smithed.crafter"].extra
-	assert "stewbeet:gui/unjank/crafting" not in ctx.assets.textures
-	assert f"{ns}:calls/smithed_crafter/unjank" not in ctx.data.functions
+	category: JsonDict = ctx.data["smithed.crafter"].extra["unjank/recipe_category/crafter.json"].convert(JsonFile).data
+	assert [category["slots"][f"grid_{row}_{col}"]["slot"] for row in range(3) for col in range(3)] == [
+		2, 3, 4, 11, 12, 13, 20, 21, 22,
+	]
+	assert f"{ns}:calls/smithed_crafter/unjank" in ctx.data.functions
 
 	shaped: JsonDict = ctx.data[ns].extra["unjank/recipe/crafter/shaped_custom_0.json"].convert(JsonFile).data
 	assert shaped["category"] == "smithed.crafter:crafter"
