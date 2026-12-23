@@ -174,11 +174,11 @@ def register_nav_overrides(manual: Manual) -> None:
 	for page in manual.pages:
 		glyph_suffix: str = page.anchor.replace(":", "_").replace(" ", "_").lower()
 		if page.book_texture is not None:
-			image = load_page_texture(page.book_texture)
-			height: int = round(BOOK_HEIGHT * image.height / image.width)
-			page.book_height = height
+			image = load_page_texture(page.book_texture).convert("RGBA")
+			drawn: tuple[int, int, int, int] | None = image.getbbox()
+			page.book_height = round(BOOK_HEIGHT * drawn[3] / image.width) if drawn else 0
 			page.book_font = manual.images.register_full_page_glyph(
-				image.convert("RGBA"), f"book_{glyph_suffix}", ascent=BOOK_ASCENT, height=height
+				image, f"book_{glyph_suffix}", ascent=BOOK_ASCENT, height=round(BOOK_HEIGHT * image.height / image.width)
 			)
 		if page.home_texture is not None:
 			image = load_page_texture(page.home_texture)

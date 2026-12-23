@@ -22,7 +22,6 @@ from beet.core.utils import TextComponent
 from PIL import Image
 
 from ..button_layout import ButtonLayout
-from ..glyphs import BOOK_HEIGHT
 from .layout import moved
 
 if TYPE_CHECKING:
@@ -57,8 +56,8 @@ class Page:
 	resolved against the templates dir so ``manual_overrides`` files work) or a ready PIL image. None = shared book. """
 	book_font: str = field(default="", init=False, repr=False)
 	""" Glyph char registered for :attr:`book_texture` (set during emit, "" = shared BOOK_FONT). """
-	book_height: int = field(default=BOOK_HEIGHT, init=False, repr=False)
-	""" Pixels the book background glyph is tall, which the dialog body must be tall enough to show (set during emit). """
+	book_height: int = field(default=0, init=False, repr=False)
+	""" Pixels from the top of the :attr:`book_texture` glyph to its last visible row (set during emit, 0 = shared book). """
 	home_texture: str | Image.Image | None = None
 	""" Per-page override of the home button ("home.png"), same accepted values as ``book_texture``.
 	Keep the default's 16x16 proportions so the navigation row stays aligned. None = shared home. """

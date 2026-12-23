@@ -37,8 +37,8 @@ from ...core import (
 from ...core.utils.text_component import item_id_to_text_component
 from ..auto.text_renders.config import ICON_ID
 from ..initialize.project_images import find_pack_png
-from .glyphs import BOOK_FONT, BOOK_HEIGHT, HOME_FONT, NONE_FONT
-from .pages.layout import LINE_HEIGHT
+from .glyphs import BOOK_FONT, HOME_FONT, NONE_FONT
+from .pages.layout import BODY_WIDTH, DEFAULT_ADVANCES, LINE_HEIGHT, count_lines
 
 # Constants
 DIALOG_ICON_HEIGHT: int = 12
@@ -48,8 +48,11 @@ An atlas sprite rendered at 8 pixels; the glyph is a little taller so the icon c
 title text without towering over it.
 """
 
-BODY_LINES: int = 22
-""" Lines a page body is padded to, enough to show the default 300 pixel book: the dialog cuts what hangs below its last line. """
+BODY_LINES: int = 23
+""" Lines a page body is padded to, enough to show the default book: the dialog cuts what hangs below its last line. """
+
+SHOWN_BOOK_HEIGHT: int = 274
+""" Pixels from the top of a book glyph to the end of a body of ``BODY_LINES`` lines. """
 
 if TYPE_CHECKING:
 	from .manual import Manual
@@ -170,21 +173,21 @@ execute if items entity @s weapon.* *[custom_data~{{{ns}:{{manual:true}}}}] run 
 		self.write_dialog_list(dialog_ids)
 
 	def write_page_dialog(self, page_index: int, page: list[TextComponent]) -> str:
-		""" Write the dialog of one page: its title, the navigation row, then its body padded to ``BODY_LINES``.
+		""" Write the dialog of one page: its title, the navigation row, then its body padded to the lines of the tallest book.
 
-		A book taller than the default adds the lines it needs to be shown whole.
+		Minecraft centers a dialog, so the pages only start at the same place with as many lines each.
+		It counts them with the body wrapped at the width of its widest line, which breaks a line going further and coming back.
+		A last line as wide as the body prevents it.
 
 		Returns:
 			The dialog's path, without namespace.
 		"""
 		manual = self.manual
 		page_obj: Page | None = manual.pages[page_index] if page_index < len(manual.pages) else None
-		new_content: list[TextComponent] = list(page)
-		book_height: int = page_obj.book_height if page_obj is not None else BOOK_HEIGHT
-		body_lines: int = BODY_LINES + math.ceil(max(0, book_height - BOOK_HEIGHT) / LINE_HEIGHT)
-		nb_breaklines_to_add: int = max(0, body_lines - count_breaklines(new_content))
-		if nb_breaklines_to_add > 0:
-			new_content.append("\n" * nb_breaklines_to_add)
+		tallest_book: int = max(page.book_height for page in manual.pages)
+		body_lines: int = BODY_LINES + math.ceil(max(0, tallest_book - SHOWN_BOOK_HEIGHT) / LINE_HEIGHT)
+		padding: str = "\n" * max(1, body_lines - count_lines(page))
+		widest_line: JsonDict = {"text": " " * (BODY_WIDTH // DEFAULT_ADVANCES[" "]), "font": "minecraft:default"}
 
 		dialog_id: str = f"manual/page_{page_index + 1}"
 		dialog: JsonDict = {
@@ -192,7 +195,7 @@ execute if items entity @s weapon.* *[custom_data~{{{ns}:{{manual:true}}}}] run 
 			"title": self.page_title(page_obj) or {"text": ""},
 			"body": [
 				{"type": "minecraft:plain_message", "contents": self.navigation_row(page_index, page_obj), "width": 400},
-				{"type": "minecraft:plain_message", "contents": new_content, "width": 140},
+				{"type": "minecraft:plain_message", "contents": [*page, padding, widest_line], "width": 140},
 			],
 		}
 		Mem.ctx.data[manual.config.project_id].dialogs[dialog_id] = set_json_encoder(Dialog(dialog), max_level=4)
@@ -263,17 +266,4 @@ execute if items entity @s weapon.* *[custom_data~{{{ns}:{{manual:true}}}}] run 
 			"dialogs": dialog_ids,
 			"exit_action": {"label": {"translate": "gui.back"}, "width": 200},
 		}))
-
-
-def count_breaklines(element: TextComponent) -> int:
-	""" The line breaks a text component holds, nested components included.
-
-	>>> count_breaklines(["a\\n", {"text": "b\\n\\n"}, [{"text": "c"}]])
-	3
-	"""
-	if isinstance(element, dict):
-		return count_breaklines(element.get("text", ""))
-	if isinstance(element, list):
-		return sum(count_breaklines(sub) for sub in element)
-	return str(element).count("\n")
 

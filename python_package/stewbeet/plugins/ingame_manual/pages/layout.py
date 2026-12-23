@@ -1,4 +1,4 @@
-"""Moving the lines of a page: right by pixels, down by whole lines of text."""
+"""Counting the lines of a page, and moving them: right by pixels, down by whole lines of text."""
 
 # Imports
 from __future__ import annotations
@@ -8,10 +8,11 @@ from stouputils.lazy import ALWAYS_LAZY
 
 __lazy_modules__ = ALWAYS_LAZY
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import TYPE_CHECKING
 
 from beet.core.utils import TextComponent
+from stouputils.typing import JsonDict
 
 if TYPE_CHECKING:
 	from ..manual import Manual
@@ -19,6 +20,62 @@ if TYPE_CHECKING:
 # Constants
 LINE_HEIGHT: int = 9
 """ Pixels between two lines of dialog text, Minecraft's font line height. """
+
+BODY_WIDTH: int = 132
+""" Pixels a line of a page body can fill: the dialog body is 140 wide, 4 of them being padding on each side. """
+
+DEFAULT_ADVANCES: dict[str, int] = {
+	char: advance
+	for advance, chars in {2: "!',.:;i|", 3: "`l", 4: " \"()*I[]t{}", 5: "<>fk", 7: "@~"}.items()
+	for char in chars
+}
+""" Pixels Minecraft's default font advances by for a character, 6 for the ones not listed. """
+
+
+def count_lines(content: TextComponent) -> int:
+	""" The lines a dialog draws for a page body, the text of Minecraft's default font wrapping between words.
+
+	The glyphs of the other fonts count as fitting their line, since the pages lay them out to.
+
+	>>> count_lines(["a\\n", {"text": "b\\n\\n"}, [{"text": "c"}]])
+	4
+	>>> count_lines(["Every recipe that uses custom items ", {"text": "must"}, " be crafted using the Heavy Workbench."])
+	4
+	>>> count_lines([{"text": "", "font": "mypack:manual"}, "a" * 100])
+	1
+	"""
+	lines, before_word, word = 1, 0, 0
+	for char, advance in advances(content, {}):
+		if char == "\n":
+			lines, before_word, word = lines + 1, 0, 0
+		elif char == " ":
+			before_word, word = before_word + word + advance, 0
+		elif before_word + word + advance > BODY_WIDTH:
+			lines, before_word, word = lines + 1, 0, (word if before_word else 0) + advance
+		else:
+			word += advance
+	return lines
+
+
+def advances(content: TextComponent, style: JsonDict) -> Iterator[tuple[str, int]]:
+	""" Each character of a component with the pixels it advances by, 0 in another font than Minecraft's default one.
+
+	>>> list(advances(["if", {"text": "a", "bold": True}], {}))
+	[('i', 2), ('f', 5), ('a', 7)]
+	>>> list(advances([{"text": "", "font": "mypack:manual"}, ["a"]], {}))  # the first element hands its style to the others
+	[('a', 0)]
+	"""
+	if isinstance(content, list):
+		style = style | content[0] if content and isinstance(content[0], dict) else style
+		for part in content:
+			yield from advances(part, style)
+	elif isinstance(content, dict):
+		for part in [content.get("text", ""), *content.get("extra", [])]:
+			yield from advances(part, style | content)
+	elif style.get("font", "minecraft:default") != "minecraft:default":
+		yield from ((char, 0) for char in str(content))
+	else:
+		yield from ((char, DEFAULT_ADVANCES.get(char, 6) + bool(style.get("bold"))) for char in str(content))
 
 
 def moved(manual: Manual, parts: list[TextComponent], offset: tuple[int, int], *, manual_font_inherited: bool) -> list[TextComponent]:
