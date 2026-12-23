@@ -83,7 +83,7 @@ name = "template"
 version = "0.0.1"
 requires-python = ">=3.14"
 dependencies = [
-	"stewbeet>=3.21.1",
+	"stewbeet>=3.22.0",
 ]
 
 [tool.uv]
