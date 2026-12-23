@@ -15,8 +15,7 @@ from beet.core.utils import TextComponent
 from stouputils.typing import JsonDict
 
 from ..refs import PageRef
-from .base import Page
-from .category_page import CategoryPage, grid_page
+from .category_page import CategoryPage, GridPage, grid_page
 
 if TYPE_CHECKING:
 	from ..manual import Manual
@@ -24,10 +23,8 @@ if TYPE_CHECKING:
 
 # Layout hooks can set the column count after category discovery.
 @dataclass(kw_only=True, slots=True)
-class CategoryBrowserPage(Page):
+class CategoryBrowserPage(GridPage):
 	""" The "Category browser" page: one clickable cell per category page. """
-	columns: int | None = None
-	""" Cells per row, None to follow ``ManualConfig.max_items_per_row``. """
 
 	def build(self, manual: Manual) -> list[TextComponent]:
 		""" Draw the case-grid background glyph and overlay one clickable cell per category page, showing its first item. """
@@ -39,5 +36,5 @@ class CategoryBrowserPage(Page):
 			component["click_event"] = {"action": "change_page", "page": PageRef(anchor=categories[index].anchor)}
 
 		items: list[str] = [category.items[0] for category in categories]
-		return grid_page(manual, "categories_page", items, link_to_category, self.columns)
+		return grid_page(manual, self, "categories_page", items, link_to_category)
 

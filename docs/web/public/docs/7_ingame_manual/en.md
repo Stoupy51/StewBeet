@@ -260,7 +260,7 @@ def tidy_buttons(m):
 
 ### Lay out the category browser and the category pages
 
-`on_item_page` only sees item pages. The category browser and the category pages are reached once the default pages exist, all at once by their type, or one by one with `m.get_page("category_browser")` and `m.get_page("category:Energy")`. `columns` sets the cells per row of a page, `max_items_per_row` by default. A category page still holds `max_items_per_row * max_rows_per_page` items, so lower one of them when fewer columns would need more than the 7 rows a page can show. `content_offset`, `book_texture` and `home_texture` work as on any page.
+`on_item_page` only sees item pages. The category browser and the category pages are reached once the default pages exist, all at once by their type, or one by one with `m.get_page("category_browser")` and `m.get_page("category:Energy")`. `columns` sets the cells per row of a page, `max_items_per_row` by default. A category page still holds `max_items_per_row * max_rows_per_page` items, so lower one of them when fewer columns would need more than the 7 rows a page can show. `icon_size` is the size of an icon in pixels, 16 by default, and `icon_gap` the pixels between two icons, across and down, `(3, 2)` by default. A row and its gap take whole lines of text (9 pixels), rounded up. Bigger icons leave room for fewer rows, and a grid too tall for the book runs off it. `content_offset`, `book_texture` and `home_texture` work as on any page.
 
 ```python
 @manual.on(Phase.PREPARED)
@@ -268,7 +268,9 @@ def category_layout(m):
     for page in m.pages:
         if isinstance(page, (CategoryBrowserPage, CategoryPage)):
             page.columns = 3
-            page.content_offset = (10, 9)
+            page.icon_size = 32
+            page.icon_gap = (4, 4)
+            page.content_offset = (0, 9)
 ```
 
 ### Edit the Heavy Workbench page

@@ -20,6 +20,10 @@ def beet_default(ctx: Context):
 		assert isinstance(many, CategoryPage)
 		many.columns = 3
 		many.content_offset = (-10, 27)
+		browser = manual.get_page("category_browser")
+		assert isinstance(browser, CategoryBrowserPage)
+		browser.icon_size = 34
+		browser.icon_gap = (8, 11)
 
 		# Drawn 300 pixels wide and 375 tall, the last 75 being transparent
 		book = Image.new("RGBA", (1024, 1280))

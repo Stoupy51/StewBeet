@@ -24,6 +24,7 @@ def beet_default(ctx: Context):
 	# Each row of a grid is written twice, the items then their clickable cells
 	assert cells_per_line(bodies["Many"]) == [3, 3, 2, 2], "category:Many must follow its own columns"
 	assert cells_per_line(bodies["Single"]) == [1, 1]
+	assert cells_per_line(bodies["Category browser"]) == [2, 2, 2, 2], "An icon of 34 pixels must be clickable over its 4 lines"
 
 	# A hook left by a failed build would run in the next one of `stewbeet watch`
 	reset_build_state(ctx)

@@ -260,7 +260,7 @@ def tidy_buttons(m):
 
 ### Composer le category browser et les pages de catégorie
 
-`on_item_page` ne voit que les pages d'item. Le category browser et les pages de catégorie s'atteignent une fois les pages par défaut créées, toutes d'un coup par leur type, ou une par une avec `m.get_page("category_browser")` et `m.get_page("category:Energy")`. `columns` fixe les cases par ligne d'une page, `max_items_per_row` par défaut. Une page de catégorie contient toujours `max_items_per_row * max_rows_per_page` items, donc baissez l'un des deux quand moins de colonnes demanderaient plus que les 7 lignes qu'une page peut montrer. `content_offset`, `book_texture` et `home_texture` fonctionnent comme sur toute page.
+`on_item_page` ne voit que les pages d'item. Le category browser et les pages de catégorie s'atteignent une fois les pages par défaut créées, toutes d'un coup par leur type, ou une par une avec `m.get_page("category_browser")` et `m.get_page("category:Energy")`. `columns` fixe les cases par ligne d'une page, `max_items_per_row` par défaut. Une page de catégorie contient toujours `max_items_per_row * max_rows_per_page` items, donc baissez l'un des deux quand moins de colonnes demanderaient plus que les 7 lignes qu'une page peut montrer. `icon_size` est la taille d'une icône en pixels, 16 par défaut, et `icon_gap` les pixels entre deux icônes, en largeur et en hauteur, `(3, 2)` par défaut. Une rangée et son écart prennent des lignes de texte entières (9 pixels), arrondies au-dessus. Des icônes plus grandes laissent la place à moins de rangées, et une grille trop haute pour le livre en sort. `content_offset`, `book_texture` et `home_texture` fonctionnent comme sur toute page.
 
 ```python
 @manual.on(Phase.PREPARED)
@@ -268,7 +268,9 @@ def category_layout(m):
     for page in m.pages:
         if isinstance(page, (CategoryBrowserPage, CategoryPage)):
             page.columns = 3
-            page.content_offset = (10, 9)
+            page.icon_size = 32
+            page.icon_gap = (4, 4)
+            page.content_offset = (0, 9)
 ```
 
 ### Modifier la page du Heavy Workbench
