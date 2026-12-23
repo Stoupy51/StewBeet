@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stewbeet/switcher.json"
-    data-current="3.21.1"
+    data-current="3.22.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>3.21.1</span>
+    <span>3.22.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -699,8 +699,14 @@ title text without towering over it.</p>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.dialog.BODY_LINES">
-<span class="sig-name descname"><span class="pre">BODY_LINES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">22</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/dialog.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.dialog.BODY_LINES" title="Link to this definition">#</a></dt>
-<dd><p>Lines a page body is padded to, enough to show the default 300 pixel book: the dialog cuts what hangs below its last line.</p>
+<span class="sig-name descname"><span class="pre">BODY_LINES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">23</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/dialog.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.dialog.BODY_LINES" title="Link to this definition">#</a></dt>
+<dd><p>Lines a page body is padded to, enough to show the default book: the dialog cuts what hangs below its last line.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.dialog.SHOWN_BOOK_HEIGHT">
+<span class="sig-name descname"><span class="pre">SHOWN_BOOK_HEIGHT</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">274</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/dialog.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.dialog.SHOWN_BOOK_HEIGHT" title="Link to this definition">#</a></dt>
+<dd><p>Pixels from the top of a book glyph to the end of a body of <code class="docutils literal notranslate"><span class="pre">BODY_LINES</span></code> lines.</p>
 </dd></dl>
 
 <dl class="py class">
@@ -809,8 +815,10 @@ An animated texture still goes through a sprite, since a baked glyph would freez
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/dialog.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.dialog.DialogEmitter.write_page_dialog" title="Link to this definition">#</a></dt>
-<dd><p>Write the dialog of one page: its title, the navigation row, then its body padded to <code class="docutils literal notranslate"><span class="pre">BODY_LINES</span></code>.</p>
-<p>A book taller than the default adds the lines it needs to be shown whole.</p>
+<dd><p>Write the dialog of one page: its title, the navigation row, then its body padded to the lines of the tallest book.</p>
+<p>Minecraft centers a dialog, so the pages only start at the same place with as many lines each.
+It counts them with the body wrapped at the width of its widest line, which breaks a line going further and coming back.
+A last line as wide as the body prevents it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>The dialog’s path, without namespace.</p>
@@ -856,22 +864,6 @@ An animated texture still goes through a sprite, since a baked glyph would freez
 <dd><p>The dialog listing every page, titled with the pack icon, as a render glyph when possible.</p>
 </dd></dl>
 
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.dialog.count_breaklines">
-<span class="sig-name descname"><span class="pre">count_breaklines</span></span><span class="sig-paren">(</span>
-
-<dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">element</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">TextComponent</span></span></em>,</dd>
-</dl>
-
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/dialog.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.dialog.count_breaklines" title="Link to this definition">#</a></dt>
-<dd><p>The line breaks a text component holds, nested components included.</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nf">count_breaklines</span><span class="p">([</span><span class="s2">"a</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"b</span><span class="se">\n\n</span><span class="s2">"</span><span class="p">},</span> <span class="p">[{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"c"</span><span class="p">}]])</span>
-<span class="go">3</span>
-</pre></div>
-</div>
 </dd></dl>
 
 </section>
@@ -1850,7 +1842,7 @@ A book texture keeps the width of <code class="docutils literal notranslate"><sp
 
 <dl class="py data">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.paths.TEMPLATES_PATH">
-<span class="sig-name descname"><span class="pre">TEMPLATES_PATH</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'/tmp/stewbeet_manual_v2_templates_phmwa01e'</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/paths.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.paths.TEMPLATES_PATH" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">TEMPLATES_PATH</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'/tmp/stewbeet_manual_v2_templates_3ofcjuk6'</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/paths.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.paths.TEMPLATES_PATH" title="Link to this definition">#</a></dt>
 <dd><p>Runtime templates folder, filled with the assets at build time and overlaid with the project’s manual_overrides.</p>
 <p>It is a per-process temporary directory, so concurrent builds never share it, removed on interpreter exit.</p>
 </dd></dl>
@@ -2130,6 +2122,7 @@ a <a class="reference internal" href="stewbeet.plugins.ingame_manual.pages.html#
 <li><a class="reference internal" href="#module-stewbeet.plugins.ingame_manual.dialog">dialog</a><ul>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.dialog.DIALOG_ICON_HEIGHT"><code class="docutils literal notranslate"><span class="pre">DIALOG_​ICON_​HEIGHT</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.dialog.BODY_LINES"><code class="docutils literal notranslate"><span class="pre">BODY_​LINES</span></code></a></li>
+<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.dialog.SHOWN_BOOK_HEIGHT"><code class="docutils literal notranslate"><span class="pre">SHOWN_​BOOK_​HEIGHT</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.dialog.DialogEmitter"><code class="docutils literal notranslate"><span class="pre">DialogEmitter</span></code></a><ul>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.dialog.DialogEmitter.manual"><code class="docutils literal notranslate"><span class="pre">DialogEmitter​.manual</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.dialog.DialogEmitter.render_icon"><code class="docutils literal notranslate"><span class="pre">DialogEmitter​.render_​icon()</span></code></a></li>
@@ -2144,7 +2137,6 @@ a <a class="reference internal" href="stewbeet.plugins.ingame_manual.pages.html#
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.dialog.DialogEmitter.write_dialog_list"><code class="docutils literal notranslate"><span class="pre">DialogEmitter​.write_​dialog_​list()</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.dialog.count_breaklines"><code class="docutils literal notranslate"><span class="pre">count_​breaklines()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-stewbeet.plugins.ingame_manual.glyphs">glyphs</a><ul>
@@ -2367,5 +2359,5 @@ a <a class="reference internal" href="stewbeet.plugins.ingame_manual.pages.html#
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=fd45f32d"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=f955f787"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

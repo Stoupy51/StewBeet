@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stewbeet/switcher.json"
-    data-current="3.21.1"
+    data-current="3.22.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>3.21.1</span>
+    <span>3.22.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -396,7 +396,7 @@ resolved against the templates dir so <code class="docutils literal notranslate"
 <dl class="py attribute">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.base.Page.book_height">
 <span class="sig-name descname"><span class="pre">book_height</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/base.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.base.Page.book_height" title="Link to this definition">#</a></dt>
-<dd><p>Pixels the book background glyph is tall, which the dialog body must be tall enough to show (set during emit).</p>
+<dd><p>Pixels from the top of the <a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.base.Page.book_texture" title="stewbeet.plugins.ingame_manual.pages.base.Page.book_texture"><code class="xref py py-attr docutils literal notranslate"><span class="pre">book_texture</span></code></a> glyph to its last visible row (set during emit, 0 = shared book).</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -541,6 +541,7 @@ clickable per-item glyphs are overlaid on top, each linking to its item page via
 <dd><em class="sig-param"><span class="n"><span class="pre">transformers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">Transformer</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">optimize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.CategoryPage" title="Link to this definition">#</a></dt>
@@ -550,6 +551,12 @@ clickable per-item glyphs are overlaid on top, each linking to its item page via
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.category_page.CategoryPage.items">
 <span class="sig-name descname"><span class="pre">items</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.CategoryPage.items" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.category_page.CategoryPage.columns">
+<span class="sig-name descname"><span class="pre">columns</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.CategoryPage.columns" title="Link to this definition">#</a></dt>
+<dd><p>Cells per row, None to follow <code class="docutils literal notranslate"><span class="pre">ManualConfig.max_items_per_row</span></code>.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.category_page.CategoryPage.build">
@@ -1319,6 +1326,7 @@ clickable links).</p>
 <li><a class="reference internal" href="#module-stewbeet.plugins.ingame_manual.pages.category_page">category_​page</a><ul>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.CategoryPage"><code class="docutils literal notranslate"><span class="pre">CategoryPage</span></code></a><ul>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.CategoryPage.items"><code class="docutils literal notranslate"><span class="pre">CategoryPage​.items</span></code></a></li>
+<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.CategoryPage.columns"><code class="docutils literal notranslate"><span class="pre">CategoryPage​.columns</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.CategoryPage.build"><code class="docutils literal notranslate"><span class="pre">CategoryPage​.build()</span></code></a></li>
 </ul>
 </li>
@@ -1472,5 +1480,5 @@ clickable links).</p>
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=fd45f32d"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=f955f787"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>
