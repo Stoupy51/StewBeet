@@ -66,7 +66,6 @@ class ManualConfig:
 	json_dump_path: str = ""  # Debug dump only (NOT a cache)
 
 	# Rendering
-	high_resolution: bool = True
 	use_dialog: int = 1  # 1 = dialog + manual item, 2 = dialog only (0 coerced to 1)
 	debug_mode: bool = False
 	cache_assets: bool = True  # Skip re-rendering/re-downloading item textures that already exist
@@ -146,7 +145,6 @@ class ManualConfig:
 			project_author=ctx.project_author,
 			manual_overrides=raw.get("manual_overrides", ""),
 			json_dump_path=raw.get("json_dump_path", ""),
-			high_resolution=raw.get("high_resolution", True),
 			use_dialog=raw.get("use_dialog", 1),
 			debug_mode=raw.get("debug_mode", False),
 			cache_assets=raw.get("cache_assets", True),

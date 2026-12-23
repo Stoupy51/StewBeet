@@ -25,6 +25,7 @@ from stouputils.typing import JsonDict
 
 from ....core.utils.fonts import add_border, careful_resize, glyph_advance, opaque_width, save_png
 from ..glyphs import BORDER_SIZE, MEDIUM_NONE_FONT, SMALL_NONE_FONT, VERY_SMALL_NONE_FONT
+from ..paths import template_path
 from .base import Page
 from .layout import LINE_HEIGHT
 
@@ -92,21 +93,10 @@ def grid_page(
 	line: list[TextComponent] = []
 	rows: int = 0
 	for index, item in enumerate(items):
-		item_image = manual.load_item_texture(item)
-		if not config.high_resolution:
-			resized = careful_resize(item_image, 32)
-		else:
-			resized = Image.new("RGBA", (1, 1), (0, 0, 0, 0))
-			manual.images.high_res_icon(item, item_image)
-		x, y = 2 + len(line) * simple_case.size[0], 2 + rows * simple_case.size[1]
-		page_image.paste(simple_case, (x, y))
-		page_image.paste(resized, (x + 2, y + 2), resized.convert("RGBA").split()[3])
-
+		page_image.paste(simple_case, (2 + len(line) * simple_case.size[0], 2 + rows * simple_case.size[1]))
 		component = manual.recipes.item_component(item)
 		if decorate is not None:
 			decorate(index, component)
-		if not config.high_resolution:
-			component["text"] = MEDIUM_NONE_FONT
 		line.append(component)
 		if len(line) == columns:
 			content += grid_row(line, config.left_padding)
@@ -137,7 +127,7 @@ def sized_grid_page(
 	width: int = columns * (size + gap_x) - gap_x
 	icon_lines, row_lines = math.ceil(size / LINE_HEIGHT), math.ceil((size + gap_y) / LINE_HEIGHT)
 
-	cases = sized_cases(manual, items, columns, size, (size + gap_x, row_lines * LINE_HEIGHT))
+	cases = sized_cases(manual, len(items), columns, size, (size + gap_x, row_lines * LINE_HEIGHT))
 	margin: int = case_margin(size)
 	cases_glyph: str = manual.images.register_full_page_glyph(cases, f"grid_{file_name}", ascent=margin - 2, height=cases.height // 2)
 	cases_advance: int = glyph_advance(opaque_width(cases), 2)
@@ -154,14 +144,10 @@ def sized_grid_page(
 			component = manual.recipes.item_component(item)
 			if decorate is not None:
 				decorate(index, component)
-			blank: JsonDict = {**component, "text": space(size)}
-			if config.high_resolution:
-				icon: str = manual.glyphs.allocate()
-				manual.glyphs.add_provider(icon, f"{config.project_id}:font/high_res/{item}.png", ascent=7, height=size)
-				icons += [{**component, "text": icon + space(-1)}, space(gap_x)]
-			else:
-				icons += [blank, space(gap_x)]
-			blanks += [blank, space(gap_x)]
+			icon: str = manual.glyphs.allocate()
+			manual.glyphs.add_provider(icon, f"{config.project_id}:font/high_res/{item}.png", ascent=7, height=size)
+			icons += [{**component, "text": icon + space(-1)}, space(gap_x)]
+			blanks += [{**component, "text": space(size)}, space(gap_x)]
 
 		# The blank copies make an icon clickable over its full height
 		end: str = space(width // 2 - len(row) * (size + gap_x)) + "\n"
@@ -177,25 +163,22 @@ def case_margin(size: int) -> int:
 	return math.ceil(size / 16) + 2
 
 
-def sized_cases(manual: Manual, items: list[str], columns: int, size: int, pitch: tuple[int, int]) -> Image.Image:
-	""" The cases of a grid at 2 texture pixels per pixel, holding the icons too in low resolution.
+def sized_cases(manual: Manual, count: int, columns: int, size: int, pitch: tuple[int, int]) -> Image.Image:
+	""" The `count` cases of a grid at 2 texture pixels per pixel.
 
 	Args:
 		pitch: Pixels from an icon to the next one, across and down.
 	"""
 	margin: int = case_margin(size)
-	rows: int = max(1, math.ceil(len(items) / columns))
+	rows: int = max(1, math.ceil(count / columns))
 	cases = Image.new("RGBA", (2 * (2 * margin + (columns - 1) * pitch[0] + size), 2 * (2 * margin + (rows - 1) * pitch[1] + size)))
 
 	# A case is 36 pixels wide for an icon of 32
-	case = careful_resize(manual.images.load_simple_case_no_border(high_res=False), round(size * 2 * 36 / 32))
+	case = careful_resize(Image.open(template_path("simple_case_no_border.png")), round(size * 2 * 36 / 32))
 	inset: int = (case.width - 2 * size) // 2
-	for index, item in enumerate(items):
+	for index in range(count):
 		x, y = 2 * (margin + index % columns * pitch[0]), 2 * (margin + index // columns * pitch[1])
 		cases.paste(case, (x - inset, y - inset))
-		if not manual.config.high_resolution:
-			icon = careful_resize(manual.load_item_texture(item), 2 * size).convert("RGBA")
-			cases.paste(icon, (x, y), icon)
 	return add_border(cases, manual.images.get_border_color(), BORDER_SIZE)
 
 

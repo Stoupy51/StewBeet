@@ -81,13 +81,8 @@ class GlyphImageBuilder:
 	(32, 32)
 	"""
 
-	# Expose the module-level PIL helpers as methods so other modules (e.g.
-	# recipes/types/*) can reach them through ``r.images.*`` at runtime without importing this module (avoids cycles).
-	careful_resize = staticmethod(careful_resize)
-	add_border = staticmethod(add_border)
-
 	config: ManualConfig
-	""" The manual configuration (paths, resolution flags...). """
+	""" The manual configuration (paths, layout...). """
 	glyphs: GlyphAllocator
 	""" Where generated textures register their font providers. """
 	_border_color: tuple[int, int, int, int] | None = None
@@ -108,11 +103,9 @@ class GlyphImageBuilder:
 			self._border_color = lighten_color(color_hex)
 		return self._border_color
 
-	def load_simple_case_no_border(self, high_res: bool) -> Image.Image:
-		""" Load the case template, widened by one pixel column in high-res mode. """
+	def load_simple_case_no_border(self) -> Image.Image:
+		""" Load the case template, widened by one pixel column. """
 		img = Image.open(template_path("simple_case_no_border.png"))
-		if not high_res:
-			return img
 		middle_x = img.size[0] // 2
 		result = Image.new("RGBA", (img.size[0] + 1, img.size[1]))
 		result.paste(img, (0, 0))
@@ -172,27 +165,8 @@ class GlyphImageBuilder:
 		record_png(path, key)
 		return MICRO_NONE_FONT + font
 
-	def load_square_texture(self, path_id: str) -> Image.Image:
-		""" Load an item texture by ``ns/item`` path id, resized to SQUARE_SIZE (placeholder if missing). """
-		ipath = f"{self.config.iso_renders_path}/{path_id}.png"
-		if not os.path.exists(ipath):
-			stp.warning(f"Missing texture at '{ipath}', using placeholder texture")
-			texture = Image.new("RGBA", (SQUARE_SIZE, SQUARE_SIZE), (255, 255, 255, 0))
-		else:
-			texture = Image.open(ipath)
-		return careful_resize(texture, SQUARE_SIZE)
-
-	def load_result_texture(self, name: str, craft: JsonDict) -> tuple[Image.Image, Image.Image]:
-		""" Load + resize a craft's result texture (or the item's own), return (texture, alpha mask). """
-		path_id = f"{self.config.project_id}/{name}"
-		if craft.get("result"):
-			path_id = Ingr(craft["result"]).to_id().replace(":", "/")
-		result_texture = self.load_square_texture(path_id)
-		return result_texture, result_texture.convert("RGBA").split()[3]
-
 	def recipe_image(self, name: str, page_font: str, ascent: int = 0) -> None:
-		""" Generate the single-item box image (item with no recipe). Per-recipe-type images are
-		produced by each renderer's ``build_image`` under :mod:`..recipes.types`. """
+		""" Generate the image of an item alone in its box. """
 		project_id = self.config.project_id
 
 		image_path = f"{self.config.iso_renders_path}/{project_id}/{name}.png"
@@ -203,18 +177,11 @@ class GlyphImageBuilder:
 			result_texture = Image.open(image_path)
 
 		template = Image.open(template_path("simple_case_no_border.png"))
-		factor: int = 1
-		if self.config.high_resolution:
-			factor_float: float = 256 / template.size[0]
-			result_texture = careful_resize(result_texture, round(SQUARE_SIZE * factor_float))
-			template = careful_resize(template, 256)
-			result_mask = result_texture.convert("RGBA").split()[3]
-			factor = int(factor_float)
-		else:
-			result_texture = careful_resize(result_texture, SQUARE_SIZE)
-			result_mask = result_texture.convert("RGBA").split()[3]
+		factor: float = 256 / template.size[0]
+		result_texture = careful_resize(result_texture, round(SQUARE_SIZE * factor))
+		template = careful_resize(template, 256)
 		self.glyphs.add_provider(page_font, f"{project_id}:font/page/{name}.png", ascent=ascent, height=40)
-		template.paste(result_texture, (2 * factor, 2 * factor), result_mask)
+		template.paste(result_texture, (2 * int(factor), 2 * int(factor)), result_texture.convert("RGBA").split()[3])
 		template = add_border(template, self.get_border_color(), BORDER_SIZE)
 		save_png(template, f"{self.config.font_cache_path}/page/{name}.png")
 
@@ -232,7 +199,7 @@ class GlyphImageBuilder:
 
 			# Same (result, craft type) pairs produce the same file: only encode the PNG once
 			# per build (glyph allocation below is unchanged so the output stays identical).
-			item_res: int = 64 if not self.config.high_resolution else 256
+			item_res: int = 256
 			key: str | None = source_key(texture_path, "wiki_result_icon", craft_type, item_res)
 			if dest_path not in self._wiki_icons_generated and not is_png_recorded(dest_path, key):
 				item_texture = Image.open(texture_path)

@@ -16,7 +16,6 @@ __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
 import enum
-import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, cast
@@ -115,8 +114,6 @@ class Manual:
 	""" Anchor -> 1-based page index (computed by :meth:`order`). """
 	cached_simple_case: Image.Image | None = field(init=False, default=None, repr=False)
 	""" Cache for :attr:`simple_case`. """
-	texture_cache: dict[str, Image.Image] = field(init=False, default_factory=dict[str, Image.Image], repr=False)
-	""" Item id -> loaded texture cache (see :meth:`load_item_texture`). """
 
 	def __post_init__(self) -> None:
 		self.glyphs = GlyphAllocator(self.config.project_id, DEFAULT_NEXT_CRAFT_FONT)
@@ -127,9 +124,9 @@ class Manual:
 	# --- shared lazy resources ---
 	@property
 	def simple_case(self) -> Image.Image:
-		""" The case background image (cached), widened in high-res mode. """
+		""" The case background image (cached), widened by one pixel column. """
 		if self.cached_simple_case is None:
-			self.cached_simple_case = self.images.load_simple_case_no_border(self.config.high_resolution)
+			self.cached_simple_case = self.images.load_simple_case_no_border()
 		return self.cached_simple_case
 
 	def object_for(self, item_id: str | None) -> Item | None:
@@ -141,19 +138,6 @@ class Manual:
 			obj = Item.from_id(item_id)
 			self.definitions_as_objects[item_id] = obj
 		return obj
-
-	def load_item_texture(self, item: str) -> Image.Image:
-		""" Open an item's cached iso-render texture (placeholder if missing). """
-		if item in self.texture_cache:
-			return self.texture_cache[item]
-		path = f"{self.config.iso_renders_path}/{self.config.project_id}/{item}.png"
-		if os.path.exists(path):
-			img = Image.open(path)
-		else:
-			stp.warning(f"Missing texture at '{path}', using empty texture")
-			img = Image.new("RGBA", (1, 1), (0, 0, 0, 0))
-		self.texture_cache[item] = img
-		return img
 
 	# Page management API: each method applies immediately once the default pages exist (during build),
 	# or is deferred and replayed right after discover() when called from setup code.

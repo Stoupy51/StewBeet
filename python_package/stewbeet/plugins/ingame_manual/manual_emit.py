@@ -86,19 +86,18 @@ def register_static_assets(manual: Manual) -> None:
 	tex("font/wiki_growing_seed", "wiki_growing_seed.png")
 	tex("font/wiki_result_of_craft", "wiki_result_of_craft.png")
 	tex("font/wiki_ingredient_of_craft", "wiki_ingredient_of_craft.png")
-	if manual.config.high_resolution:
-		for n in ("shaped_2x2", "shaped_3x3", "furnace", "stonecutting", "pulverizing", "mining"):
-			tex(f"font/{n}", f"{n}.png")
-		for size in ("2x2", "3x3"):
-			grid = crop_to_grid(Image.open(f"{TEMPLATES_PATH}/shaped_{size}.png").convert("RGBA"))
-			assets.textures[f"font/shaped_{size}_grid"] = Texture(grid)
-		if manual.has_forge_3x3:
-			tex("font/awakened_forge_3x3", "awakened_forge_3x3.png")
-		if manual.has_forge_3x4:
-			tex("font/awakened_forge_3x4", "awakened_forge_3x4.png")
-		if manual.has_forge_3x3 or manual.has_forge_3x4:
-			tex("font/awakened_forge_1", "awakened_forge_1.png")
-			tex("font/awakened_forge_2", "awakened_forge_2.png")
+	for n in ("shaped_2x2", "shaped_3x3", "furnace", "stonecutting", "pulverizing", "mining"):
+		tex(f"font/{n}", f"{n}.png")
+	for size in ("2x2", "3x3"):
+		grid = crop_to_grid(Image.open(f"{TEMPLATES_PATH}/shaped_{size}.png").convert("RGBA"))
+		assets.textures[f"font/shaped_{size}_grid"] = Texture(grid)
+	if manual.has_forge_3x3:
+		tex("font/awakened_forge_3x3", "awakened_forge_3x3.png")
+	if manual.has_forge_3x4:
+		tex("font/awakened_forge_3x4", "awakened_forge_3x4.png")
+	if manual.has_forge_3x3 or manual.has_forge_3x4:
+		tex("font/awakened_forge_1", "awakened_forge_1.png")
+		tex("font/awakened_forge_2", "awakened_forge_2.png")
 	tex("font/book", "book.png")  # dialog-first: always needed
 	tex("font/home", "home.png")  # dialog "go to first page" arrow (texture is user-overridable)
 	register_static_providers(manual)
@@ -122,30 +121,29 @@ def register_static_providers(manual: Manual) -> None:
 	add(WIKI_GROWING_SEED_FONT, f("wiki_growing_seed"), 8, 16)
 	add(WIKI_RESULT_OF_CRAFT_FONT, f("wiki_result_of_craft"), 8, 16)
 	add(WIKI_INGR_OF_CRAFT_FONT, f("wiki_ingredient_of_craft"), 8, 16)
-	if manual.config.high_resolution:
-		add(SHAPED_3X3_FONT, f("shaped_3x3"), 1, 58)
-		add(SHAPED_2X2_FONT, f("shaped_2x2"), 1, 58)
-		add(SHAPED_3X3_GRID_FONT, f("shaped_3x3_grid"), 1, 58)
-		add(SHAPED_2X2_GRID_FONT, f("shaped_2x2_grid"), 1, 58)
-		add(FURNACE_FONT, f("furnace"), 1, 58)
-		add(STONECUTTING_FONT, f("stonecutting"), 4, 58)
-		add(PULVERIZING_FONT, f("pulverizing"), 4, 58)
-		add(MINING_FONT, f("mining"), 4, 58)
-		add(HOVER_SHAPED_3X3_FONT, f("shaped_3x3"), -4, 58)
-		add(HOVER_SHAPED_2X2_FONT, f("shaped_2x2"), -2, 58)
-		add(HOVER_FURNACE_FONT, f("furnace"), -3, 58)
-		add(HOVER_STONECUTTING_FONT, f("stonecutting"), -3, 58)
-		add(HOVER_PULVERIZING_FONT, f("pulverizing"), -3, 58)
-		add(HOVER_MINING_FONT, f("mining"), -3, 58)
-		if manual.has_forge_3x3:
-			add(AWAKENED_3X3_FONT, f("awakened_forge_3x3"), 9, 74)
-			add(HOVER_AWAKENED_3X3_FONT, f("awakened_forge_3x3"), 4, 74)
-		if manual.has_forge_3x4:
-			add(AWAKENED_3X4_FONT, f("awakened_forge_3x4"), 9, 74)
-			add(HOVER_AWAKENED_3X4_FONT, f("awakened_forge_3x4"), 4, 74)
-		if manual.has_forge_3x3 or manual.has_forge_3x4:
-			add(AWAKENED_FORGE_STRUCT_FONT[0], f("awakened_forge_1"), 8, 56)
-			add(AWAKENED_FORGE_STRUCT_FONT[1], f("awakened_forge_2"), 8, 56)
+	add(SHAPED_3X3_FONT, f("shaped_3x3"), 1, 58)
+	add(SHAPED_2X2_FONT, f("shaped_2x2"), 1, 58)
+	add(SHAPED_3X3_GRID_FONT, f("shaped_3x3_grid"), 1, 58)
+	add(SHAPED_2X2_GRID_FONT, f("shaped_2x2_grid"), 1, 58)
+	add(FURNACE_FONT, f("furnace"), 1, 58)
+	add(STONECUTTING_FONT, f("stonecutting"), 4, 58)
+	add(PULVERIZING_FONT, f("pulverizing"), 4, 58)
+	add(MINING_FONT, f("mining"), 4, 58)
+	add(HOVER_SHAPED_3X3_FONT, f("shaped_3x3"), -4, 58)
+	add(HOVER_SHAPED_2X2_FONT, f("shaped_2x2"), -2, 58)
+	add(HOVER_FURNACE_FONT, f("furnace"), -3, 58)
+	add(HOVER_STONECUTTING_FONT, f("stonecutting"), -3, 58)
+	add(HOVER_PULVERIZING_FONT, f("pulverizing"), -3, 58)
+	add(HOVER_MINING_FONT, f("mining"), -3, 58)
+	if manual.has_forge_3x3:
+		add(AWAKENED_3X3_FONT, f("awakened_forge_3x3"), 9, 74)
+		add(HOVER_AWAKENED_3X3_FONT, f("awakened_forge_3x3"), 4, 74)
+	if manual.has_forge_3x4:
+		add(AWAKENED_3X4_FONT, f("awakened_forge_3x4"), 9, 74)
+		add(HOVER_AWAKENED_3X4_FONT, f("awakened_forge_3x4"), 4, 74)
+	if manual.has_forge_3x3 or manual.has_forge_3x4:
+		add(AWAKENED_FORGE_STRUCT_FONT[0], f("awakened_forge_1"), 8, 56)
+		add(AWAKENED_FORGE_STRUCT_FONT[1], f("awakened_forge_2"), 8, 56)
 	add(BOOK_FONT, f("book"), BOOK_ASCENT, BOOK_HEIGHT)
 	add(HOME_FONT, f("home"), HOME_ASCENT, HOME_HEIGHT)  # same advance as NONE_FONT so the prev/next gap stays aligned
 
@@ -195,8 +193,7 @@ def write_font(manual: Manual) -> None:
 def copy_generated_textures(manual: Manual) -> None:
 	""" Copy every generated font PNG into the resource pack. """
 	ns = manual.config.project_id
-	folders = ["category", "page", "wiki_icons", *(["high_res"] if manual.config.high_resolution else [])]
-	for folder in folders:
+	for folder in ("category", "page", "wiki_icons", "high_res"):
 		folder_path = f"{manual.config.font_cache_path}/{folder}"
 		if not os.path.isdir(folder_path):
 			continue

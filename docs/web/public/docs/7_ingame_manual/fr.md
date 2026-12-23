@@ -31,7 +31,6 @@ Personnalisez-le en appelant `get_manual()` dans votre `setup_definitions`, apr�
 | Clé                 | Type            | Défaut               | Description                                                              |
 | ------------------- | --------------- | -------------------- | ------------------------------------------------------------------------ |
 | `use_dialog`        | `int`           | `1`                  | `1` = dialog + item `manual` qui l'ouvre, `2` = dialog seul (pas d'item). Toute autre valeur devient `1` |
-| `high_resolution`   | `bool`          | `true`               | Icônes d'items en haute résolution (256px) dans les recipes              |
 | `cache_assets`      | `bool`          | `true`               | Évite de refaire le rendu et de retélécharger les textures d'items qui existent déjà |
 | `max_items_per_row` | `int`           | `5`                  | Largeur de la grille de catégorie (max 6)                                |
 | `max_rows_per_page` | `int`           | `5`                  | Hauteur de la grille de catégorie (max 7)                                |
@@ -63,7 +62,7 @@ manual.on_item_page(change_steel_ingot)
 
 Pour composer une page sur un `book_texture` plus grand, `content_offset = (x, y)` déplace une page entière, de n'importe quel type, `x` au pixel près et `y` en lignes de texte entières (9 pixels). `content_offset` dans `beet.yml` déplace toutes les pages d'un coup, et la valeur fixée sur une page la remplace. Une `RawPage`, composée à la main, ne suit que sa propre valeur. Un composant dans une liste se déplace d'un bloc : gardez les lignes à centrer en composants ou chaînes séparés. Le corps du dialog fait 140 pixels de large et une ligne passe à la suivante dès que sa largeur plus un `x` positif le dépasse : une rangée de six boutons wiki (138 pixels) demande un `x` négatif ou nul. `ItemPage.box_offset` déplace la boîte seule vers le bas, ou vers le haut en négatif, au pixel près. La boîte garde son infobulle sur chaque ligne qu'elle couvre.
 
-`ItemPage.show_result = False` dessine une grille de craft sans sa case de résultat, pour une page dont la boîte montre déjà le résultat. La grille reste centrée seule et ne fonctionne qu'en haute résolution.
+`ItemPage.show_result = False` dessine une grille de craft sans sa case de résultat, pour une page dont la boîte montre déjà le résultat. La grille reste centrée seule.
 
 ---
 
@@ -390,7 +389,7 @@ class MyMachineRenderer(CraftRenderer):
 register_craft_renderer(MyMachineRenderer())
 ```
 
-Seuls `types` et `render_body` sont requis. `static_glyph` (glyphe de template en haute résolution), `append_hover` et `build_image` (PNG en basse résolution) ont tous des défauts. `r` est le `RecipeRenderer`, qui expose `r.config`, `r.glyphs`, `r.images`, `r.item_component(...)` et `r.append_or_invisible(...)`. Appelez `register_craft_renderer(...)` une seule fois, dans votre setup. Un craft dont le type n'a pas de renderer enregistré reçoit un corps de page vide.
+Seuls `types` et `render_body` sont requis. `static_glyph` (le glyphe de template) et `append_hover` ont des défauts. `r` est le `RecipeRenderer`, qui expose `r.config`, `r.glyphs`, `r.images`, `r.item_component(...)` et `r.append_or_invisible(...)`. Appelez `register_craft_renderer(...)` une seule fois, dans votre setup. Un craft dont le type n'a pas de renderer enregistré reçoit un corps de page vide.
 
 ## Pour continuer
 

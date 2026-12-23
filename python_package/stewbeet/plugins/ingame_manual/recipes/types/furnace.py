@@ -12,14 +12,10 @@ __lazy_modules__ = ALWAYS_LAZY
 from typing import TYPE_CHECKING, ClassVar
 
 from beet.core.utils import TextComponent
-from PIL import Image
 from stouputils.typing import JsonDict
 
-from .....core.cls.recipes.ingredients import Ingr
 from .....core.cls.recipes.recipe import BlastingRecipe, CampfireCookingRecipe, SmeltingRecipe, SmokingRecipe
-from .....core.utils.fonts import save_png
 from ...glyphs import FURNACE_FONT, INVISIBLE_ITEM_WIDTH, MICRO_NONE_FONT, SMALL_NONE_FONT, VERY_SMALL_NONE_FONT
-from ...paths import TEMPLATES_PATH
 from ..registry import CraftRenderer, register_craft_renderer
 
 if TYPE_CHECKING:
@@ -27,7 +23,7 @@ if TYPE_CHECKING:
 
 
 class FurnaceBase(CraftRenderer):
-	""" Shared layout/glyph/image for all furnace recipes (uses the default single-ingredient hover). """
+	""" Shared layout and glyph for all furnace recipes (uses the default single-ingredient hover). """
 	__slots__ = ()
 
 	def static_glyph(self, craft: JsonDict) -> str:
@@ -48,24 +44,6 @@ class FurnaceBase(CraftRenderer):
 				content.append(VERY_SMALL_NONE_FONT + MICRO_NONE_FONT)
 			content.append("\n")
 		content.append("\n\n")
-
-	def build_image(self, r: RecipeRenderer, name: str, page_font: str, craft: JsonDict, output_name: str = "") -> None:
-		""" Low-resolution PNG of the ingredient + result pasted onto the furnace template. """
-		if r.config.high_resolution:
-			return
-		output_filename = output_name or name
-		result_texture, result_mask = r.images.load_result_texture(name, craft)
-		template = Image.open(f"{TEMPLATES_PATH}/furnace.png")
-		r.glyphs.add_provider(page_font, f"{r.config.project_id}:font/page/{output_filename}.png", ascent=0 if not output_name else 6, height=60)
-		input_item: str = Ingr(craft["ingredient"]).to_id().replace(":", "/")
-		item_texture = r.images.load_square_texture(input_item)
-		template.paste(item_texture, (4, 4), item_texture.convert("RGBA").split()[3])
-		coords = (124, 40)
-		template.paste(result_texture, coords, result_mask)
-		if craft["result_count"] > 1:
-			count_img = r.images.image_count(craft["result_count"])
-			template.paste(count_img, [x + 2 for x in coords], count_img)  # pyright: ignore[reportArgumentType]
-		save_png(template, f"{r.config.font_cache_path}/page/{output_filename}.png")
 
 
 class SmeltingRenderer(FurnaceBase):

@@ -166,8 +166,6 @@ meta:
             debug_mode: false
             # Path to directory containing custom manual assets that override defaults
             manual_overrides: "assets/manual_overrides"
-            # Enables high-resolution crafting displays in the manual
-            high_resolution: true
             # Enables caching of Minecraft assets and item renders
             cache_assets: true
             # Path for a debug dump of the manual content (debug only; not a cache)

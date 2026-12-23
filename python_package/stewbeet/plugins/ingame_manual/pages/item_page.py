@@ -80,7 +80,7 @@ class ItemPage(Page):
 	box_gap: int | None = None
 	""" Pixels between the box and the recipe in the ``"item+craft"`` layout, None to follow ``ManualConfig.item_box_gap``. """
 	show_result: bool = True
-	""" Whether a crafting grid shows its result slot, False when the page shows the result elsewhere (high resolution only). """
+	""" Whether a crafting grid shows its result slot, False when the page shows the result elsewhere. """
 	box_offset: int = 0
 	""" Pixels moving the box down, negative to move it up, without moving the recipe beside it. """
 	buttons: list[WikiButtonRender] = field(default_factory=list[WikiButtonRender])
@@ -145,7 +145,7 @@ class ItemPage(Page):
 		if craft is None:
 			return self.item_box(manual, name)
 
-		content: list[TextComponent] = list(manual.recipes.render_main(craft, name, "", show_result=self.show_result))
+		content: list[TextComponent] = list(manual.recipes.render_main(craft, name, show_result=self.show_result))
 		if layout == "craft":
 			return content
 		gap: int = manual.config.item_box_gap if self.box_gap is None else self.box_gap
@@ -225,13 +225,13 @@ class ItemPage(Page):
 		buttons += self.source_links(manual, obj)
 
 		previous_result = None
-		for idx, craft in enumerate(self.crafts):
+		for craft in self.crafts:
 			craft_for_check = convert_shapeless_to_shaped(craft) if craft["type"] == "crafting_shapeless" else craft
 			current_result = craft_for_check.get("result")
 			if current_result and current_result == previous_result and craft["type"] != "mining":
 				continue
 			previous_result = current_result
-			buttons.append(manual.recipes.render_button(craft, name, idx))
+			buttons.append(manual.recipes.render_button(craft, name))
 		return buttons
 
 	def source_links(self, manual: Manual, obj: Item | None) -> list[WikiButtonRender]:

@@ -1,8 +1,7 @@
 """Recipe-type renderer base class and the global registry.
 
 Each recipe type has one :class:`CraftRenderer` that owns *all* of its rendering: the main page layout (:meth:`render_body`),
-the wiki-button hover lines (:meth:`append_hover`), its human name (:attr:`name`),
-its high-res template glyph (:meth:`static_glyph`) and its low-res image (:meth:`build_image`).
+the wiki-button hover lines (:meth:`append_hover`), its human name (:attr:`name`) and its template glyph (:meth:`static_glyph`).
 Renderers register themselves into :data:`CRAFT_RENDERERS` via :func:`register_craft_renderer`, so adding a recipe type is one new
 file + one call.
 
@@ -59,7 +58,7 @@ class CraftRenderer:
 	""" Human title shown in the wiki-button hover. Empty = no title line (e.g. crafting recipes). """
 
 	def static_glyph(self, craft: JsonDict) -> str:
-		""" The high-res template glyph for this craft (empty if the type has no template). """
+		""" The template glyph for this craft (empty if the type has no template). """
 		return ""
 
 	def render_body(self, r: RecipeRenderer, craft: JsonDict, name: str, content: list[TextComponent], result_component: JsonDict, page_font: str, use_dialog: bool, add_change_page_to_ingr: bool) -> None:
@@ -74,10 +73,6 @@ class CraftRenderer:
 		""" Append per-ingredient hover lines. Default: a single ``- x1 <ingredient>`` line. """
 		hover.append({"text": "\n- x1 ", "color": "gray"})
 		hover.append({"text": Ingr(craft["ingredient"]).to_name(), "color": "gray"})
-
-	def build_image(self, r: RecipeRenderer, name: str, page_font: str, craft: JsonDict, output_name: str = "") -> None:
-		""" Generate the low-resolution recipe PNG (no-op for types that don't need one). """
-		return
 
 
 # Global registry: craft type string -> renderer instance.

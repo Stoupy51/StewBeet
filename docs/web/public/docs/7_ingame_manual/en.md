@@ -31,7 +31,6 @@ Set in `beet.yml` under `meta.stewbeet.manual`:
 | Key                 | Type            | Default              | Description                                                              |
 | ------------------- | --------------- | -------------------- | ------------------------------------------------------------------------ |
 | `use_dialog`        | `int`           | `1`                  | `1` = dialog + `manual` item that opens it, `2` = dialog only (no item). Any other value becomes `1` |
-| `high_resolution`   | `bool`          | `true`               | High-res (256px) item icons in recipes                                   |
 | `cache_assets`      | `bool`          | `true`               | Skip re-rendering and re-downloading item textures that already exist     |
 | `max_items_per_row` | `int`           | `5`                  | Category grid width (max 6)                                              |
 | `max_rows_per_page` | `int`           | `5`                  | Category grid height (max 7)                                             |
@@ -63,7 +62,7 @@ manual.on_item_page(change_steel_ingot)
 
 To lay a page out over a bigger `book_texture`, `content_offset = (x, y)` moves a whole page, of any type, `x` to the pixel and `y` in whole lines of text (9 pixels). `content_offset` in `beet.yml` moves every page at once, and the value set on a page replaces it. A `RawPage`, laid out by hand, follows only its own value. A component nested in a list moves as one block, so keep the lines you want centered together as separate components or strings. The dialog body is 140 pixels wide and a line wraps once its width plus a positive `x` passes it, so a row of six wiki buttons (138 pixels) takes a negative `x` or none. `ItemPage.box_offset` moves the box alone down, or up when negative, to the pixel. The box keeps its tooltip over every line it covers.
 
-`ItemPage.show_result = False` draws a crafting grid without its result slot, for a page whose box already shows the result. The grid stays centered on its own and only works in high resolution.
+`ItemPage.show_result = False` draws a crafting grid without its result slot, for a page whose box already shows the result. The grid stays centered on its own.
 
 ---
 
@@ -390,7 +389,7 @@ class MyMachineRenderer(CraftRenderer):
 register_craft_renderer(MyMachineRenderer())
 ```
 
-Only `types` and `render_body` are required. `static_glyph` (high-res template glyph), `append_hover` and `build_image` (low-res PNG) all have defaults. `r` is the `RecipeRenderer`, exposing `r.config`, `r.glyphs`, `r.images`, `r.item_component(...)` and `r.append_or_invisible(...)`. Call `register_craft_renderer(...)` once, in your setup. A craft whose type has no registered renderer gets an empty page body.
+Only `types` and `render_body` are required. `static_glyph` (the template glyph) and `append_hover` have defaults. `r` is the `RecipeRenderer`, exposing `r.config`, `r.glyphs`, `r.images`, `r.item_component(...)` and `r.append_or_invisible(...)`. Call `register_craft_renderer(...)` once, in your setup. A craft whose type has no registered renderer gets an empty page body.
 
 ## Next steps
 

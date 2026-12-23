@@ -25,9 +25,9 @@ from ....core.cls.items.block import Block
 from ....core.cls.items.features import GrowingSeed, GrowingSeedLoot
 from ....core.cls.items.item import Item
 from ....core.cls.recipes.ingredients import Ingr
-from ....core.cls.recipes.recipe import CraftingShapelessRecipe
 from ....core.utils.text_component import item_id_to_name
-from ..glyphs import MICRO_NONE_FONT, SMALL_NONE_FONT, WIKI_GROWING_SEED_FONT, WIKI_RESULT_OF_CRAFT_FONT
+from ..glyphs import HOVER_EQUIVALENTS, MICRO_NONE_FONT, SMALL_NONE_FONT, WIKI_GROWING_SEED_FONT, WIKI_RESULT_OF_CRAFT_FONT
+from ..optimizer import remove_events
 from ..refs import PageRef
 from .buttons import WikiButtonRender
 from .collection import collect_for_item, convert_shapeless_to_shaped
@@ -102,12 +102,10 @@ class RecipeRenderer:
 		content.append(component if i == 0 else invisible_copy(component))
 
 	# --- main craft content ---
-	def render_main(
-		self, craft: JsonDict, name: str, page_font: str, in_lore: bool = False, show_result: bool = True
-	) -> list[TextComponent]:
+	def render_main(self, craft: JsonDict, name: str, in_lore: bool = False, show_result: bool = True) -> list[TextComponent]:
 		""" Build the full text-component layout for a single craft shown on a page.
 
-		``show_result=False`` draws a crafting grid without its result slot, in high resolution only.
+		``show_result=False`` draws a crafting grid without its result slot.
 		"""
 		craft_type = craft["type"]
 		content: list[TextComponent] = [{"text": "", "font": self.config.font, "color": "white"}]
@@ -123,8 +121,7 @@ class RecipeRenderer:
 			return content
 
 		# static_glyph runs on the still-original craft (matters for awakened forge 3x3 vs 3x4)
-		if self.config.high_resolution:
-			page_font = renderer.static_glyph(craft)
+		page_font: str = renderer.static_glyph(craft)
 		use_dialog: bool = self.config.use_dialog > 0 and not in_lore
 
 		if craft_type == "stardust_awakened_forge":
@@ -136,8 +133,6 @@ class RecipeRenderer:
 		padding: str = MICRO_NONE_FONT if use_dialog else ""
 		trailing: str = GRID_END_PAD if use_dialog and craft.get("hide_result") else ""
 		content.append(SMALL_NONE_FONT + padding + page_font + trailing + "\n")
-
-		renderer.build_image(self, name, page_font, craft)
 
 		result_count = craft.get("result_count", 1)
 		add_change_page_to_ingr: bool = False
@@ -153,13 +148,9 @@ class RecipeRenderer:
 		return content
 
 	# --- wiki button building ---
-	def render_button(self, craft: JsonDict, name: str, index: int = 0) -> WikiButtonRender:
-		""" Build a single wiki button (hover + icon + deferred target) for a craft.
-
-		``index`` makes the low-resolution recipe image filename stable/unique per button.
-		"""
-		craft_for_button: JsonDict = convert_shapeless_to_shaped(craft) if craft["type"] == CraftingShapelessRecipe.type else craft
-		hover_text: list[TextComponent] = self.craft_preview(craft_for_button, name, index)
+	def render_button(self, craft: JsonDict, name: str) -> WikiButtonRender:
+		""" Build a single wiki button (hover + icon + deferred target) for a craft. """
+		hover_text: list[TextComponent] = self.craft_preview(craft, name)
 
 		# Recipe type title + per-ingredient hover lines (delegated to the renderer)
 		renderer = get_craft_renderer(craft["type"])
@@ -174,28 +165,15 @@ class RecipeRenderer:
 		self.target_button(button, craft, name)
 		return button
 
-	def craft_preview(self, craft: JsonDict, name: str, index: int) -> list[TextComponent]:
-		""" The start of a button's hover: the craft's glyph in low resolution, its page content in high resolution. """
-		if self.config.high_resolution:
-			from ..glyphs import HOVER_EQUIVALENTS
-			from ..optimizer import remove_events
-			craft_content: list[TextComponent] = self.render_main(craft, name, "", in_lore=True)
-			craft_content = [craft_content[0], *craft_content[2:]]
-			remove_events(craft_content)
-			for k, v in HOVER_EQUIVALENTS.items():
-				if isinstance(craft_content[1], str):
-					craft_content[1] = craft_content[1].replace(k, v)
-			return [{"text": ""}, craft_content]
-
-		breaklines: int = max(2, max(len(craft["shape"]), len(craft["shape"][0]))) if "shape" in craft else 3
-		craft_font = self.glyphs.allocate()
-		btn_renderer = get_craft_renderer(craft["type"])
-		if btn_renderer is not None:
-			btn_renderer.build_image(self, name, craft_font, craft, output_name=f"{name}_{index + 1}")
-		return [
-			{"text": ""},
-			{"text": craft_font + "\n\n" * breaklines, "font": self.config.font, "color": "white"},
-		]
+	def craft_preview(self, craft: JsonDict, name: str) -> list[TextComponent]:
+		""" The start of a button's hover: the craft as its page draws it, without the title. """
+		craft_content: list[TextComponent] = self.render_main(craft, name, in_lore=True)
+		craft_content = [craft_content[0], *craft_content[2:]]
+		remove_events(craft_content)
+		for k, v in HOVER_EQUIVALENTS.items():
+			if isinstance(craft_content[1], str):
+				craft_content[1] = craft_content[1].replace(k, v)
+		return [{"text": ""}, craft_content]
 
 	@staticmethod
 	def target_button(button: WikiButtonRender, craft: JsonDict, name: str) -> None:
@@ -251,7 +229,7 @@ class RecipeRenderer:
 			stp.warning(f"button_for_item: no craft at index {index} for '{item_id}' ({len(crafts)} available)")
 			return None
 
-		button = self.render_button(crafts[index], item_id, index)
+		button = self.render_button(crafts[index], item_id)
 		if button.target is None:  # crafts producing the item itself get no target on their own page
 			button.target = PageRef(item=item_id)
 		return button

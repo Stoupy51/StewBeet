@@ -307,7 +307,6 @@ Rendu, mise en page et interaction du manual en jeu généré.
 manual:
     debug_mode: false
     manual_overrides: "assets/manual_overrides"
-    high_resolution: true
     cache_assets: true
     json_dump_path: "manual_content.json"
     name: ""
@@ -325,7 +324,6 @@ manual:
 |--------|-------|
 | `debug_mode` | `true` dessine une grille en surimpression pour déboguer la mise en page |
 | `manual_overrides` | Dossier de fichiers qui remplacent par leur nom les assets par défaut du manual. Voir les [assets remplaçables](https://github.com/Stoupy51/StewBeet/tree/main/python_package/stewbeet/plugins/ingame_manual/assets) |
-| `high_resolution` | Rend les images d'items en haute résolution |
 | `cache_assets` | Garde les textures Minecraft et les rendus d'items qui existent déjà au lieu de les refaire |
 | `json_dump_path` | Écrit les pages rendues dans ce fichier, pour le débogage |
 | `name` | Titre du manual, moins de 32 caractères. Vide veut dire généré depuis le nom du projet |

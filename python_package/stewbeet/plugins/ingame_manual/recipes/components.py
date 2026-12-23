@@ -89,8 +89,7 @@ def build_item_component(
 		if add_change_page and ":" not in id:
 			formatted["click_event"] = {"action": "change_page", "page": PageRef(item=id)}
 
-	if r.config.high_resolution:
-		formatted["text"] = high_res_font_from_ingredient(r, ingredient, count)
+	formatted["text"] = high_res_font_from_ingredient(r, ingredient, count)
 	return formatted
 
 
