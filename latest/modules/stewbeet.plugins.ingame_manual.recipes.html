@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stewbeet/switcher.json"
-    data-current="3.22.0"
+    data-current="3.23.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>3.22.0</span>
+    <span>3.23.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -592,8 +592,7 @@ instead of an O(items x recipes) rescan per item.</p>
 <span id="registry"></span><h2>registry<a class="headerlink" href="#module-stewbeet.plugins.ingame_manual.recipes.registry" title="Link to this heading">#</a></h2>
 <p>Recipe-type renderer base class and the global registry.</p>
 <p>Each recipe type has one <a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer" title="stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer"><code class="xref py py-class docutils literal notranslate"><span class="pre">CraftRenderer</span></code></a> that owns <em>all</em> of its rendering: the main page layout (<code class="xref py py-meth docutils literal notranslate"><span class="pre">render_body()</span></code>),
-the wiki-button hover lines (<code class="xref py py-meth docutils literal notranslate"><span class="pre">append_hover()</span></code>), its human name (<code class="xref py py-attr docutils literal notranslate"><span class="pre">name</span></code>),
-its high-res template glyph (<code class="xref py py-meth docutils literal notranslate"><span class="pre">static_glyph()</span></code>) and its low-res image (<code class="xref py py-meth docutils literal notranslate"><span class="pre">build_image()</span></code>).
+the wiki-button hover lines (<code class="xref py py-meth docutils literal notranslate"><span class="pre">append_hover()</span></code>), its human name (<code class="xref py py-attr docutils literal notranslate"><span class="pre">name</span></code>) and its template glyph (<code class="xref py py-meth docutils literal notranslate"><span class="pre">static_glyph()</span></code>).
 Renderers register themselves into <a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.registry.CRAFT_RENDERERS" title="stewbeet.plugins.ingame_manual.recipes.registry.CRAFT_RENDERERS"><code class="xref py py-data docutils literal notranslate"><span class="pre">CRAFT_RENDERERS</span></code></a> via <a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.registry.register_craft_renderer" title="stewbeet.plugins.ingame_manual.recipes.registry.register_craft_renderer"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_craft_renderer()</span></code></a>, so adding a recipe type is one new
 file + one call.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">r</span></code> argument passed to renderer methods is the <a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.renderer.RecipeRenderer" title="stewbeet.plugins.ingame_manual.recipes.renderer.RecipeRenderer"><code class="xref py py-class docutils literal notranslate"><span class="pre">RecipeRenderer</span></code></a> dispatcher,
@@ -638,7 +637,7 @@ then call <a class="reference internal" href="#stewbeet.plugins.ingame_manual.re
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/registry.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer.static_glyph" title="Link to this definition">#</a></dt>
-<dd><p>The high-res template glyph for this craft (empty if the type has no template).</p>
+<dd><p>The template glyph for this craft (empty if the type has no template).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -674,22 +673,6 @@ ingredient links to its page (used by furnace/linear layouts).</p>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/registry.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer.append_hover" title="Link to this definition">#</a></dt>
 <dd><p>Append per-ingredient hover lines. Default: a single <code class="docutils literal notranslate"><span class="pre">-</span> <span class="pre">x1</span> <span class="pre">&lt;ingredient&gt;</span></code> line.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer.build_image">
-<span class="sig-name descname"><span class="pre">build_image</span></span><span class="sig-paren">(</span>
-
-<dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">r</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.renderer.RecipeRenderer" title="stewbeet.plugins.ingame_manual.recipes.renderer.RecipeRenderer"><span class="pre">RecipeRenderer</span></a></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">page_font</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">craft</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">JsonDict</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">output_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>,</dd>
-</dl>
-
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/registry.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer.build_image" title="Link to this definition">#</a></dt>
-<dd><p>Generate the low-resolution recipe PNG (no-op for types that don’t need one).</p>
 </dd></dl>
 
 </dd></dl>
@@ -858,14 +841,13 @@ One renderer exists per manual build, hence caching it here.</p>
 <dl>
 <dd><em class="sig-param"><span class="n"><span class="pre">craft</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">JsonDict</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">page_font</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">in_lore</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">show_result</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">TextComponent</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/renderer.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.renderer.RecipeRenderer.render_main" title="Link to this definition">#</a></dt>
 <dd><p>Build the full text-component layout for a single craft shown on a page.</p>
-<p><code class="docutils literal notranslate"><span class="pre">show_result=False</span></code> draws a crafting grid without its result slot, in high resolution only.</p>
+<p><code class="docutils literal notranslate"><span class="pre">show_result=False</span></code> draws a crafting grid without its result slot.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -875,12 +857,10 @@ One renderer exists per manual build, hence caching it here.</p>
 <dl>
 <dd><em class="sig-param"><span class="n"><span class="pre">craft</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">JsonDict</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.buttons.WikiButtonRender" title="stewbeet.plugins.ingame_manual.recipes.buttons.WikiButtonRender"><span class="pre">WikiButtonRender</span></a></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/renderer.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.renderer.RecipeRenderer.render_button" title="Link to this definition">#</a></dt>
 <dd><p>Build a single wiki button (hover + icon + deferred target) for a craft.</p>
-<p><code class="docutils literal notranslate"><span class="pre">index</span></code> makes the low-resolution recipe image filename stable/unique per button.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -890,11 +870,10 @@ One renderer exists per manual build, hence caching it here.</p>
 <dl>
 <dd><em class="sig-param"><span class="n"><span class="pre">craft</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">JsonDict</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">TextComponent</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/renderer.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.renderer.RecipeRenderer.craft_preview" title="Link to this definition">#</a></dt>
-<dd><p>The start of a button’s hover: the craft’s glyph in low resolution, its page content in high resolution.</p>
+<dd><p>The start of a button’s hover: the craft as its page draws it, without the title.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1040,7 +1019,6 @@ order as its own page). Returns None (with a warning) if the item has no such cr
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer.static_glyph"><code class="docutils literal notranslate"><span class="pre">CraftRenderer​.static_​glyph()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer.render_body"><code class="docutils literal notranslate"><span class="pre">CraftRenderer​.render_​body()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer.append_hover"><code class="docutils literal notranslate"><span class="pre">CraftRenderer​.append_​hover()</span></code></a></li>
-<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer.build_image"><code class="docutils literal notranslate"><span class="pre">CraftRenderer​.build_​image()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.registry.CRAFT_RENDERERS"><code class="docutils literal notranslate"><span class="pre">CRAFT_​RENDERERS</span></code></a></li>
@@ -1138,5 +1116,5 @@ order as its own page). Returns None (with a warning) if the item has no such cr
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=f955f787"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=9d9a27c3"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>
