@@ -35,11 +35,13 @@ if TYPE_CHECKING:
 class CategoryPage(Page):
 	""" A page showing every item of one category as a clickable grid. """
 	items: list[str] = field(default_factory=list[str])
+	columns: int | None = None
+	""" Cells per row, None to follow ``ManualConfig.max_items_per_row``. """
 
 	def build(self, manual: Manual) -> list[TextComponent]:
 		""" Draw the case-grid background glyph and overlay one clickable component per item. """
 		file_name: str = (self.title or self.anchor).replace(" ", "_").replace("#", "").lower()
-		return grid_page(manual, file_name, self.items)
+		return grid_page(manual, file_name, self.items, columns=self.columns)
 
 
 def grid_page(

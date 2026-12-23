@@ -138,7 +138,7 @@ Pour composer une page à la main avec des fonts (décalages négatifs, plusieur
 
 ### Fond de livre et bouton home par page
 
-Chaque page (toute sous-classe de `Page`) accepte `book_texture` pour remplacer le fond du livre (`book.png`) et `home_texture` pour remplacer le bouton home (`home.png`) sur cette page seulement, par exemple un livre fermé sur la première page. Les deux prennent une image PIL prête, ou un chemin résolu d'abord comme chemin du projet, puis par rapport au dossier des templates, donc un nom de fichier de votre dossier `manual_overrides` fonctionne. `template_path(filename)` renvoie le chemin effectif d'un asset de template fourni ou remplacé. Un fond de livre est dessiné aussi large que `book.png`, donc une image plus haute que large dessine un livre plus haut, et le corps de la page est complété à sa hauteur pour que le bas ne soit pas coupé.
+Chaque page (toute sous-classe de `Page`) accepte `book_texture` pour remplacer le fond du livre (`book.png`) et `home_texture` pour remplacer le bouton home (`home.png`) sur cette page seulement, par exemple un livre fermé sur la première page. Les deux prennent une image PIL prête, ou un chemin résolu d'abord comme chemin du projet, puis par rapport au dossier des templates, donc un nom de fichier de votre dossier `manual_overrides` fonctionne. `template_path(filename)` renvoie le chemin effectif d'un asset de template fourni ou remplacé. Un fond de livre est dessiné aussi large que `book.png`, donc une image plus haute que large dessine un livre plus haut. Toutes les pages du manuel sont complétées pour montrer le livre le plus haut en entier, donc elles commencent toutes à la même hauteur.
 
 ```python
 from stewbeet import CustomPage, Mem, Phase, get_manual
@@ -254,17 +254,16 @@ def tidy_buttons(m):
         )
 ```
 
-### Composer le category browser
+### Composer le category browser et les pages de catégorie
 
-`on_item_page` ne voit que les pages d'item. Le category browser et les pages de catégorie s'atteignent une fois les pages par défaut créées, le browser par son ancre. `CategoryBrowserPage.columns` fixe ses cases par ligne (`max_items_per_row` par défaut, que suivent les pages de catégorie). `content_offset`, `book_texture` et `home_texture` fonctionnent comme sur toute page.
+`on_item_page` ne voit que les pages d'item. Le category browser et les pages de catégorie s'atteignent une fois les pages par défaut créées, toutes d'un coup par leur type, ou une par une avec `m.get_page("category_browser")` et `m.get_page("category:Energy")`. `columns` fixe les cases par ligne d'une page, `max_items_per_row` par défaut. Une page de catégorie contient toujours `max_items_per_row * max_rows_per_page` items, donc baissez l'un des deux quand moins de colonnes demanderaient plus que les 7 lignes qu'une page peut montrer. `content_offset`, `book_texture` et `home_texture` fonctionnent comme sur toute page.
 
 ```python
 @manual.on(Phase.PREPARED)
-def browser_layout(m):
-    browser = m.get_page("category_browser")
-    browser.columns = 3
+def category_layout(m):
     for page in m.pages:
         if isinstance(page, (CategoryBrowserPage, CategoryPage)):
+            page.columns = 3
             page.content_offset = (10, 9)
 ```
 

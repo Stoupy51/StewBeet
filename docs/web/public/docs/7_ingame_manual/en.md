@@ -138,7 +138,7 @@ To lay a page out with fonts by hand (negative offsets, several images side by s
 
 ### Per-page book background and home button
 
-Every page (any `Page` subclass) accepts `book_texture` to replace the book background (`book.png`) and `home_texture` to replace the home button (`home.png`) on that page only, for example a closed book on the first page. Both take a ready PIL image, or a path resolved as a project path first, then against the templates folder, so a filename from your `manual_overrides` folder works. `template_path(filename)` returns the effective path of a bundled or overridden template asset. A book texture is drawn as wide as `book.png`, so an image taller than wide draws a taller book, and the page body is padded to its height so the bottom is not cut.
+Every page (any `Page` subclass) accepts `book_texture` to replace the book background (`book.png`) and `home_texture` to replace the home button (`home.png`) on that page only, for example a closed book on the first page. Both take a ready PIL image, or a path resolved as a project path first, then against the templates folder, so a filename from your `manual_overrides` folder works. `template_path(filename)` returns the effective path of a bundled or overridden template asset. A book texture is drawn as wide as `book.png`, so an image taller than wide draws a taller book. Every page of the manual is padded to show the tallest book whole, so they all start at the same height.
 
 ```python
 from stewbeet import CustomPage, Mem, Phase, get_manual
@@ -254,17 +254,16 @@ def tidy_buttons(m):
         )
 ```
 
-### Lay out the category browser
+### Lay out the category browser and the category pages
 
-`on_item_page` only sees item pages. The category browser and the category pages are reached once the default pages exist, the browser by its anchor. `CategoryBrowserPage.columns` sets its cells per row (`max_items_per_row` by default, which the category pages follow). `content_offset`, `book_texture` and `home_texture` work as on any page.
+`on_item_page` only sees item pages. The category browser and the category pages are reached once the default pages exist, all at once by their type, or one by one with `m.get_page("category_browser")` and `m.get_page("category:Energy")`. `columns` sets the cells per row of a page, `max_items_per_row` by default. A category page still holds `max_items_per_row * max_rows_per_page` items, so lower one of them when fewer columns would need more than the 7 rows a page can show. `content_offset`, `book_texture` and `home_texture` work as on any page.
 
 ```python
 @manual.on(Phase.PREPARED)
-def browser_layout(m):
-    browser = m.get_page("category_browser")
-    browser.columns = 3
+def category_layout(m):
     for page in m.pages:
         if isinstance(page, (CategoryBrowserPage, CategoryPage)):
+            page.columns = 3
             page.content_offset = (10, 9)
 ```
 

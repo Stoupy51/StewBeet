@@ -148,16 +148,8 @@ def main() -> None:
 			page.main_craft = furnace
 	manual.on_item_page(show_vanilla_crafts)
 
-	# 3d) Every page takes content_offset (pixels right, whole lines down) for a bigger book texture; beet.yml sets it for all.
-	#     The category pages are not item pages, so on_item_page never sees them: reach them once the pages exist.
-	@manual.on(Phase.PREPARED)
-	def tweak_category_pages(m: Manual) -> None: # pyright: ignore[reportUnusedFunction]
-		browser = m.get_page("category_browser")
-		if isinstance(browser, CategoryBrowserPage):
-			browser.columns = 3
-		for page in m.pages:
-			if isinstance(page, (CategoryBrowserPage, CategoryPage)):
-				page.content_offset = (10, 9)
+	# 3d) The category pages are not item pages, so on_item_page never sees them: reach them once the pages exist.
+	manual.register(Phase.PREPARED, tweak_category_pages)
 
 	# 4) Phase hook: edit one specific item's page once the default pages exist.
 	#    Hooks run during manual creation, so get_page_for_item() returns a real page here.
@@ -172,20 +164,33 @@ def main() -> None:
 				]
 			)
 
-	# 5) Extra wiki buttons linking two pages: button_for_item() shows the other item's recipe on hover,
-	# and link_button() only opens its page.
-	@manual.on(Phase.PREPARED)
-	def cross_link_pages(m: Manual) -> None: # pyright: ignore[reportUnusedFunction]
-		stone = m.get_page_for_item("super_stone")
-		painting = m.get_page_for_item("stewbeet_painting")
-		if stone is None or painting is None:
-			return
+	# 5) Extra wiki buttons linking two pages.
+	manual.register(Phase.PREPARED, cross_link_pages)
 
-		# Show the painting's recipe on the super stone page (click -> painting page)
-		painting_recipe_button = m.recipes.button_for_item("stewbeet_painting")
-		if painting_recipe_button is not None:
-			stone.extra_buttons.append(painting_recipe_button)
 
-		# And link back: a button on the painting page opening the super stone page
-		painting.extra_buttons.append(m.recipes.link_button("super_stone"))
+def tweak_category_pages(m: Manual) -> None:
+	""" A category page shows `columns` cells per row, and 7 rows at most.
+
+	Every page takes content_offset (pixels right, whole lines down) for a bigger book texture; beet.yml sets it for all.
+	"""
+	for page in m.pages:
+		if isinstance(page, (CategoryBrowserPage, CategoryPage)):
+			page.columns = 3 if isinstance(page, CategoryBrowserPage) else 5
+			page.content_offset = (10, 9)
+
+
+def cross_link_pages(m: Manual) -> None:
+	""" button_for_item() shows the other item's recipe on hover, and link_button() only opens its page. """
+	stone = m.get_page_for_item("super_stone")
+	painting = m.get_page_for_item("stewbeet_painting")
+	if stone is None or painting is None:
+		return
+
+	# Show the painting's recipe on the super stone page (click -> painting page)
+	painting_recipe_button = m.recipes.button_for_item("stewbeet_painting")
+	if painting_recipe_button is not None:
+		stone.extra_buttons.append(painting_recipe_button)
+
+	# And link back: a button on the painting page opening the super stone page
+	painting.extra_buttons.append(m.recipes.link_button("super_stone"))
 
