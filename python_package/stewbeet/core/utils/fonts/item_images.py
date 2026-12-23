@@ -131,7 +131,7 @@ def fetch_vanilla_render(item: str) -> bytes | None:
 		for folder in ["item", "block", "items"]:
 			try:
 				response = session.get(f"{base_link}/{folder}/{item}.png", timeout=DOWNLOAD_TIMEOUT)
-			except requests.Timeout:
+			except requests.RequestException:
 				continue
 			if response.status_code == 200:
 				return response.content

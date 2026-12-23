@@ -58,6 +58,3 @@ def beet_default(ctx: Context) -> None:
 	finally:
 		flush_png_indexes()  # Lets the next build skip encoding the images that did not change
 
-	# Reset so `beet watch` starts each cycle with a fresh, hook-free Manual.
-	Mem.manual = None
-

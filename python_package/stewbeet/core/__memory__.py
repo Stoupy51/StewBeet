@@ -71,7 +71,7 @@ class Mem:
 	# Very internal,
 	manual: Manual | None = None
 	""" The ingame_manual Manual handle, used to register pages/hooks during setup.
-	Created lazily via stewbeet.get_manual(); reset after each build (for `beet watch`). """
+	Created lazily via stewbeet.get_manual(); reset by plugins.initialize, so a failed build leaves no hook to the next one. """
 
 	text_renders: GlyphEmitter | None = None
 	""" The auto.text_renders glyph emitter, shared by the build pass and resolve_renders() so both

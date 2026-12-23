@@ -1,0 +1,40 @@
+
+# Test: stewbeet.plugins.ingame_manual
+# Verifies that all the pages draw as many lines whatever their text and their book, so the game starts them at the same height,
+# that a category page takes its own columns, and that a build starts without the hooks the previous one registered.
+
+id: "tns"
+name: "Test Ingame Manual"
+version: "1.0.0"
+author: "test"
+minecraft: "26.3"
+
+directory: "."
+output: "build"
+
+require:
+    - "stewbeet"
+
+data_pack:
+    name: "datapack"
+    load: ["src"]
+
+resource_pack:
+    name: "resource_pack"
+    load: ["src"]
+
+pipeline:
+    - "src.definitions"
+    - "stewbeet.plugins.ingame_manual"
+    - "src.assertions"
+
+meta:
+    stewbeet:
+        source_lore: "auto"
+        textures_folder: "assets/textures"
+        iso_renders_path: ".beet_cache/iso_renders"
+        manual:
+            use_dialog: 2 # No manual item, which would need a texture
+            max_items_per_row: 5
+            first_page_text: "A first page whose text is long enough for the game to break it into several lines on its own"
+

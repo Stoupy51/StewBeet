@@ -90,6 +90,7 @@ def reset_build_state(ctx: Context) -> None:
 	Mem.ctx = ctx
 	Mem.definitions = {}
 	Mem.external_definitions = {}
+	Mem.manual = None
 	Mem.used_textures = set()
 	Mem.text_renders = None
 
