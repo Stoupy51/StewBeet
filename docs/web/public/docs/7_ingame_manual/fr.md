@@ -86,15 +86,18 @@ Enregistrez des functions à lancer pendant la création du manual. C'est le pri
 def tweak(m):
     page = m.get_page_for_item("steel_ingot")
     if page is not None:
-        page.transformers.append(lambda content, _m: [*content, {"text": "\nGreat metal!", "color": "dark_gray"}])
+        text = {"text": "\nGreat metal!", "font": "minecraft:default", "color": "dark_gray"}
+        page.transformers.append(lambda content, _m: [*content, text])
 ```
+
+Donnez la font `minecraft:default` au texte que vous ajoutez à une page par défaut : ces pages sont dessinées dans la font du manual, qui a des images et pas de lettres.
 
 | Phase         | Se déclenche après      | Usage typique                       |
 | ------------- | ----------------------- | ----------------------------------- |
 | `DISCOVERED`  | création des pages par défaut | insérer et réordonner des pages |
 | `PREPARED`    | collecte des données par page | modifier les pages d'items, définir les button layouts |
 | `ORDERED`     | calcul de l'ordre final | réordonnancement de dernière minute |
-| `RENDERED`    | rendu des pages         | ajouter des transformers            |
+| `RENDERED`    | rendu des pages         | modifier `m.pages_content`          |
 | `RESOLVED`    | résolution des liens    | inspecter les liens finaux          |
 | `BEFORE_EMIT` | juste avant la sortie   | derniers ajustements                |
 
@@ -226,10 +229,11 @@ def custom_infuser_page(m):
 ### Ajouter un pied de page à chaque page
 
 ```python
-@manual.on(Phase.RENDERED)
+@manual.on(Phase.PREPARED)
 def add_footer(m):
+    footer = {"text": "\n- Stardust Fragment", "font": "minecraft:default", "color": "dark_gray"}
     for page in m.pages:
-        page.transformers.append(lambda content, _m: [*content, {"text": "\n- Stardust Fragment", "color": "dark_gray"}])
+        page.transformers.append(lambda content, _m: [*content, footer])
 ```
 
 ### Réordonner les pages (mettre une catégorie juste après le navigateur)
@@ -266,6 +270,26 @@ def category_layout(m):
             page.columns = 3
             page.content_offset = (10, 9)
 ```
+
+### Modifier la page du Heavy Workbench
+
+StewBeet ajoute cette page quand une recipe de crafting a un item custom en ingrédient, puisque cette recipe demande le Heavy Workbench de [`smithed.crafter`](../5_dependencies/fr.md). Son ancre est `"item:heavy_workbench"`. C'est une page d'item, donc [sa mise en page](#mise-en-page-dune-page-ditem) et [son livre](#fond-de-livre-et-bouton-home-par-page) se changent comme sur les autres. Son texte est la seule liste du contenu de la page, ce qui permet à un transformer de le trouver, pour le déplacer ou le remplacer :
+
+```python
+def lower_text(content, _m):
+    return [["\n\n", part] if isinstance(part, list) else part for part in content]  # two lines lower
+
+def own_text(content, _m):
+    text = {"text": "\nCraft your machines here.", "font": "minecraft:default", "color": "black"}
+    return [text if isinstance(part, list) else part for part in content]
+
+def change_heavy_workbench(page: ItemPage, manual: Manual) -> None:
+    if page.anchor == "item:heavy_workbench":
+        page.transformers.append(lower_text)  # or own_text
+manual.on_item_page(change_heavy_workbench)
+```
+
+Le workbench est dessiné à partir de [`heavy_workbench.png`](https://github.com/Stoupy51/StewBeet/blob/main/python_package/stewbeet/plugins/ingame_manual/assets/heavy_workbench.png) (64x32). Mettez le vôtre sous le même nom dans votre dossier `manual_overrides`, puis lancez `stewbeet rebuild`, puisque `cache_assets` garde le rendu précédent.
 
 ### Choisir la recipe principale d'une page d'item
 

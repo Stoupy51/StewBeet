@@ -86,15 +86,18 @@ Register functions to run during manual creation. This is the main extension mec
 def tweak(m):
     page = m.get_page_for_item("steel_ingot")
     if page is not None:
-        page.transformers.append(lambda content, _m: [*content, {"text": "\nGreat metal!", "color": "dark_gray"}])
+        text = {"text": "\nGreat metal!", "font": "minecraft:default", "color": "dark_gray"}
+        page.transformers.append(lambda content, _m: [*content, text])
 ```
+
+Give a text you add to a default page the font `minecraft:default`: these pages are drawn in the manual's own font, which has images and no letters.
 
 | Phase         | Fires after             | Typical use                         |
 | ------------- | ----------------------- | ----------------------------------- |
 | `DISCOVERED`  | default pages created   | insert and reorder pages            |
 | `PREPARED`    | per-page data collected | edit item pages, set button layouts |
 | `ORDERED`     | final order computed    | last-minute reordering              |
-| `RENDERED`    | pages rendered          | append transformers                 |
+| `RENDERED`    | pages rendered          | edit `m.pages_content`              |
 | `RESOLVED`    | links resolved          | inspect final links                 |
 | `BEFORE_EMIT` | right before output     | final tweaks                        |
 
@@ -226,10 +229,11 @@ def custom_infuser_page(m):
 ### Add a footer to every page
 
 ```python
-@manual.on(Phase.RENDERED)
+@manual.on(Phase.PREPARED)
 def add_footer(m):
+    footer = {"text": "\n- Stardust Fragment", "font": "minecraft:default", "color": "dark_gray"}
     for page in m.pages:
-        page.transformers.append(lambda content, _m: [*content, {"text": "\n- Stardust Fragment", "color": "dark_gray"}])
+        page.transformers.append(lambda content, _m: [*content, footer])
 ```
 
 ### Reorder pages (move a category right after the browser)
@@ -266,6 +270,26 @@ def category_layout(m):
             page.columns = 3
             page.content_offset = (10, 9)
 ```
+
+### Edit the Heavy Workbench page
+
+StewBeet adds this page when a crafting recipe has a custom item as ingredient, since that recipe needs the Heavy Workbench of [`smithed.crafter`](../5_dependencies/en.md). Its anchor is `"item:heavy_workbench"`. It is an item page, so [its layout](#item-page-layout) and [its book](#per-page-book-background-and-home-button) change as on the others. Its text is the only list in the content of the page, which lets a transformer find it, to move it or to replace it:
+
+```python
+def lower_text(content, _m):
+    return [["\n\n", part] if isinstance(part, list) else part for part in content]  # two lines lower
+
+def own_text(content, _m):
+    text = {"text": "\nCraft your machines here.", "font": "minecraft:default", "color": "black"}
+    return [text if isinstance(part, list) else part for part in content]
+
+def change_heavy_workbench(page: ItemPage, manual: Manual) -> None:
+    if page.anchor == "item:heavy_workbench":
+        page.transformers.append(lower_text)  # or own_text
+manual.on_item_page(change_heavy_workbench)
+```
+
+The workbench is drawn from [`heavy_workbench.png`](https://github.com/Stoupy51/StewBeet/blob/main/python_package/stewbeet/plugins/ingame_manual/assets/heavy_workbench.png) (64x32). Put yours under the same name in your `manual_overrides` folder, then run `stewbeet rebuild`, since `cache_assets` keeps the previous render.
 
 ### Choose the main recipe of an item page
 
