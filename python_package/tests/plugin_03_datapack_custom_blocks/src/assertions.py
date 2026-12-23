@@ -84,6 +84,16 @@ def beet_default(ctx: Context):
 	assert on_place_tag in ctx.data.function_tags, \
 		"smithed.custom_block:event/on_place tag must be generated"
 
+	# A destroyed block takes a single item of its host, never one a neighbour already made custom
+	destroy: str = ctx.data.functions[f"{ns}:custom_blocks/block_no_facing/destroy"].text
+	assert f'function {ns}:custom_blocks/_drop/find {{host:"minecraft:cobblestone"}}' in destroy
+	assert f"as @e[type=item,tag={ns}.drop,distance=..16] run function {ns}:custom_blocks/block_no_facing/replace_item" in destroy
+	assert 'nbt=!{Item:{components:{"minecraft:custom_data":{}}}}' in ctx.data.functions[f"{ns}:custom_blocks/_drop/find"].text
+	assert '"count": -1' in ctx.data.functions[f"{ns}:custom_blocks/_drop/take_one"].text
+	for marked in ("block_ore_experience", "block_contents"):
+		assert "_drop/find" not in ctx.data.functions[f"{ns}:custom_blocks/{marked}/destroy"].text, \
+			f"The drop of {marked} carries custom data, so the search for a plain item would miss it"
+
 	# An ore drops its experience only without silk touch
 	replace_item_content: str = ctx.data.functions[f"{ns}:custom_blocks/block_ore_experience/replace_item"].text
 	assert (

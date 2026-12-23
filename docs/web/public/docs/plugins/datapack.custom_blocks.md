@@ -25,7 +25,7 @@ For each block, in `function/custom_blocks/<id>/`:
 - `place_main` sets the vanilla block and summons the item display.
 - `place_secondary` names the display and gives it the block's model.
 - `destroy` runs once the vanilla block is gone, and removes the display.
-- `replace_item` turns the dropped vanilla item into yours.
+- `replace_item` turns the dropped vanilla item into yours. When an explosion merges the drops of several blocks into one stack, each of your blocks takes a single item out of it.
 
 Once per pack, in `function/custom_blocks/`:
 

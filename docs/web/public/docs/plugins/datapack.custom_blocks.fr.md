@@ -25,7 +25,7 @@ Pour chaque block, dans `function/custom_blocks/<id>/` :
 - `place_main` pose le block vanilla et fait apparaître l'item display.
 - `place_secondary` nomme le display et lui donne le model du block.
 - `destroy` tourne quand le block vanilla a disparu, et retire le display.
-- `replace_item` transforme l'item vanilla lâché en le vôtre.
+- `replace_item` transforme l'item vanilla lâché en le vôtre. Quand une explosion fusionne les drops de plusieurs blocks en une pile, chacun de vos blocks n'en prend qu'un item.
 
 Une fois par pack, dans `function/custom_blocks/` :
 

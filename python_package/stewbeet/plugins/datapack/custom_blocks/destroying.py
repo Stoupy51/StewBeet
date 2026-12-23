@@ -15,7 +15,7 @@ from ....core.cls.items.features import VANILLA_BLOCK_FOR_ORES, NoSilkTouchDrop
 from ....core.cls.items.item import Item
 from ....core.constants import CUSTOM_BLOCK_ALTERNATIVE, GROWING_SEED, NO_SILK_TOUCH_DROP, VANILLA_BLOCK
 from ....core.utils.io import McFunction, set_json_encoder, write_function, write_versioned_function
-from ....core.utils.loot_table import loot_condition
+from ....core.utils.loot_table import loot_condition, loot_function
 from .interactions import interaction_destroy
 
 # Constants
@@ -86,6 +86,43 @@ def write_block_destroys(ns: str) -> None:
 		block_id: str | None = vanilla_block_of(data[VANILLA_BLOCK])
 		if block_id is not None:
 			write_block_destroy(ns, item, data, block_id)
+	if any(drops_plain_item(data[VANILLA_BLOCK]) for data in Mem.definitions.values() if data.get(VANILLA_BLOCK)):
+		write_drop_search(ns)
+
+
+def drops_plain_item(vanilla_block: JsonDict) -> bool:
+	""" Whether the host drops a plain vanilla item, unlike an ore's host or an item frame, whose drops carry custom data.
+
+	>>> hosts = ({"id": "minecraft:furnace[lit=false]"}, {"id": "minecraft:polished_deepslate"}, {"contents": True})
+	>>> [drops_plain_item(host) for host in hosts]
+	[True, False, False]
+	"""
+	marked: tuple[str | None, ...] = (None, VANILLA_BLOCK_FOR_ORES["id"], CUSTOM_BLOCK_ALTERNATIVE)
+	return vanilla_block_of(vanilla_block) not in marked and not vanilla_block.get("interaction")
+
+
+def write_drop_search(ns: str) -> None:
+	""" The functions tagging the one item a destroyed block dropped, taken out of its stack when there are several.
+
+	An explosion merges the same drops of all the blocks it breaks into stacks, each on the position of one of these blocks.
+	"""
+	searches: str = "".join(
+		f'$execute as @n[type=item,nbt={{{age}Item:{{id:"$(host)"}}}},nbt=!{{Item:{{components:{{"minecraft:custom_data":{{}}}}}}}},'
+		f"distance=..{reach}] run return run function {ns}:custom_blocks/_drop/take_one\n"
+		for age, reach in (("", 1), ("Age:0s,", 16), ("Age:1s,", 16))
+	)
+	write_function(f"{ns}:custom_blocks/_drop/find", f"""
+# The nearest item of the host, else the stack of an explosion since the last check, 2 ticks ago
+{searches}""")
+	one_less: str = stp.json_dump(loot_function("minecraft:set_count", count=-1, add=True), max_level=0).strip()
+	write_function(f"{ns}:custom_blocks/_drop/take_one", f"""
+# A single item is the drop itself
+execute if items entity @s contents *[count=1] run return run tag @s add {ns}.drop
+
+# A stack gives one of its items, as a placeholder, and keeps the others
+item modify entity @s contents {one_less}
+summon item ~ ~ ~ {{Item:{{id:"minecraft:stone"}},Tags:["{ns}.drop"],PickupDelay:10s}}
+""")
 
 
 def write_block_destroy(ns: str, item: str, data: Item, block_id: str) -> None:
@@ -100,27 +137,30 @@ scoreboard players remove #total_{item} {ns}.data 1
 # Kill the custom block entity
 kill @s
 """
+	untag: str = f"\n# The item destroy found or summoned for this block\ntag @s remove {ns}.drop\n"
 	if data[VANILLA_BLOCK].get("interaction"):
 		write_function(obj_block.functions.destroy, counts + interaction_destroy(obj_block))
 		custom: str = f"\n# Make it the custom item\nloot replace entity @s contents loot {obj_block.loot_table}\n"
 		drop: str = no_silk_touch_content(ns, item, data, obj_block, item_nbt="") if data.get(NO_SILK_TOUCH_DROP) else custom
-		placeholder: str = f"\n# The item destroy summoned holding a placeholder\ntag @s remove {ns}.drop\n"
-		write_function(obj_block.functions.replace_item, placeholder + drop)
+		write_function(obj_block.functions.replace_item, untag + drop)
 		return
 
 	item_nbt: str = f"""{{id:"{block_id}"}}"""
 	if block_id == CUSTOM_BLOCK_ALTERNATIVE:
 		item_nbt = f"""{{components:{{"minecraft:custom_data":{{"{ns}":{{"item_frame_destroy":true}}}}}}}}"""
 	growth_line: str = f"\nscoreboard players operation #growth_time {ns}.data = @s {ns}.growth_time" if data.get(GROWING_SEED) else ""
+	is_plain: bool = drops_plain_item(data[VANILLA_BLOCK])
+	search: str = f'function {ns}:custom_blocks/_drop/find {{host:"{block_id}"}}\n' if is_plain else ""
+	dropped: str = f"@e[type=item,tag={ns}.drop,distance=..16]" if is_plain else f"@n[type=item,nbt={{Item:{item_nbt}}},distance=..1]"
 	write_function(obj_block.functions.destroy, f"""
 # Replace the item with the custom one{growth_line}
-execute as @n[type=item,nbt={{Item:{item_nbt}}},distance=..1] run function {obj_block.functions.replace_item}
+{search}execute as {dropped} run function {obj_block.functions.replace_item}
 {counts}""")
 
 	content: str = f"""
 # Replace the item with the custom one
-data modify entity @s Item.components set from storage {ns}:items all.{item}.components
 data modify entity @s Item.id set from storage {ns}:items all.{item}.id
+data modify entity @s Item.components set from storage {ns}:items all.{item}.components
 """
 	if data.get(NO_SILK_TOUCH_DROP):
 		content = no_silk_touch_content(ns, item, data, obj_block, item_nbt)
@@ -129,7 +169,7 @@ data modify entity @s Item.id set from storage {ns}:items all.{item}.id
 # Check if the seed is fully grown
 function {obj_block.functions.is_fully_grown}
 """
-	write_function(obj_block.functions.replace_item, content)
+	write_function(obj_block.functions.replace_item, untag + content if is_plain else content)
 
 
 def no_silk_touch_content(ns: str, item: str, data: Item, obj_block: Block, item_nbt: str) -> str:
