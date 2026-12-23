@@ -16,15 +16,18 @@ from PIL import Image
 
 from ...core import (
 	CUSTOM_ITEM_VANILLA,
+	Block,
 	BlockFunctions,
 	Item,
 	JsonDict,
 	Mem,
+	VanillaBlock,
 	advancement_entity,
 	float_score,
 	loot_function,
 	set_json_encoder,
 	texture_mcmeta,
+	with_margin,
 	write_advancement,
 	write_function,
 	write_load_file,
@@ -46,13 +49,14 @@ class EnergyCableSide:
 	""" The model axis the texture's u coordinate follows on its face. """
 	edges: str
 	""" The letters of the sides at the top, right, bottom and left edges of its face. """
-	arm_from: list[int]
-	arm_to: list[int]
+	arm_from: list[int] | None = None
+	arm_to: list[int] | None = None
+	""" The box of its arm, None for the up side: the display turns the model over, so its centre rests on the block below. """
 
 
 # Constants
 ENERGY_CABLE_SIDES: tuple[EnergyCableSide, ...] = (
-	EnergyCableSide(letter="u", bit=2,  face="up",    axis=1, u_axis=0, edges="nesw", arm_from=[4, 12, 4], arm_to=[12, 16, 12]),
+	EnergyCableSide(letter="u", bit=2,  face="up",    axis=1, u_axis=0, edges="nesw"),
 	EnergyCableSide(letter="d", bit=1,  face="down",  axis=1, u_axis=0, edges="senw", arm_from=[4, -4, 4], arm_to=[12, 4, 12]),
 	EnergyCableSide(letter="n", bit=4,  face="north", axis=2, u_axis=0, edges="uwde", arm_from=[4, 4, 0],  arm_to=[12, 12, 4]),
 	EnergyCableSide(letter="s", bit=8,  face="south", axis=2, u_axis=0, edges="uedw", arm_from=[4, 4, 12], arm_to=[12, 12, 16]),
@@ -116,20 +120,19 @@ tag @s add {ns}.cable
 
 
 def energy_cable_elements(i: int) -> list[JsonDict]:
-	""" The model elements of an energy cable connected on the sides the bits of `i` set: one arm per connection, and its centre.
+	""" The model elements of an energy cable connected on the sides the bits of `i` set: its centre, then its arms.
 
-	Six arms hide every face of the centre, and Minecraft rejects a model holding a faceless element, so it is left out.
-
-	>>> len(energy_cable_elements(0)), len(energy_cable_elements(63))
-	(1, 6)
+	>>> [len(energy_cable_elements(i)) for i in (0, 2, 63)]
+	[1, 1, 6]
 	"""
 	connected: list[EnergyCableSide] = [side for side in ENERGY_CABLE_SIDES if i & side.bit]
 	letters: str = "".join(side.letter for side in connected)
-	centre_faces: JsonDict = {
+	arms: list[EnergyCableSide] = [side for side in connected if side.arm_from]
+	centre: JsonDict = {"from": [4, 4, 4], "to": [12, 12, 12], "faces": {
 		side.face: energy_cable_centre_face("".join("1" if letter in letters else "0" for letter in side.edges))
-		for side in ENERGY_CABLE_SIDES if side not in connected
-	}
-	arms: list[JsonDict] = [
+		for side in ENERGY_CABLE_SIDES if side not in arms
+	}}
+	return [centre, *(
 		{"from": arm.arm_from, "to": arm.arm_to, "faces": {
 			side.face: (
 				{"uv": [12, 12, 16, 16], "texture": "#0"} if side == arm
@@ -137,10 +140,8 @@ def energy_cable_elements(i: int) -> list[JsonDict]:
 			)
 			for side in ENERGY_CABLE_SIDES if side == arm or side.axis != arm.axis
 		}}
-		for arm in connected
-	]
-	centre: list[JsonDict] = [{"from": [4, 4, 4], "to": [12, 12, 12], "faces": centre_faces}] if centre_faces else []
-	return [*centre, *arms]
+		for arm in arms
+	)]
 
 
 def energy_cable_centre_face(edges: str) -> JsonDict:
@@ -243,10 +244,12 @@ def write_item_cable_variant(cable: str, textures: dict[str, str], i: int) -> Js
 	ns: str = Mem.ctx.project_id
 	connected: list[str] = [side for index, (side, _) in enumerate(ITEM_CABLE_SIDES) if i & (1 << index)]
 	removed: list[str] = [cube for side, cube in ITEM_CABLE_SIDES if side not in connected]
+	margin: float = (Block.from_id(cable).vanilla_block or VanillaBlock()).margin
 	base_data: JsonDict = stp.json_load(stp.get_root_path(__file__) + "/item_cable_models/cable_base.json")
 	base_data["textures"] = {key: f"{ns}:block/{textures[key]}" for key, _ in ITEM_CABLE_TEXTURES}
 	base_data["elements"] = [
-		element for element in base_data["elements"] if not any(cube in element.get("name", "") for cube in removed)
+		with_margin(element, margin)
+		for element in base_data["elements"] if not any(cube in element.get("name", "") for cube in removed)
 	]
 	variant_name: str = f"variant_{''.join(connected)}" if connected else "no_variant"
 	Mem.ctx.assets[ns].models[f"block/{cable}/{variant_name}"] = set_json_encoder(Model(base_data), max_level=3)

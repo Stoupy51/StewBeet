@@ -52,6 +52,12 @@ def beet_default(ctx: Context):
 		]})),
 	)
 
+	# An item cable, its models written by link.py
+	Block(
+		id="bf_cable", vanilla_block=VanillaBlock(id="minecraft:conduit"),
+		override_model={"parent": f"{ctx.project_id}:block/bf_cable/no_variant", "textures": None},
+	)
+
 	# A drink giving its mug back, and a crossbow loading bolts only
 	Item(id="bf_mug")
 	Item(id="bf_drink", remainder="bf_mug", components={"max_stack_size": 16, "consumable": {}})

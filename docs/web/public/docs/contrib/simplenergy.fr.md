@@ -77,7 +77,7 @@ item_cables_models({
 })
 ```
 
-Avec `None`, les textures sont `<cable>/center`, `<cable>/pillon` et `<cable>/glass` sous le dossier de textures. Un dictionnaire des clés de texture du model `"0"`, `"1"` et `"2"` vers d'autres chemins les remplace.
+Avec `None`, les textures sont `<cable>/center`, `<cable>/pillon` et `<cable>/glass` sous le dossier de textures. Un dictionnaire des clés de texture du model `"0"`, `"1"` et `"2"` vers d'autres chemins les remplace. Les models sont agrandis de la `margin` du `vanilla_block` du câble, comme celui de tout autre block.
 
 Un câble posé rejoint le réseau [ItemIO](https://github.com/edayot/ItemIO) et le quitte quand il est cassé. Le pack écrit `calls/itemio/cable_update`, dans le tag `#itemio:event/cable_update`.
 

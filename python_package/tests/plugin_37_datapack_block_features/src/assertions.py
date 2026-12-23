@@ -69,8 +69,9 @@ def beet_default(ctx: Context):
 	assert f'set value "{ns}:bf_stairs_y90"' in stairs_display and "Rotation[0]" not in stairs_display
 	assert ctx.assets.models[f"{ns}:item/bf_stairs_y90"].data["parent"] == f"{ns}:item/bf_stairs"
 
-	# Each element grown by the margin, 1.002 by default, and a flipped copy of the model for the upper half
+	# Each element grown by the margin, 1.002 by default, item cables included, and a flipped copy of the model for the upper half
 	assert [round(v, 4) for v in ctx.assets.models[f"{ns}:item/bf_slab"].data["elements"][0]["from"]] == [-0.016, -0.016, -0.016]
+	assert ctx.assets.models[f"{ns}:block/bf_cable/no_variant"].data["elements"][0]["from"] == [4.994, 4.994, 4.994]
 	assert f"{ns}:item/bf_slab_up" in ctx.assets.models
 	assert f'set value "{ns}:bf_slab_up"' in text(f"{ns}:custom_blocks/bf_slab/place_secondary")
 
