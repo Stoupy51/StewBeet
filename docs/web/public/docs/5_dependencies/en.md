@@ -139,7 +139,7 @@ meta:
 | `modrinth_slug` | `"modrinth"` | Project slug on Modrinth |
 | `no_lantern_load` | No | `true` leaves the library out of the Lantern Load enumeration and of the version checks |
 
-With a `source`, the build writes the resolved `version` into the entry, so the check always matches the file that was downloaded. Smithed picks the latest version whose `supports` includes the project's Minecraft version, else the newest one made for an older version. Modrinth takes the newest release tagged for that version, else one made for an older version, and its second file is merged as the resource pack. Downloads are cached in `.beet_cache` for 30 days.
+With a `source`, the build writes the resolved `version` into the entry, and the error message shows it. The check itself asks for the version the downloaded file sets on its `load.status` scores, so it always passes with that file, even when its page announces another version. Smithed picks the latest version whose `supports` includes the project's Minecraft version, else the newest one made for an older version. Modrinth takes the newest release tagged for that version, else one made for an older version, and its second file is merged as the resource pack. Downloads are cached in `.beet_cache` for 30 days.
 
 [SimplEnergy](https://github.com/Stoupy51/SimplEnergy) declares one Smithed dependency:
 

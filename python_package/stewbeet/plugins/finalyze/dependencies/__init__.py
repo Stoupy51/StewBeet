@@ -5,6 +5,11 @@ from stouputils.lazy import ALWAYS_LAZY
 __lazy_modules__ = ALWAYS_LAZY
 
 # Imports
+import re
+from collections.abc import Sequence
+from typing import IO
+from zipfile import ZipFile
+
 import stouputils as stp
 from beet import Context
 from stouputils.typing import JsonDict
@@ -15,32 +20,54 @@ from ....core.utils.io import write_function, write_tag, write_versioned_functio
 from ....dependencies.download_manager import get_lib_paths
 from ....dependencies.official_libs import OFFICIAL_LIBS, detection_markers, official_lib_used
 
+# Constants
+VERSION_PARTS: tuple[str, ...] = ("major", "minor", "patch")
+
+VERSION_SCORE_RE: re.Pattern[str] = re.compile(r"scoreboard players set (\S+) load\.status (\d+)")
+""" How a library publishes one part of its version. """
+
 
 # Utility functions
-def check_version(lib_ns: str, data: JsonDict, run_command: str) -> str:
-	""" Check version compatibility for a dependency.
+def version_holders(lib_ns: str, data: JsonDict) -> dict[str, str]:
+	""" The `load.status` score holder of each part of a library's version, some libraries having none for the patch. """
+	prefix: str = "$" if lib_ns.startswith("bs.") else "#"
+	return data.get("version_scores", {part: f"{prefix}{lib_ns}.{part}" for part in VERSION_PARTS})
 
-	Args:
-		lib_ns:      The namespace of the library to check
-		data:        The dependency data containing version info
-		run_command: The command to run if version check fails
+
+def declared_version(datapack: str | IO[bytes], holders: dict[str, str]) -> tuple[int, ...] | None:
+	""" The version a library gives itself in game, which the one of its download page can differ from.
 
 	Returns:
-		str: The version check commands
+		The highest one when the data pack holds several, None when it sets no major score.
+
+	>>> from io import BytesIO
+	>>> with ZipFile(library := BytesIO(), "w") as archive:
+	...     archive.writestr("data/fluid/function/enumerate.mcfunction", '''
+	... scoreboard players set #fluid.major load.status 1
+	... scoreboard players set #fluid.minor load.status 6
+	... ''')
+	>>> declared_version(library, version_holders("fluid", {}))
+	(1, 6, 0)
 	"""
+	versions: list[tuple[int, ...]] = []
+	with ZipFile(datapack) as zip_file:
+		for name in zip_file.namelist():
+			if not name.endswith(".mcfunction"):
+				continue
+			scores: dict[str, str] = dict(VERSION_SCORE_RE.findall(zip_file.read(name).decode("utf-8", "replace")))
+			if holders["major"] in scores:
+				versions.append(tuple(int(scores.get(holders.get(part, ""), 0)) for part in VERSION_PARTS))
+	return max(versions, default=None)
+
+
+def check_version(holders: dict[str, str], version: Sequence[int], run_command: str) -> str:
+	""" The commands running `run_command` when the scores of a library are missing or below `version`. """
 	ns: str = Mem.ctx.project_id
 	checks: str = ""
-	major, minor, patch = data["version"]
-	holders: JsonDict = data.get("version_scores", {part: f"#{lib_ns}.{part}" for part in ("major", "minor", "patch")})
+	major, minor, patch = version
 	score_major: str = f"score {holders['major']} load.status matches {major}"
 	score_minor: str = f"score {holders['minor']} load.status matches {minor}"
 	score_patch: str = f"score {holders['patch']} load.status matches {patch}" if patch > 0 and "patch" in holders else ""
-
-	# If bookshelf, replace #bs by $bs
-	if lib_ns.startswith("bs."):
-		score_major = score_major.replace("#", "$")
-		score_minor = score_minor.replace("#", "$")
-		score_patch = score_patch.replace("#", "$")
 
 	# Check if the version is correct
 	is_decoder: int = 1 if "tellraw @" in run_command else 0
@@ -68,9 +95,6 @@ def beet_default(ctx: Context) -> None:
 	assert ctx.project_author, "Project author is not set. Please set it in the project configuration."
 	ns: str = ctx.project_id
 	detect_libraries(ns)
-
-	# Download newly-found libs now that is_used flags are set
-	get_lib_paths(ctx)
 
 	# Official libraries in use and custom ones, unless excluded from Lantern Load
 	dependencies: list[tuple[str, JsonDict]] = [
@@ -183,17 +207,22 @@ def write_dependency_checks(ns: str, dependencies: list[tuple[str, JsonDict]]) -
 	project_name: str = ctx.project_name
 	encoder_checks: str = ""
 	decoder_checks: str = ""
+	# Downloading a library also writes the version of its page in its entry
+	datapacks: dict[str, str] = {lib.lib_ns: lib.datapack_path for lib in get_lib_paths(ctx) if lib.datapack_path}
 	for lib_ns, value in dependencies:
 		if "version" not in value:
 			stp.warning(f"Skipping version check for '{lib_ns}': version not resolved (download may have failed).")
 			continue
-		encoder_checks += check_version(lib_ns, value, f"scoreboard players set #dependency_error {ns}.data 1")
+		holders: dict[str, str] = version_holders(lib_ns, value)
+		declared: tuple[int, ...] | None = declared_version(datapacks[lib_ns], holders) if lib_ns in datapacks else None
+		required: Sequence[int] = declared or value["version"]
+		encoder_checks += check_version(holders, required, f"scoreboard players set #dependency_error {ns}.data 1")
 		lib_version: str = ".".join(map(str, value["version"]))
 		decoder_command: str = (
 			f'tellraw @a {{"text":"- [{value["name"]} (v{lib_version}+)]","color":"gold",'
 			f'"click_event":{{"action":"open_url","url":"{value["url"]}"}}}}'
 		)
-		decoder_checks += check_version(lib_ns, value, decoder_command)
+		decoder_checks += check_version(holders, required, decoder_command)
 
 	write_versioned_function("load/check_dependencies", f"""
 ## Check if {project_name} is loadable (dependencies)
