@@ -15,7 +15,8 @@ execute unless entity @n[type=item, nbt={Item: {id: "minecraft:raw_iron_block"}}
 
 
 # Replace the item with the custom one
-execute as @n[type=item, nbt={Item: {id: "minecraft:raw_iron_block"}}, distance=..1] run function _your_namespace:custom_blocks/raw_steel_block/replace_item
+function _your_namespace:custom_blocks/_drop/find {host: "minecraft:raw_iron_block"}
+execute as @e[type=item, tag=_your_namespace.drop, distance=..16] run function _your_namespace:custom_blocks/raw_steel_block/replace_item
 
 # Decrease count scores
 scoreboard players remove #total_custom_blocks _your_namespace.data 1

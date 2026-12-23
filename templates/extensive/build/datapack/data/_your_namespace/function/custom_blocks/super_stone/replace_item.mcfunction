@@ -1,12 +1,15 @@
 
 #> _your_namespace:custom_blocks/super_stone/replace_item
 #
-# @executed	as @n[type=item,nbt={Item:{id:"minecraft:cobblestone"}},distance=..1]
+# @executed	as @e[type=item,tag=_your_namespace.drop,distance=..16]
 #
-# @within	_your_namespace:custom_blocks/super_stone/destroy [ as @n[type=item,nbt={Item:{id:"minecraft:cobblestone"}},distance=..1] ]
+# @within	_your_namespace:custom_blocks/super_stone/destroy [ as @e[type=item,tag=_your_namespace.drop,distance=..16] ]
 #
 
+# The item destroy found or summoned for this block
+tag @s remove _your_namespace.drop
+
 # Replace the item with the custom one
-data modify entity @s Item.components set from storage _your_namespace:items all.super_stone.components
 data modify entity @s Item.id set from storage _your_namespace:items all.super_stone.id
+data modify entity @s Item.components set from storage _your_namespace:items all.super_stone.components
 

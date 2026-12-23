@@ -81,7 +81,8 @@
 				{"text": "!","hover_event": {"action": "show_item","id": "arrow","components": {"item_model": "_your_namespace:bolt","item_name": {"translate": "_your_namespace.bolt","fallback": "Bolt"},"lore": [["",{"text": "ꀁ","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"translate": "_your_namespace.extensive_template","fallback": "Extensive Template","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"text": "聐","font": "_your_namespace:renders","color": "white","italic": false}]],"custom_data": {"_your_namespace": {"bolt": true},"smithed": {"id": "_your_namespace:bolt","origin": "_your_namespace","ignore": {"functionality": true,"crafting": true}}}}},"click_event": {"action": "show_dialog","dialog": "_your_namespace:manual/page_52"}},
 				{"text": "!","hover_event": {"action": "show_item","id": "crossbow","components": {"enchantments": {"_your_namespace:ranged_weapon/crossbow": 1},"enchantment_glint_override": false,"item_model": "_your_namespace:crossbow","item_name": {"translate": "_your_namespace.crossbow","fallback": "Crossbow"},"lore": [["",{"text": "ꀁ","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"translate": "_your_namespace.extensive_template","fallback": "Extensive Template","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"text": "聐","font": "_your_namespace:renders","color": "white","italic": false}]],"custom_data": {"_your_namespace": {"crossbow": true},"smithed": {"id": "_your_namespace:crossbow","origin": "_your_namespace","ignore": {"functionality": true,"crafting": true}}}}},"click_event": {"action": "show_dialog","dialog": "_your_namespace:manual/page_53"}},
 				"!#耵\n耶耵",
-				"\n\n\n\n\n\n\n\n\n\n"
+				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+				{"text": "                                 ","font": "minecraft:default"}
 			],
 			"width": 140
 		}

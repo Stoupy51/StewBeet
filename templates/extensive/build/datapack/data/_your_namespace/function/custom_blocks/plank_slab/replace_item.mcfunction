@@ -1,12 +1,15 @@
 
 #> _your_namespace:custom_blocks/plank_slab/replace_item
 #
-# @executed	as @n[type=item,nbt={Item:{id:"minecraft:oak_slab"}},distance=..1]
+# @executed	as @e[type=item,tag=_your_namespace.drop,distance=..16]
 #
-# @within	_your_namespace:custom_blocks/plank_slab/destroy [ as @n[type=item,nbt={Item:{id:"minecraft:oak_slab"}},distance=..1] ]
+# @within	_your_namespace:custom_blocks/plank_slab/destroy [ as @e[type=item,tag=_your_namespace.drop,distance=..16] ]
 #
 
+# The item destroy found or summoned for this block
+tag @s remove _your_namespace.drop
+
 # Replace the item with the custom one
-data modify entity @s Item.components set from storage _your_namespace:items all.plank_slab.components
 data modify entity @s Item.id set from storage _your_namespace:items all.plank_slab.id
+data modify entity @s Item.components set from storage _your_namespace:items all.plank_slab.components
 

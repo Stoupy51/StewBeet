@@ -24,7 +24,8 @@
 				{"text": "","shadow_color": [0,0,0,0]},
 				{"text": "耨耩耪耩耫耩耬\n","font": "_your_namespace:manual","color": "white"},
 				[{"text":"\n\n\n\n\n","color": "black"}, {"translate": "_your_namespace.this_1024x256_texture_is_cut_into_glyph_tiles","fallback": "This 1024x256 texture is cut into glyph tiles."}],
-				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+				{"text": "                                 ","font": "minecraft:default"}
 			],
 			"width": 140
 		}

@@ -53,7 +53,8 @@
 				{"text": "肷\n","hover_event": {"action": "show_text","value": [{"translate": "_your_namespace.leaves_once_used","fallback": "Leaves once used","color": "yellow"},[{"text":"\n","color": "gray"}, {"translate": "_your_namespace.beer_mug","fallback": "Beer Mug"}],[{"text":"\n","color": "dark_gray"}, {"translate": "_your_namespace.click_to_open_its_page","fallback": "Click to open its page"}]]},"click_event": {"action": "show_dialog","dialog": "_your_namespace:manual/page_50"}},
 				{"text": "0##","hover_event": {"action": "show_text","value": [{"translate": "_your_namespace.when_consumed","fallback": "When consumed","color": "yellow"},[{"text":"\n- ","color": "gray"}, {"translate": "_your_namespace.nausea","fallback": "Nausea"}, " (0:30)"]]}},
 				{"text": "0","hover_event": {"action": "show_text","value": [{"translate": "_your_namespace.leaves_once_used","fallback": "Leaves once used","color": "yellow"},[{"text":"\n","color": "gray"}, {"translate": "_your_namespace.beer_mug","fallback": "Beer Mug"}],[{"text":"\n","color": "dark_gray"}, {"translate": "_your_namespace.click_to_open_its_page","fallback": "Click to open its page"}]]},"click_event": {"action": "show_dialog","dialog": "_your_namespace:manual/page_50"}},
-				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+				{"text": "                                 ","font": "minecraft:default"}
 			],
 			"width": 140
 		}

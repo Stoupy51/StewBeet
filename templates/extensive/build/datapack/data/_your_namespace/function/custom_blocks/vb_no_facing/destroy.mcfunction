@@ -7,7 +7,8 @@
 #
 
 # Replace the item with the custom one
-execute as @n[type=item, nbt={Item: {id: "minecraft:cobblestone"}}, distance=..1] run function _your_namespace:custom_blocks/vb_no_facing/replace_item
+function _your_namespace:custom_blocks/_drop/find {host: "minecraft:cobblestone"}
+execute as @e[type=item, tag=_your_namespace.drop, distance=..16] run function _your_namespace:custom_blocks/vb_no_facing/replace_item
 
 # Decrease count scores
 scoreboard players remove #total_custom_blocks _your_namespace.data 1

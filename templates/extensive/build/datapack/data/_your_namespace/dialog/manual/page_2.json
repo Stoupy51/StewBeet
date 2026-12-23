@@ -24,7 +24,8 @@
 				{"text": "","shadow_color": [0,0,0,0]},
 				{"translate": "_your_namespace.welcome_to_the_extensive_template","fallback": "Welcome to the Extensive Template!","color": "black","bold": true},
 				[{"text":"\n\n","color": "#505050"}, {"translate": "_your_namespace.this_page_was_added_with_the_public_manual_apicustompage_insert_","fallback": "This page was added with the public manual API\n(CustomPage + insert_page)."}],
-				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+				{"text": "                                 ","font": "minecraft:default"}
 			],
 			"width": 140
 		}

@@ -51,7 +51,8 @@
 				"!!!!#耵\n耶\"",
 				{"text": "!","hover_event": {"action": "show_item","id": "recovery_compass","components": {"custom_data": {"smithed": {"dict": {"rod": {"stone": true}},"id": "_your_namespace:stone_rod","origin": "_your_namespace","ignore": {"functionality": true,"crafting": true}},"_your_namespace": {"stone_rod": true}},"item_model": "_your_namespace:stone_rod","item_name": {"translate": "_your_namespace.stone_rod","fallback": "Stone Rod"},"lore": [["",{"text": "ꀁ","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"translate": "_your_namespace.extensive_template","fallback": "Extensive Template","color": "white","italic": false,"font": "_your_namespace:tooltip"}," ",{"text": "聐","font": "_your_namespace:renders","color": "white","italic": false}]]}},"click_event": {"action": "show_dialog","dialog": "_your_namespace:manual/page_20"}},
 				"!!!!#耵\n耶耵",
-				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+				{"text": "                                 ","font": "minecraft:default"}
 			],
 			"width": 140
 		}

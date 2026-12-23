@@ -79,7 +79,8 @@
 				{"text": "0##","hover_event": {"action": "show_text","value": [{"text": ""},[{"text": "","font": "_your_namespace:manual","color": "white"},"\"E\n","\"",{"text": "$耼"},"\n","\"",{"text": "U$"},"U$U$",{"text": "$$聢"},"\n\"","U$U$U$",{"text": "U$"},"\n","\n"],{"text": "\n- x1 ","color": "gray"},{"translate": "_your_namespace.steel_block","fallback": "Steel Block","color": "gray"}]},"click_event": {"action": "show_dialog","dialog": "_your_namespace:manual/page_10"}},
 				{"text": "0","hover_event": {"action": "show_text","value": [{"text": ""},[{"text": "","font": "_your_namespace:manual","color": "white"},"\"F\n","\"",{"text": "$肍"},{"text": "$肍"},{"text": "$肍"},"\n","\"",{"text": "U$"},{"text": "U$"},{"text": "U$"},"\n","\"",{"text": "$肍"},"U$",{"text": "$肍"},"\"\"",{"text": "$$肌"},"\n","\"",{"text": "U$"},"U$",{"text": "U$"},"\"\"",{"text": "U$"},"\n","\"",{"text": "$肍"},{"text": "$肍"},{"text": "$肍"},"\n","\"",{"text": "U$"},{"text": "U$"},{"text": "U$"},"\n"],{"text": "\n- x8 ","color": "gray"},{"translate": "_your_namespace.cobblestone","fallback": "Cobblestone","color": "gray"}]}},
 				[{"text":"\n","color": "dark_gray","font": "minecraft:default"}, {"translate": "_your_namespace.tip_steel_is_the_backbone_of_this_pack","fallback": "Tip: steel is the backbone of this pack!"}],
-				"\n\n\n\n\n\n\n\n\n\n\n\n"
+				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+				{"text": "                                 ","font": "minecraft:default"}
 			],
 			"width": 140
 		}

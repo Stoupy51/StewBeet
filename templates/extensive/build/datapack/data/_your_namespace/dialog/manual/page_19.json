@@ -60,7 +60,8 @@
 				"#$\n\"",
 				{"text": "U$\n\n","hover_event": {"action": "show_item","id": "minecraft:stone"}},
 				{"text": "2\n0","hover_event": {"action": "show_text","value": [{"text": ""},[{"text": "","font": "_your_namespace:manual","color": "white"},"\"E\n","\"",{"text": "$肗"},"\n","\"",{"text": "U$"},"U$U$",{"text": "$$肖"},"\n","\"",{"text": "$肗"},"U$U$",{"text": "U$"},"\n","\"",{"text": "U$"},"\n"],{"text": "\n- x2 ","color": "gray"},{"translate": "_your_namespace.stone","fallback": "Stone","color": "gray"}]}},
-				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+				"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+				{"text": "                                 ","font": "minecraft:default"}
 			],
 			"width": 140
 		}
