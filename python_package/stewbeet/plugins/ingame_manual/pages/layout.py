@@ -21,8 +21,11 @@ if TYPE_CHECKING:
 LINE_HEIGHT: int = 9
 """ Pixels between two lines of dialog text, Minecraft's font line height. """
 
+BODY_PADDING: int = 4
+""" Pixels Minecraft leaves blank on each side of a dialog body. """
+
 BODY_WIDTH: int = 132
-""" Pixels a line of a page body can fill: the dialog body is 140 wide, 4 of them being padding on each side. """
+""" Pixels a line of a page body can fill, unless the page needs more. """
 
 DEFAULT_ADVANCES: dict[str, int] = {
 	char: advance
@@ -32,7 +35,7 @@ DEFAULT_ADVANCES: dict[str, int] = {
 """ Pixels Minecraft's default font advances by for a character, 6 for the ones not listed. """
 
 
-def count_lines(content: TextComponent) -> int:
+def count_lines(content: TextComponent, width: int = BODY_WIDTH) -> int:
 	""" The lines a dialog draws for a page body, the text of Minecraft's default font wrapping between words.
 
 	The glyphs of the other fonts count as fitting their line, since the pages lay them out to.
@@ -50,7 +53,7 @@ def count_lines(content: TextComponent) -> int:
 			lines, before_word, word = lines + 1, 0, 0
 		elif char == " ":
 			before_word, word = before_word + word + advance, 0
-		elif before_word + word + advance > BODY_WIDTH:
+		elif before_word + word + advance > width:
 			lines, before_word, word = lines + 1, 0, (word if before_word else 0) + advance
 		else:
 			word += advance

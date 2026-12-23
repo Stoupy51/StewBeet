@@ -22,7 +22,7 @@ from beet.core.utils import TextComponent
 from PIL import Image
 
 from ..button_layout import ButtonLayout
-from .layout import moved
+from .layout import BODY_WIDTH, moved
 
 if TYPE_CHECKING:
 	from ..manual import Manual
@@ -69,6 +69,8 @@ class Page:
 	content_offset: tuple[int, int] | None = None
 	""" Pixels moving the whole page right and down, for a book texture bigger than the default: x exactly, y in whole lines of text
 	(9 pixels), rounded. None follows ``ManualConfig.content_offset``. """
+	body_width: int = field(default=BODY_WIDTH, init=False, repr=False)
+	""" Pixels a line of the page can fill, past which Minecraft wraps text and ignores clicks (set during build by a wide grid). """
 	transformers: list[Transformer] = field(default_factory=list[Transformer])
 	""" Developer hooks applied to the rendered content, in order. """
 	optimize: bool = True
@@ -86,13 +88,17 @@ class Page:
 	def render(self, manual: Manual) -> list[TextComponent]:
 		""" Build the page, move it by ``content_offset``, then apply ``transformers`` (last), returning final content. """
 		content = self.build(manual)
-		offset: tuple[int, int] = manual.config.content_offset if self.content_offset is None else self.content_offset
+		offset: tuple[int, int] = self.resolve_content_offset(manual)
 		if content and offset != (0, 0):
 			inherited: bool = isinstance(content[0], dict) and content[0].get("font") == manual.config.font
 			content = [content[0], *moved(manual, content[1:], offset, manual_font_inherited=inherited)]
 		for transform in self.transformers:
 			content = transform(content, manual)
 		return content
+
+	def resolve_content_offset(self, manual: Manual) -> tuple[int, int]:
+		""" Return this page's effective content offset (own override or manual default). """
+		return manual.config.content_offset if self.content_offset is None else self.content_offset
 
 	def resolve_button_layout(self, manual: Manual) -> ButtonLayout:
 		""" Return this page's effective button layout (own override or manual default). """

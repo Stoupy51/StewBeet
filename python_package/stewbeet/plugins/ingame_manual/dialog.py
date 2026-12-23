@@ -38,7 +38,7 @@ from ...core.utils.text_component import item_id_to_text_component
 from ..auto.text_renders.config import ICON_ID
 from ..initialize.project_images import find_pack_png
 from .glyphs import BOOK_FONT, HOME_FONT, NONE_FONT
-from .pages.layout import BODY_WIDTH, DEFAULT_ADVANCES, LINE_HEIGHT, count_lines
+from .pages.layout import BODY_PADDING, BODY_WIDTH, DEFAULT_ADVANCES, LINE_HEIGHT, count_lines
 
 # Constants
 DIALOG_ICON_HEIGHT: int = 12
@@ -186,8 +186,9 @@ execute if items entity @s weapon.* *[custom_data~{{{ns}:{{manual:true}}}}] run 
 		page_obj: Page | None = manual.pages[page_index] if page_index < len(manual.pages) else None
 		tallest_book: int = max(page.book_height for page in manual.pages)
 		body_lines: int = BODY_LINES + math.ceil(max(0, tallest_book - SHOWN_BOOK_HEIGHT) / LINE_HEIGHT)
-		padding: str = "\n" * max(1, body_lines - count_lines(page))
-		widest_line: JsonDict = {"text": " " * (BODY_WIDTH // DEFAULT_ADVANCES[" "]), "font": "minecraft:default"}
+		width: int = page_obj.body_width if page_obj is not None else BODY_WIDTH
+		padding: str = "\n" * max(1, body_lines - count_lines(page, width))
+		widest_line: JsonDict = {"text": " " * (width // DEFAULT_ADVANCES[" "]), "font": "minecraft:default"}
 
 		dialog_id: str = f"manual/page_{page_index + 1}"
 		dialog: JsonDict = {
@@ -195,7 +196,7 @@ execute if items entity @s weapon.* *[custom_data~{{{ns}:{{manual:true}}}}] run 
 			"title": self.page_title(page_obj) or {"text": ""},
 			"body": [
 				{"type": "minecraft:plain_message", "contents": self.navigation_row(page_index, page_obj), "width": 400},
-				{"type": "minecraft:plain_message", "contents": [*page, padding, widest_line], "width": 140},
+				{"type": "minecraft:plain_message", "contents": [*page, padding, widest_line], "width": width + 2 * BODY_PADDING},
 			],
 		}
 		Mem.ctx.data[manual.config.project_id].dialogs[dialog_id] = set_json_encoder(Dialog(dialog), max_level=4)

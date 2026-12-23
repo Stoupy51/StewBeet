@@ -27,7 +27,7 @@ from ....core.utils.fonts import add_border, careful_resize, glyph_advance, opaq
 from ..glyphs import BORDER_SIZE, MEDIUM_NONE_FONT, SMALL_NONE_FONT, VERY_SMALL_NONE_FONT
 from ..paths import template_path
 from .base import Page
-from .layout import LINE_HEIGHT
+from .layout import BODY_WIDTH, LINE_HEIGHT
 
 if TYPE_CHECKING:
 	from ..manual import Manual
@@ -48,7 +48,8 @@ class GridPage(Page):
 	icon_size: int = ICON_SIZE
 	""" Pixels of an icon. """
 	icon_gap: tuple[int, int] = ICON_GAP
-	""" Pixels between two icons, across and down. A row and its gap take whole lines of text (9 pixels), rounded up. """
+	""" Pixels between two icons, across and down. A row and its gap take whole lines of text (9 pixels), rounded up.
+	Negative to bring the icons closer than their own size. """
 
 
 # Manual hooks can reorder the items before the category grid is drawn.
@@ -119,13 +120,14 @@ def sized_grid_page(
 ) -> list[TextComponent]:
 	""" The grid of a page with its own icon size or gap.
 
-	Every line starts half the grid left of the center and brings the pen back to it, so a grid wider than the dialog does not wrap.
+	Every line starts half the grid left of the center and brings the pen back to it, so the grid never wraps.
 	"""
 	config, space = manual.config, manual.glyphs.add_space
 	size, (gap_x, gap_y) = page.icon_size, page.icon_gap
 	columns: int = max(1, min(page.columns or config.max_items_per_row, len(items)))
 	width: int = columns * (size + gap_x) - gap_x
-	icon_lines, row_lines = math.ceil(size / LINE_HEIGHT), math.ceil((size + gap_y) / LINE_HEIGHT)
+	page.body_width = max(BODY_WIDTH, width + 2 * abs(page.resolve_content_offset(manual)[0]))
+	icon_lines, row_lines = math.ceil(size / LINE_HEIGHT), max(1, math.ceil((size + gap_y) / LINE_HEIGHT))
 
 	cases = sized_cases(manual, len(items), columns, size, (size + gap_x, row_lines * LINE_HEIGHT))
 	margin: int = case_margin(size)
@@ -149,9 +151,11 @@ def sized_grid_page(
 			icons += [{**component, "text": icon + space(-1)}, space(gap_x)]
 			blanks += [{**component, "text": space(size)}, space(gap_x)]
 
-		# The blank copies make an icon clickable over its full height
+		# The blank copies make an icon clickable down to the next row, which a negative gap draws over it
 		end: str = space(width // 2 - len(row) * (size + gap_x)) + "\n"
-		content += [*icons, end, *copy.deepcopy([*blanks, end] * (icon_lines - 1)), "\n" * (row_lines - icon_lines)]
+		lines: int = row_lines if first + columns < len(items) else max(row_lines, icon_lines)
+		clickable: int = min(lines, icon_lines)
+		content += [*icons, end, *copy.deepcopy([*blanks, end] * (clickable - 1)), "\n" * (lines - clickable)]
 	return content
 
 

@@ -24,7 +24,11 @@ def beet_default(ctx: Context):
 	# Each row of a grid is written twice, the items then their clickable cells
 	assert cells_per_line(bodies["Many"]) == [3, 3, 2, 2], "category:Many must follow its own columns"
 	assert cells_per_line(bodies["Single"]) == [1, 1]
-	assert cells_per_line(bodies["Category browser"]) == [2, 2, 2, 2], "An icon of 34 pixels must be clickable over its 4 lines"
+	assert cells_per_line(bodies["Category browser"]) == [1] * 7, "A gap of -14 must show 3 of an icon's 4 lines above the next"
+
+	# The game ignores a click outside the body, and this grid of 34 pixels is moved by 60
+	widths: list[int] = [dialog.data["body"][1]["width"] for name, dialog in ctx.data.dialogs.items() if "/page_" in name]
+	assert sorted(widths) == [140] * 9 + [162], f"Only the page with a wide grid must have a wider body: {widths}"
 
 	# A hook left by a failed build would run in the next one of `stewbeet watch`
 	reset_build_state(ctx)
