@@ -38,7 +38,7 @@ from ..glyphs import (
 from ..recipes import WikiButtonRender, convert_shapeless_to_shaped
 from ..refs import PageRef
 from .base import Page
-from .layout import LINE_HEIGHT, moved, wrap_lines
+from .layout import LINE_BASELINE, LINE_HEIGHT, moved, wrap_lines
 
 if TYPE_CHECKING:
 	from ..manual import Manual
@@ -49,9 +49,6 @@ BOX_ADVANCE: int = 41
 
 BOX_HEIGHT: int = 40
 """ Pixels of the item's box, which hangs from the top of its line when ``box_offset`` is 0. """
-
-LINE_BASELINE: int = 7
-""" Pixels from the top of a line of text to its baseline, where a glyph of ascent 0 starts. """
 
 BLANK_SLOT: str = WIKI_NONE_FONT + VERY_SMALL_NONE_FONT * 2
 """ A button's place in a grid row with nothing in it: the blank button glyph and the spacing after it. """

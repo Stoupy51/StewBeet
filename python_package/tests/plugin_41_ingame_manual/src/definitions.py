@@ -25,6 +25,7 @@ def beet_default(ctx: Context):
 		browser.columns = 1
 		browser.icon_size = 34
 		browser.icon_gap = (8, -14)
+		browser.icon_offsets = {1: (0, -10)}
 		browser.content_offset = (60, 0)
 
 		# Drawn 300 pixels wide and 375 tall, the last 75 being transparent

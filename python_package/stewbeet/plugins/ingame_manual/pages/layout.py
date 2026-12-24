@@ -21,6 +21,9 @@ if TYPE_CHECKING:
 LINE_HEIGHT: int = 9
 """ Pixels between two lines of dialog text, Minecraft's font line height. """
 
+LINE_BASELINE: int = 7
+""" Pixels from the top of a line of text to its baseline, where a glyph of ascent 0 starts. """
+
 BODY_PADDING: int = 4
 """ Pixels Minecraft leaves blank on each side of a dialog body. """
 
