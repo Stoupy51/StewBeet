@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stewbeet/switcher.json"
-    data-current="3.23.1"
+    data-current="3.24.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>3.23.1</span>
+    <span>3.24.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -509,6 +509,9 @@ content whose element positions are significant (e.g. a RawPage relying on absol
 <dd><em class="sig-param"><span class="n"><span class="pre">icon_gap</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple[int</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">int]</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(3</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">2)</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">icon_offsets</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict[int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">tuple[int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">int]]</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/browser_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.browser_page.CategoryBrowserPage" title="Link to this definition">#</a></dt>
@@ -573,6 +576,9 @@ clickable per-item glyphs are overlaid on top, each linking to its item page via
 <dd><em class="sig-param"><span class="n"><span class="pre">icon_gap</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple[int</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">int]</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(3</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">2)</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">icon_offsets</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict[int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">tuple[int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">int]]</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>,</dd>
 </dl>
 
 <span class="sig-paren">)</span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.GridPage" title="Link to this definition">#</a></dt>
@@ -595,6 +601,18 @@ clickable per-item glyphs are overlaid on top, each linking to its item page via
 <span class="sig-name descname"><span class="pre">icon_gap</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.GridPage.icon_gap" title="Link to this definition">#</a></dt>
 <dd><p>Pixels between two icons, across and down. A row and its gap take whole lines of text (9 pixels), rounded up.
 Negative to bring the icons closer than their own size.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.category_page.GridPage.icon_offsets">
+<span class="sig-name descname"><span class="pre">icon_offsets</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.GridPage.icon_offsets" title="Link to this definition">#</a></dt>
+<dd><p>Pixels moving an icon right and down from its place in the grid, by its index on the page (0 is the first icon).</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.category_page.GridPage.row_lines">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">row_lines</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.GridPage.row_lines" title="Link to this definition">#</a></dt>
+<dd><p>Lines of text a row and its gap take, with its own icon size or gap.</p>
 </dd></dl>
 
 </dd></dl>
@@ -621,6 +639,9 @@ Negative to bring the icons closer than their own size.</p>
 <dd><em class="sig-param"><span class="n"><span class="pre">icon_gap</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple[int</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">int]</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(3</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">2)</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">icon_offsets</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict[int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">tuple[int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">int]]</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">items</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>,</dd>
 </dl>
 
@@ -674,34 +695,48 @@ Negative to bring the icons closer than their own size.</p>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">TextComponent</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.sized_grid_page" title="Link to this definition">#</a></dt>
-<dd><p>The grid of a page with its own icon size or gap.</p>
-<p>Every line starts half the grid left of the center and brings the pen back to it, so the grid never wraps.</p>
+<dd><p>The grid of a page with its own icon size, gap or offsets.</p>
+<p>Every line brings the pen back to the center it starts from, so the grid never wraps.</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.category_page.case_margin">
-<span class="sig-name descname"><span class="pre">case_margin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.case_margin" title="Link to this definition">#</a></dt>
-<dd><p>Pixels from the edges of the picture of <a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.sized_cases" title="stewbeet.plugins.ingame_manual.pages.category_page.sized_cases"><code class="xref py py-func docutils literal notranslate"><span class="pre">sized_cases()</span></code></a> to its first icon, room for the case around it and its border.</p>
-<p>The picture hangs from the line above the icons, 2 pixels of which are then below its top at an ascent of 0.</p>
+<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.category_page.icon_places">
+<span class="sig-name descname"><span class="pre">icon_places</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">page</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.GridPage" title="stewbeet.plugins.ingame_manual.pages.category_page.GridPage"><span class="pre">GridPage</span></a></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.icon_places" title="Link to this definition">#</a></dt>
+<dd><p>The pixels from the top left of the grid to each icon, a row and its gap taking whole lines of text.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nf">icon_places</span><span class="p">(</span><span class="nc">GridPage</span><span class="p">(</span><span class="n">anchor</span><span class="o">=</span><span class="s2">"demo"</span><span class="p">,</span> <span class="n">icon_size</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">icon_gap</span><span class="o">=</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">icon_offsets</span><span class="o">=</span><span class="p">{</span><span class="mi">2</span><span class="p">:</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">5</span><span class="p">)}),</span> <span class="n">count</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="go">[(0, 0), (20, 0), (1, 13)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nf">icon_places</span><span class="p">(</span><span class="nc">GridPage</span><span class="p">(</span><span class="n">anchor</span><span class="o">=</span><span class="s2">"demo"</span><span class="p">,</span> <span class="n">icon_size</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">icon_offsets</span><span class="o">=</span><span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">19</span><span class="p">)}),</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="gr">ValueError</span>: <span class="n">demo: an icon is 19 pixels above the grid, 18 at most for its size: lower the page with content_offset</span>
+</pre></div>
+</div>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.category_page.sized_cases">
-<span class="sig-name descname"><span class="pre">sized_cases</span></span><span class="sig-paren">(</span>
+<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.category_page.cases_drawn_from">
+<span class="sig-name descname"><span class="pre">cases_drawn_from</span></span><span class="sig-paren">(</span>
 
 <dl>
 <dd><em class="sig-param"><span class="n"><span class="pre">manual</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="stewbeet.plugins.ingame_manual.html#stewbeet.plugins.ingame_manual.manual.Manual" title="stewbeet.plugins.ingame_manual.manual.Manual"><span class="pre">Manual</span></a></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">places</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">pitch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">left</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Image.Image</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.sized_cases" title="Link to this definition">#</a></dt>
-<dd><p>The <code class="docutils literal notranslate"><span class="pre">count</span></code> cases of a grid at 2 texture pixels per pixel.</p>
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.cases_drawn_from" title="Link to this definition">#</a></dt>
+<dd><p>The characters drawing a case around each icon from the line above the grid, the pen ending where it started.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>pitch</strong> – Pixels from an icon to the next one, across and down.</p>
+<dd class="field-odd"><p><strong>left</strong> – Pixels from the pen to the left of the grid.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -827,12 +862,6 @@ emitted as deferred <code class="xref py py-class docutils literal notranslate">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.item_page.BOX_HEIGHT">
 <span class="sig-name descname"><span class="pre">BOX_HEIGHT</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">40</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/item_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.item_page.BOX_HEIGHT" title="Link to this definition">#</a></dt>
 <dd><p>Pixels of the item’s box, which hangs from the top of its line when <code class="docutils literal notranslate"><span class="pre">box_offset</span></code> is 0.</p>
-</dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.item_page.LINE_BASELINE">
-<span class="sig-name descname"><span class="pre">LINE_BASELINE</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">7</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/item_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.item_page.LINE_BASELINE" title="Link to this definition">#</a></dt>
-<dd><p>Pixels from the top of a line of text to its baseline, where a glyph of ascent 0 starts.</p>
 </dd></dl>
 
 <dl class="py data">
@@ -1447,6 +1476,8 @@ clickable links).</p>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.GridPage.columns"><code class="docutils literal notranslate"><span class="pre">GridPage​.columns</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.GridPage.icon_size"><code class="docutils literal notranslate"><span class="pre">GridPage​.icon_​size</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.GridPage.icon_gap"><code class="docutils literal notranslate"><span class="pre">GridPage​.icon_​gap</span></code></a></li>
+<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.GridPage.icon_offsets"><code class="docutils literal notranslate"><span class="pre">GridPage​.icon_​offsets</span></code></a></li>
+<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.GridPage.row_lines"><code class="docutils literal notranslate"><span class="pre">GridPage​.row_​lines</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.CategoryPage"><code class="docutils literal notranslate"><span class="pre">CategoryPage</span></code></a><ul>
@@ -1456,8 +1487,8 @@ clickable links).</p>
 </li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.grid_page"><code class="docutils literal notranslate"><span class="pre">grid_​page()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.sized_grid_page"><code class="docutils literal notranslate"><span class="pre">sized_​grid_​page()</span></code></a></li>
-<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.case_margin"><code class="docutils literal notranslate"><span class="pre">case_​margin()</span></code></a></li>
-<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.sized_cases"><code class="docutils literal notranslate"><span class="pre">sized_​cases()</span></code></a></li>
+<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.icon_places"><code class="docutils literal notranslate"><span class="pre">icon_​places()</span></code></a></li>
+<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.cases_drawn_from"><code class="docutils literal notranslate"><span class="pre">cases_​drawn_​from()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.category_page.grid_row"><code class="docutils literal notranslate"><span class="pre">grid_​row()</span></code></a></li>
 </ul>
 </li>
@@ -1480,7 +1511,6 @@ clickable links).</p>
 <li><a class="reference internal" href="#module-stewbeet.plugins.ingame_manual.pages.item_page">item_​page</a><ul>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.item_page.BOX_ADVANCE"><code class="docutils literal notranslate"><span class="pre">BOX_​ADVANCE</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.item_page.BOX_HEIGHT"><code class="docutils literal notranslate"><span class="pre">BOX_​HEIGHT</span></code></a></li>
-<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.item_page.LINE_BASELINE"><code class="docutils literal notranslate"><span class="pre">LINE_​BASELINE</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.item_page.BLANK_SLOT"><code class="docutils literal notranslate"><span class="pre">BLANK_​SLOT</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.item_page.SLOT_ADVANCE"><code class="docutils literal notranslate"><span class="pre">SLOT_​ADVANCE</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.item_page.SPACING_ADVANCE"><code class="docutils literal notranslate"><span class="pre">SPACING_​ADVANCE</span></code></a></li>
@@ -1607,5 +1637,5 @@ clickable links).</p>
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=34da53a5"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=7884105e"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>
