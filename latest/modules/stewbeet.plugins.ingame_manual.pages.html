@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stewbeet/switcher.json"
-    data-current="3.23.0"
+    data-current="3.23.1"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>3.23.0</span>
+    <span>3.23.1</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -427,6 +427,12 @@ prev/next layout when hidden). The first page never shows it regardless of this 
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.base.Page.body_width">
+<span class="sig-name descname"><span class="pre">body_width</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/base.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.base.Page.body_width" title="Link to this definition">#</a></dt>
+<dd><p>Pixels a line of the page can fill, past which Minecraft wraps text and ignores clicks (set during build by a wide grid).</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.base.Page.transformers">
 <span class="sig-name descname"><span class="pre">transformers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">Transformer</span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/base.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.base.Page.transformers" title="Link to this definition">#</a></dt>
 <dd><p>Developer hooks applied to the rendered content, in order.</p>
@@ -455,6 +461,18 @@ content whose element positions are significant (e.g. a RawPage relying on absol
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.base.Page.render">
 <span class="sig-name descname"><span class="pre">render</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">manual</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="stewbeet.plugins.ingame_manual.html#stewbeet.plugins.ingame_manual.manual.Manual" title="stewbeet.plugins.ingame_manual.manual.Manual"><span class="pre">Manual</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">TextComponent</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/base.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.base.Page.render" title="Link to this definition">#</a></dt>
 <dd><p>Build the page, move it by <code class="docutils literal notranslate"><span class="pre">content_offset</span></code>, then apply <code class="docutils literal notranslate"><span class="pre">transformers</span></code> (last), returning final content.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.base.Page.resolve_content_offset">
+<span class="sig-name descname"><span class="pre">resolve_content_offset</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">manual</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="stewbeet.plugins.ingame_manual.html#stewbeet.plugins.ingame_manual.manual.Manual" title="stewbeet.plugins.ingame_manual.manual.Manual"><span class="pre">Manual</span></a></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/base.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.base.Page.resolve_content_offset" title="Link to this definition">#</a></dt>
+<dd><p>Return this page’s effective content offset (own override or manual default).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -575,7 +593,8 @@ clickable per-item glyphs are overlaid on top, each linking to its item page via
 <dl class="py attribute">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.pages.category_page.GridPage.icon_gap">
 <span class="sig-name descname"><span class="pre">icon_gap</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.GridPage.icon_gap" title="Link to this definition">#</a></dt>
-<dd><p>Pixels between two icons, across and down. A row and its gap take whole lines of text (9 pixels), rounded up.</p>
+<dd><p>Pixels between two icons, across and down. A row and its gap take whole lines of text (9 pixels), rounded up.
+Negative to bring the icons closer than their own size.</p>
 </dd></dl>
 
 </dd></dl>
@@ -656,7 +675,7 @@ clickable per-item glyphs are overlaid on top, each linking to its item page via
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">TextComponent</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/pages/category_page.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.pages.category_page.sized_grid_page" title="Link to this definition">#</a></dt>
 <dd><p>The grid of a page with its own icon size or gap.</p>
-<p>Every line starts half the grid left of the center and brings the pen back to it, so a grid wider than the dialog does not wrap.</p>
+<p>Every line starts half the grid left of the center and brings the pen back to it, so the grid never wraps.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -1401,11 +1420,13 @@ clickable links).</p>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.base.Page.home_font"><code class="docutils literal notranslate"><span class="pre">Page​.home_​font</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.base.Page.home_button"><code class="docutils literal notranslate"><span class="pre">Page​.home_​button</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.base.Page.content_offset"><code class="docutils literal notranslate"><span class="pre">Page​.content_​offset</span></code></a></li>
+<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.base.Page.body_width"><code class="docutils literal notranslate"><span class="pre">Page​.body_​width</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.base.Page.transformers"><code class="docutils literal notranslate"><span class="pre">Page​.transformers</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.base.Page.optimize"><code class="docutils literal notranslate"><span class="pre">Page​.optimize</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.base.Page.prepare"><code class="docutils literal notranslate"><span class="pre">Page​.prepare()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.base.Page.build"><code class="docutils literal notranslate"><span class="pre">Page​.build()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.base.Page.render"><code class="docutils literal notranslate"><span class="pre">Page​.render()</span></code></a></li>
+<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.base.Page.resolve_content_offset"><code class="docutils literal notranslate"><span class="pre">Page​.resolve_​content_​offset()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.pages.base.Page.resolve_button_layout"><code class="docutils literal notranslate"><span class="pre">Page​.resolve_​button_​layout()</span></code></a></li>
 </ul>
 </li>
@@ -1586,5 +1607,5 @@ clickable links).</p>
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=9d9a27c3"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=34da53a5"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>
