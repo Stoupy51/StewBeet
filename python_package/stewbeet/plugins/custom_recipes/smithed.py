@@ -14,7 +14,7 @@ from ...core.cls.items.item import Item
 from ...core.cls.recipes.ingredients import Ingr
 from ...core.cls.recipes.recipe import CraftingShapedRecipe, CraftingShapelessRecipe
 from ...core.utils.io import write_function
-from ...dependencies.official_libs import OFFICIAL_LIBS, official_lib_used
+from ...dependencies.official_libs import official_lib_used
 from .. import source_maps
 
 
@@ -163,8 +163,9 @@ class SmithedRecipeHandler:
 				elif recipe["type"] == CraftingShapelessRecipe.type:
 					self.write_recipe(item, CraftingShapelessRecipe.from_dict(recipe))
 
-		# Apply recipe
-		if OFFICIAL_LIBS["smithed.crafter"]["is_used"]:
+		# Called by every recipe above, vanilla ingredients included, since another pack can bring the Smithed Crafter
+		folder: str = f"{Mem.ctx.project_id}:calls/smithed_crafter"
+		if any(f"{folder}/{kind}_recipes" in Mem.ctx.data.functions for kind in ("shaped", "shapeless")):
 			write_function(self.apply_path, """
 # Set the consume_tools flag
 data modify storage smithed.crafter:input flags set value ["consume_tools"]

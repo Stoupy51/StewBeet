@@ -53,6 +53,8 @@ def beet_default(ctx: Context) -> None:
 			f"{ns}:calls/furnace_nbt_recipes/{kind}_recipes"
 		]
 	assert "vanilla_crafted" in ctx.data[ns].recipes
+	assert f"{ns}:calls/smithed_crafter/apply_recipe" in ctx.data.functions, \
+		"the recipe must work in the Smithed Crafter another pack brings"
 	assert not any(path.startswith("unjank/recipe/crafter/") for path in ctx.data[ns].extra)
 	assert "unjank/recipe_category/crafter.json" not in ctx.data["smithed.crafter"].extra
 	assert "unjank/recipe_category/pulverizer.json" not in ctx.data["simplenergy"].extra
