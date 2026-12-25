@@ -9,6 +9,14 @@ npm run test:integration          # from extension/vscode/
 
 A VS Code window opens, runs the checks and closes itself. Takes about 25 seconds with a warm Spyglass cache; the first ever run downloads mcmeta summaries and takes minutes. Set `VSCODE_EXE` if the launcher cannot find your VS Code.
 
+## With Glare
+
+```sh
+SB_GLARE=<folder of an unpacked Glare extension> node test/integration/run.js
+```
+
+Runs any of these tests with Glare in place of Spyglass, and writes `result-glare.json`.
+
 ## The probe
 
 ```sh

@@ -208,7 +208,7 @@ exports.run = async () => {
     const virtualUri = vscode.Uri.from({
       scheme: "stewbeet-mcfunction",
       path: "/2/demo.py.mcfunction",
-      query: py.uri.toString(),
+      fragment: py.uri.toString(),
     });
     await openWithRetry(virtualUri);
     await completionsAt(py.uri, new vscode.Position(16, 5), " ");
@@ -252,7 +252,7 @@ exports.run = async () => {
     const virtualTypo = vscode.Uri.from({
       scheme: "stewbeet-mcfunction",
       path: "/3/demo.py.mcfunction",
-      query: py.uri.toString(),
+      fragment: py.uri.toString(),
     });
     await openWithRetry(virtualTypo);
     await completionsAt(py.uri, new vscode.Position(20, 5), " ");

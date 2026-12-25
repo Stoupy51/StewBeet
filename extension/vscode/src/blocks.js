@@ -790,7 +790,7 @@ function readPart(text, i) {
  * An f-string writes a literal brace by doubling it, so `{{"Slot":0b}}` is the NBT `{"Slot":0b}`
  * and a datapack parser handed the doubled form reports a missing key. Blanking one brace of each
  * pair leaves `{ "Slot":0b }`, which is the same compound and the same number of characters, so
- * the projection stays offset for offset with the Python.
+ * the projection stays column for column with the Python.
  *
  * The opening pair blanks its second brace and the closing pair its first, which keeps each
  * remaining brace where the command's own brace really is.
@@ -844,7 +844,7 @@ const NUMERIC_ESCAPES = { x: 2, u: 4, U: 8 };
  * `\\` and `\"` keep the character they stand for and blank only the backslash, the way a doubled
  * brace keeps one brace.
  *
- * A backslash ending a line is kept: Python joins the two lines, and so does the `\` continuation a datapack parser already knows.
+ * A backslash ending a line is kept, and findContinuations says what it is projected as.
  *
  * Returns [] for a raw string, where a backslash is a backslash.
  * @param {string} text
@@ -871,7 +871,6 @@ function findEscapes(text, block) {
       continue;
     }
     if (text[i] !== "\\") { i++; continue; }
-    // A backslash ending the line joins it to the next, which is what a datapack's own `\` continuation does.
     if (text[i + 1] === "\n" || (text[i + 1] === "\r" && text[i + 2] === "\n")) { i += 2; continue; }
 
     found.push(i);
@@ -902,16 +901,32 @@ function findBlankedOffsets(text, block) {
   return [...findEscapedBraces(text, block), ...findEscapes(text, block), ...between].sort((a, b) => a - b);
 }
 
+/** A backslash that ends a line, escaped by none before it, when the next line starts with whitespace. */
+const CONTINUED_WITH_WHITESPACE_RE = /(?<!\\)(?:\\\\)*\\(?=\r?\n[ \t])/g;
+
 /**
- * Offsets of the closing quote of every literal the next line continues, each to project as a `\`.
+ * What to project where a line of a block goes on with the next, each as the offset of the character it replaces and its text.
  *
- * Python joins `'tellraw @a '` and `'["hi"]'` written on two lines, and a datapack parser joins two lines the same way when the first ends in a backslash.
- * The quote is the one column that line has to spare, since everything after it is Python.
+ * Python joins `'tellraw @a '` and `'["hi"]'` written on two lines, and a line to the next after a backslash.
+ * A datapack parser joins two lines when the first ends in a backslash too, but drops the whitespace the second starts with,
+ * so a space Python keeps there goes before the backslash.
+ * The closing quote is the one column a literal's line has to spare, since everything after it is Python.
+ * A literal ending in `\n` ends its command, and the next one starts another.
+ * @param {string} text
  * @param {Block} block  One entry from findBlockOffsets.
- * @returns {number[]}
+ * @returns {[number, string][]}
  */
-function findContinuations(block) {
-  return linesJoined(block).map(({ before }) => before.contentEnd);
+function findContinuations(text, block) {
+  const joint = (/** @type {ReturnType<typeof linesJoined>[number]} */ { before, after }) => {
+    if (text.slice(before.contentStart, before.contentEnd).endsWith("\\n")) return " ";
+    return /\s/.test(text[after.contentStart]) ? " \\" : "\\";
+  };
+  return [
+    ...linesJoined(block).map(pair => /** @type {[number, string]} */ ([pair.before.contentEnd, joint(pair)])),
+    ...(block.parts ?? [block]).filter(part => !/[rR]/.test(text.slice(part.start, part.contentStart))).flatMap(part =>
+      [...text.slice(part.contentStart, part.contentEnd).matchAll(CONTINUED_WITH_WHITESPACE_RE)]
+        .map(found => /** @type {[number, string]} */ ([part.contentStart + found.index + found[0].length - 1, " \\"]))),
+  ];
 }
 
 /**

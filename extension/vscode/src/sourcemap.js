@@ -124,8 +124,9 @@ let projectRoot = null;
  * @returns {string}  Where the source would be under the map's folder when it exists nowhere.
  */
 function sourceFile(mapPath, source) {
-  if (projectRoot && mapPath.startsWith(projectRoot + path.sep) && fs.existsSync(path.resolve(projectRoot, source))) {
-    return path.resolve(projectRoot, source);
+  if (projectRoot && mapPath.startsWith(projectRoot + path.sep)) {
+    const known = path.resolve(projectRoot, source);
+    if (mtimeOf(known) !== null) return known;
   }
 
   let folder = path.dirname(mapPath);

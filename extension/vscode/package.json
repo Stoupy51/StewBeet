@@ -89,12 +89,12 @@
         "StewBeet.languageFeatures": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Enable completion, hover, signature help and go-to-definition inside mcfunction strings. Requires the [Spyglass](https://marketplace.visualstudio.com/items?itemName=SPGoding.datapack-language-server) extension; without it these features are silently unavailable."
+          "markdownDescription": "Enable completion, hover, signature help and go-to-definition inside mcfunction strings. Requires a language server, [Spyglass](https://marketplace.visualstudio.com/items?itemName=SPGoding.datapack-language-server) or Glare; without one these features are silently unavailable."
         },
         "StewBeet.suggestSpyglass": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Offer to install [Spyglass](https://marketplace.visualstudio.com/items?itemName=SPGoding.datapack-language-server) once, on the first Python file holding mcfunction strings, when it is missing. Everything else works without it; completion and error checking inside the strings do not."
+          "markdownDescription": "Offer once, on the first Python file holding mcfunction strings, to install [Spyglass](https://marketplace.visualstudio.com/items?itemName=SPGoding.datapack-language-server) when neither it nor Glare is there, or to take it off when both are. Everything else works without a language server; completion and error checking inside the strings do not."
         },
         "StewBeet.enableBlockDecorations": {
           "type": "boolean",
@@ -139,7 +139,7 @@
           "default": [
             "undeclaredSymbol"
           ],
-          "markdownDescription": "Rules whose diagnostics are not relayed onto Python. `undeclaredSymbol` fires on every scoreboard objective or tag a dependency declares, which Spyglass cannot see. Set to `[]` to relay everything."
+          "markdownDescription": "Rules whose diagnostics are not relayed onto Python. `undeclaredSymbol` fires on every scoreboard objective or tag a dependency declares, which Spyglass cannot see. It also stands for the same rules of Glare, until a `glare.toml` names the `dependencies` of the pack. Set to `[]` to relay everything."
         },
         "StewBeet.codeLens": {
           "type": "boolean",

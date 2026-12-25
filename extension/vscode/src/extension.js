@@ -21,10 +21,12 @@ const { registerCodeLenses, refreshCodeLenses } = require("./codelens");
 const { functionIdOf } = require("./lenses");
 const { registerHeaderNavigation } = require("./headers");
 const { looksLikeBolt, isBuildOutput } = require("./bolt");
-const { registerSpyglassFilter } = require("./spyglassfilter");
+const { registerServerFilter } = require("./serverfilter");
 const { registerSemanticTokens } = require("./semantic");
 const { registerPainting } = require("./paint");
-const { SPYGLASS_EXTENSION_ID, OFFER_MESSAGE, OFFER_ACTIONS, shouldOffer } = require("./spyglass");
+const {
+  SPYGLASS_EXTENSION_ID, GLARE_EXTENSION_ID, OFFER_MESSAGE, OFFER_ACTIONS, BOTH_MESSAGE, BOTH_ACTIONS, shouldOffer,
+} = require("./servers");
 
 // Constants
 
@@ -121,15 +123,15 @@ function activate(context) {
   registerCodeLenses(context);
   registerHeaderNavigation(context);
   registerBoltDetection(context);
-  registerSpyglassFilter(context, builds.event);
-  registerSpyglassOffer(context);
+  registerServerFilter(context, builds.event);
+  registerServerOffer(context);
   diagnostics.registerDiagnosticRelay(context);
 }
 
 // The language server the blocks are for
 
 /**
- * Say once, on a file it applies to, that the checking half needs Spyglass.
+ * Say once, on a file it applies to, that the checking half needs one language server. Spyglass is the one on the marketplace.
  *
  * Everything this extension does on its own keeps working without it, which is why it is not an
  * `extensionDependencies` entry. The cost of that choice is silence: a reader sees highlighted
@@ -138,7 +140,7 @@ function activate(context) {
  *
  * @param {vscode.ExtensionContext} context
  */
-function registerSpyglassOffer(context) {
+function registerServerOffer(context) {
   let asked = false;
 
   /** @param {vscode.TextDocument | undefined} doc */
@@ -146,8 +148,9 @@ function registerSpyglassOffer(context) {
     if (!doc || doc.languageId !== "python" || doc.uri.scheme !== "file") return;
 
     const config = vscode.workspace.getConfiguration(CFG_KEY);
+    const installed = [SPYGLASS_EXTENSION_ID, GLARE_EXTENSION_ID].filter(id => vscode.extensions.getExtension(id)).length;
     if (!shouldOffer({
-      installed: vscode.extensions.getExtension(SPYGLASS_EXTENSION_ID) !== undefined,
+      installed,
       suggest: config.get("suggestSpyglass", true),
       languageFeatures: config.get("languageFeatures", true),
       asked,
@@ -155,6 +158,8 @@ function registerSpyglassOffer(context) {
     })) return;
 
     asked = true;
+    if (installed === 2) return offerOneServer();
+
     const choice = await vscode.window.showInformationMessage(OFFER_MESSAGE, ...OFFER_ACTIONS);
     if (choice === OFFER_ACTIONS[0]) await installSpyglass();
     if (choice === OFFER_ACTIONS[2]) {
@@ -184,6 +189,17 @@ async function installSpyglass() {
   }
 }
 
+/** Say that Spyglass and Glare both answer in the blocks, and take Spyglass off on request. */
+async function offerOneServer() {
+  const choice = await vscode.window.showWarningMessage(BOTH_MESSAGE, ...BOTH_ACTIONS);
+  if (choice === BOTH_ACTIONS[0]) {
+    await vscode.commands.executeCommand("workbench.extensions.uninstallExtension", SPYGLASS_EXTENSION_ID);
+    // Restarting the extension host starts an uninstalled extension that was running again.
+    await vscode.commands.executeCommand("workbench.action.reloadWindow");
+  }
+  if (choice === BOTH_ACTIONS[1]) await vscode.commands.executeCommand("extension.open", SPYGLASS_EXTENSION_ID);
+}
+
 // Bolt inside .mcfunction
 
 /**
@@ -191,7 +207,7 @@ async function installSpyglass() {
  *
  * A project can enable bolt syntax inside `.mcfunction` files, and StewBeet's own minimal
  * template does. `bolt` is not in Spyglass's selector, and it is in this extension's grammar.
- * What Spyglass still reports from its own index off disk is dropped by `spyglassfilter`.
+ * What a server still reports from its own index off disk is dropped by `serverfilter`.
  *
  * Only source files are considered. A generated function is left alone whatever it contains,
  * because Spyglass is exactly what a build's output wants.
@@ -246,8 +262,8 @@ function registerBoltDetection(context) {
 
 /**
  * Forward mcfunction language requests inside StewBeet string blocks to whatever
- * answers for the mcfunction language, in practice Spyglass. All of it degrades
- * to nothing when Spyglass is absent, so it stays a soft dependency.
+ * answers for the mcfunction language, in practice Spyglass or Glare. All of it degrades
+ * to nothing when both are absent, so they stay soft dependencies.
  * @param {vscode.ExtensionContext} context
  */
 function registerLanguageFeatures(context) {

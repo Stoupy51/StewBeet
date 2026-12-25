@@ -21,7 +21,7 @@ function virtualUriFor(py, blockIndex) {
   return vscode.Uri.from({
     scheme: "stewbeet-mcfunction",
     path: `/${blockIndex}/demo.py.mcfunction`,
-    query: py.uri.toString(),
+    fragment: py.uri.toString(),
   });
 }
 

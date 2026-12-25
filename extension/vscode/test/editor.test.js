@@ -7,13 +7,15 @@
 
 const { test, after } = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const Module = require("node:module");
+const os = require("node:os");
 const path = require("node:path");
 
 const sleep = (/** @type {number} */ ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-/** @param {string} scheme @param {string} fsPath @param {string} [query] */
-const uriOf = (scheme, fsPath, query = "") => ({ scheme, fsPath, path: fsPath, query, toString: () => `${scheme}:${fsPath}?${query}` });
+/** @param {string} scheme @param {string} fsPath @param {string} [fragment] */
+const uriOf = (scheme, fsPath, fragment = "") => ({ scheme, fsPath, path: fsPath, fragment, toString: () => `${scheme}:${fsPath}#${fragment}` });
 
 class EventEmitter {
   /** @type {((value: any) => void)[]} */
@@ -38,13 +40,15 @@ class Collection {
   dispose() {}
 }
 
+const opened = new EventEmitter();
+
 /** What the language server does when asked about a virtual document. @type {(uri: any) => any} */
 let onHover = () => undefined;
 
 const quiet = () => ({ dispose() {} });
 const vscode = {
   EventEmitter,
-  Uri: { from: (/** @type {any} */ parts) => uriOf(parts.scheme, parts.path, parts.query), file: (/** @type {string} */ file) => uriOf("file", file) },
+  Uri: { from: (/** @type {any} */ parts) => uriOf(parts.scheme, parts.path, parts.fragment), file: (/** @type {string} */ file) => uriOf("file", file) },
   Position: class { constructor(/** @type {number} */ line, /** @type {number} */ character) { this.line = line; this.character = character; } },
   Range: class {
     constructor(/** @type {number} */ line, /** @type {number} */ from, /** @type {number} */ endLine, /** @type {number} */ to) {
@@ -56,10 +60,12 @@ const vscode = {
   workspace: {
     /** @type {any[]} */
     textDocuments: [],
+    /** @type {any[]} */
+    workspaceFolders: [],
     getConfiguration: () => ({ get: (/** @type {string} */ _, /** @type {any} */ fallback) => fallback }),
     openTextDocument: async () => ({}),
     registerTextDocumentContentProvider: quiet,
-    onDidChangeTextDocument: quiet, onDidOpenTextDocument: quiet, onDidCloseTextDocument: quiet,
+    onDidChangeTextDocument: quiet, onDidOpenTextDocument: opened.event, onDidCloseTextDocument: quiet,
     onDidSaveTextDocument: quiet, onDidChangeConfiguration: quiet,
   },
   languages: {
@@ -79,7 +85,7 @@ const load = /** @type {any} */ (Module)._load;
 const virtual = require("../src/virtual");
 const navigation = require("../src/navigation");
 const diagnostics = require("../src/diagnostics");
-const { registerSpyglassFilter } = require("../src/spyglassfilter");
+const { registerServerFilter } = require("../src/serverfilter");
 
 /** @type {{ subscriptions: { dispose(): void }[] }} */
 const context = { subscriptions: [] };
@@ -106,7 +112,7 @@ function document(name, text) {
 test("Switch shop/display.py: what Spyglass says about a block reaches the Problems panel only on the Python line", async () => {
   const doc = document("display.py", 'write_function(path, f"""execute if score @s {ns}.trigger.shop matches {counter} run say hi""")');
   const virtualUri = virtual.virtualUriFor(/** @type {any} */ (doc), 0);
-  registerSpyglassFilter(/** @type {any} */ (context), new EventEmitter().event);
+  registerServerFilter(/** @type {any} */ (context), new EventEmitter().event);
   diagnostics.registerDiagnosticRelay(/** @type {any} */ (context));
   const spyglass = vscode.languages.createDiagnosticCollection();
   const error = (/** @type {number} */ column, /** @type {string} */ message) =>
@@ -125,7 +131,7 @@ test("Switch shop/display.py: what Spyglass says about a block reaches the Probl
   // A slow server: the pass has read this file and still waits on another when the fix is published.
   let release = () => {};
   const waiting = new Promise(resolve => { release = () => resolve(undefined); });
-  onHover = uri => (uri.query.endsWith("choices.py?") ? waiting : undefined);
+  onHover = uri => (uri.fragment.endsWith("choices.py#") ? waiting : undefined);
   vscode.workspace.textDocuments = [doc, document("choices.py", 'write_function(path, "say other")')];
   diagnostics.reload();
   await sleep(300);
@@ -136,6 +142,76 @@ test("Switch shop/display.py: what Spyglass says about a block reaches the Probl
 
   assert.deepEqual(vscode.languages.getDiagnostics(doc.uri), [], "the fix is read once the running pass ends");
   vscode.workspace.textDocuments = [];
+});
+
+test("a change in one file does not write what the others show again", async () => {
+  const [shop, menu] = [document("shop.py", 'write_function(path, "say shop")'), document("menu.py", 'write_function(path, "say menu")')];
+  const glare = vscode.languages.createDiagnosticCollection();
+  const report = (/** @type {string} */ message) =>
+    [{ ...new vscode.Diagnostic(new vscode.Range(0, 22, 0, 25), message), source: "glare" }];
+  const shown = (/** @type {any} */ doc) => vscode.languages.getDiagnostics(doc.uri).map(d => d.message);
+  onHover = uri => glare.set(uri, report("typo"));
+  vscode.workspace.textDocuments = [shop, menu];
+  diagnostics.reload();
+  await sleep(400);
+  assert.deepEqual([shown(shop), shown(menu)], [["typo"], ["typo"]]);
+
+  /** @type {string[]} */
+  const written = [];
+  diagnosticsChanged.event(({ uris }) => written.push(...uris.map(String)));
+  glare.set(virtual.virtualUriFor(/** @type {any} */ (shop), 0), report("another typo"));
+  await sleep(300);
+
+  assert.deepEqual(shown(shop), ["another typo"]);
+  assert.ok(!written.includes(menu.uri.toString()), "Glare has thousands of diagnostics about a large project");
+  vscode.workspace.textDocuments = [];
+});
+
+test("a name Glare finds nowhere is shown once glare.toml names the dependencies", async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "stewbeet-glare-"));
+  const doc = document("library.py", 'write_function(path, "say library")');
+  const glare = vscode.languages.createDiagnosticCollection();
+  onHover = uri => glare.set(uri, [
+    { ...new vscode.Diagnostic(new vscode.Range(0, 22, 0, 25), "objective `bs.data` is not created"), source: "glare", code: "correctness/undefined-symbol" },
+  ]);
+  vscode.workspace.textDocuments = [doc];
+  vscode.workspace.workspaceFolders = [{ uri: uriOf("file", folder) }];
+
+  diagnostics.reload();
+  await sleep(400);
+  assert.deepEqual(vscode.languages.getDiagnostics(doc.uri), [], "a library may well create it");
+
+  fs.writeFileSync(path.join(folder, "glare.toml"), 'dependencies = [".beet_cache/stewbeet_libs"]\n');
+  diagnostics.reload();
+  await sleep(400);
+  assert.equal(vscode.languages.getDiagnostics(doc.uri).length, 1);
+
+  vscode.workspace.textDocuments = [];
+  vscode.workspace.workspaceFolders = [];
+  fs.rmSync(folder, { recursive: true });
+});
+
+test("what Glare says about a bolt source is dropped, and what another tool says is kept", () => {
+  const glare = vscode.languages.createDiagnosticCollection();
+  const report = (/** @type {string} */ source, /** @type {string} */ message) =>
+    ({ ...new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), message), source });
+  const boltish = uriOf("file", path.join(__dirname, "integration", "fixture", "data", "probe", "function", "boltish.mcfunction"));
+
+  glare.set(boltish, [report("glare", "unknown command `for`"), report("ruff", "kept")]);
+
+  assert.deepEqual(vscode.languages.getDiagnostics(boltish).map(d => d.message), ["kept"]);
+});
+
+test("a virtual document is asked for its content again once open, since VS Code drops a change announced before", () => {
+  const uri = virtual.virtualUriFor(/** @type {any} */ (document("shop.py", 'write_function(path, "say hi")')), 0);
+  /** @type {string[]} */
+  const announced = [];
+  virtual.contentProvider.onDidChange(changed => announced.push(changed.toString()));
+  virtual.registerVirtualDocuments(/** @type {any} */ (context));
+
+  opened.fire({ uri, languageId: "mcfunction" });
+
+  assert.deepEqual(announced, [uri.toString()]);
 });
 
 test("an edit landing while a block waits for the build is not cached as the new version", async () => {

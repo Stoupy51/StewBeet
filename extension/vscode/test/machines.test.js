@@ -274,7 +274,7 @@ test("a doubled brace reaches the parser as the single brace it stands for", () 
   const line = text.split("\n")[1];
   assert.ok(line.includes('{ "Slot"'), `the opening pair should read as one brace, got ${JSON.stringify(line)}`);
   assert.ok(line.includes('"input" }'), `and so should the closing pair, got ${JSON.stringify(line)}`);
-  assert.equal(text.length, source.length, "blanking one brace of a pair keeps every offset");
+  assert.equal(line.length, source.split("\n")[1].length, "blanking one brace of a pair keeps every column");
 });
 
 test("a plain string's doubled braces are left alone", () => {

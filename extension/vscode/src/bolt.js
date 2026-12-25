@@ -7,7 +7,7 @@
 // template does: `src/data/minimal/function/hello.mcfunction` opens with `for i in range(1, 6):`.
 // That file is language id `mcfunction`, so Spyglass parses it, fails, and underlines most of it.
 // The file becomes `bolt`, which Spyglass does not select and this extension's bolt grammar does,
-// and `spyglassfilter` drops what Spyglass still reports on it from its index.
+// and `serverfilter` drops what Spyglass or Glare still reports on it from its index.
 //
 // Deliberately free of any "vscode" dependency, so the detection is testable under plain
 // `node --test` against real files.

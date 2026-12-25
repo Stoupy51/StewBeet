@@ -72,7 +72,7 @@ module.exports.run = async () => {
     const virtual = vscode.Uri.from({
       scheme: "stewbeet-mcfunction",
       path: "/0/demo.py.mcfunction",
-      query: py.uri.toString(),
+      fragment: py.uri.toString(),
     });
     const doc = await vscode.workspace.openTextDocument(virtual);
     // One hover makes the server actually look at the document, as the relay does.

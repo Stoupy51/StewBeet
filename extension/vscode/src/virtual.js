@@ -20,26 +20,29 @@ const vscode = require("vscode");
 const { findBlockOffsets, findInterpolationSpans, findBlankedOffsets, findContinuations } = require("./blocks");
 const { projectBolt, commandsOf, commandBlocks } = require("./boltlines");
 const {
-  SCHEME, project, knownValues, toVirtual, toPython, explainedByMask, outsideContent, inTrailingWhitespace, crossesSubstitution,
+  SCHEME, project, knownValues, toVirtual, toPython, explainedByMask, inTrailingWhitespace, crossesSubstitution,
   virtualPath, blockIndexFromPath,
 } = require("./projection");
 const navigation = require("./navigation");
 const sourcemap = require("./sourcemap");
-const { heldFor } = require("./spyglassfilter");
+const { heldFor } = require("./serverfilter");
 
 // Constants
 
 const CFG_KEY = "StewBeet";
 
-/** Spyglass's own trigger characters for mcfunction, from its registerLanguage call.
+/** The trigger characters Spyglass and Glare register for mcfunction.
  *  Any other set makes completion fire in different places than it does in a real
- *  .mcfunction file. */
-const TRIGGER_CHARACTERS = [" ", "[", "=", "!", ",", "{", ":", "/", ".", '"', "'"];
+ *  .mcfunction file. "(" is Glare's, which completes the values of a macro after `$(`. */
+const TRIGGER_CHARACTERS = [" ", "[", "=", "!", ",", "{", "(", ":", "/", ".", '"', "'"];
 
 /** Completion items are created by Spyglass, not by us, so VS Code never calls our
  *  resolveCompletionItem for them. Without a resolve count they arrive with no
  *  documentation and no detail. */
 const ITEM_RESOLVE_COUNT = 50;
+
+/** Glare's rule on the values a macro call gives, reported on the function's name, which a mask anywhere on the line makes a guess. */
+const MACRO_CALL_RULE = "correctness/invalid-macro-call";
 
 /** What a block with no substitution uses, so callers never branch on null.
  *  @type {Map<number, { start:number, pythonWidth:number, virtualWidth:number }[]>} */
@@ -133,8 +136,9 @@ function blockAt(doc, position) {
 
 /**
  * URI of the virtual document for one block. The originating document travels in
- * the query rather than the path, because VS Code decodes percent escapes in a
- * path and would corrupt an encoded URI embedded there.
+ * the fragment rather than the path, because VS Code decodes percent escapes in a
+ * path and would corrupt an encoded URI embedded there, nor in the query, because
+ * Glare leaves out a document whose address has one.
  * @param {vscode.TextDocument} doc
  * @param {number} blockIndex
  */
@@ -143,7 +147,7 @@ function virtualUriFor(doc, blockIndex) {
   return vscode.Uri.from({
     scheme: SCHEME,
     path: virtualPath(blockIndex, baseName),
-    query: doc.uri.toString(),
+    fragment: doc.uri.toString(),
   });
 }
 
@@ -206,11 +210,8 @@ async function projectionFor(doc, blockIndex) {
     })
     : project(
       text, block.contentStart, block.contentEnd,
-      findInterpolationSpans(text, block), build.generated, findBlankedOffsets(text, block), build.known, findContinuations(block));
-  const entry = {
-    version: doc.version, text: projected, table, masked,
-    contentStart: doc.positionAt(block.contentStart), contentEnd: doc.positionAt(block.contentEnd),
-  };
+      findInterpolationSpans(text, block), build.generated, findBlankedOffsets(text, block), build.known, findContinuations(text, block));
+  const entry = { version: doc.version, text: projected, table, masked };
   projections.set(key, entry);
   return entry;
 }
@@ -257,7 +258,7 @@ function buildViewOf(doc, scan) {
 function learn(text, blocks, generated) {
   return knownValues(blocks.map(block => project(
     text, block.contentStart, block.contentEnd, findInterpolationSpans(text, block), generated,
-    findBlankedOffsets(text, block), null, findContinuations(block)).observed));
+    findBlankedOffsets(text, block), null, findContinuations(text, block)).observed));
 }
 
 /**
@@ -282,7 +283,7 @@ const contentProvider = {
     const blockIndex = blockIndexFromPath(uri.path);
     if (blockIndex === undefined) return "";
 
-    const sourceUri = uri.query;
+    const sourceUri = uri.fragment;
     const doc = vscode.workspace.textDocuments.find(d => d.uri.toString() === sourceUri);
     if (!doc) return "";
 
@@ -477,7 +478,7 @@ function pythonLocations(answers, table) {
     }
     const target = navigation.targetOf(entry);
     if (!target || target.uri.scheme !== SCHEME) return entry;
-    return new vscode.Location(vscode.Uri.parse(target.uri.query), pythonRange(target.range, table));
+    return new vscode.Location(vscode.Uri.parse(target.uri.fragment), pythonRange(target.range, table));
   });
 }
 
@@ -624,8 +625,8 @@ async function diagnosticsFor(doc, { wake: waking }) {
   const moved = [];
   for (const { uri, projection } of projected) {
     for (const diagnostic of heldFor(uri)) {
-      if (explainedByMask(diagnostic.range.start, projection.masked)) continue;
-      if (outsideContent(diagnostic.range.start, projection.table, projection.contentStart, projection.contentEnd)) continue;
+      if (diagnostic.code === MACRO_CALL_RULE && projection.masked.has(diagnostic.range.start.line)) continue;
+      if (explainedByMask(diagnostic.range, projection.masked, projection.text)) continue;
       if (inTrailingWhitespace(projection.text, diagnostic.range.start)) continue;
       const start = toPython(diagnostic.range.start, projection.table);
       const end = toPython(diagnostic.range.end, projection.table);
@@ -654,6 +655,8 @@ function registerVirtualDocuments(context) {
     // Code hands back the document it already had, holding whatever the file said when it closed.
     vscode.workspace.onDidOpenTextDocument(doc => {
       if (isProjected(doc)) invalidate(doc);
+      // VS Code drops a change announced while a document is opening, a keystroke right after its file opened for one.
+      if (doc.uri.scheme === SCHEME) onDidChangeEmitter.fire(doc.uri);
     }),
     vscode.workspace.onDidCloseTextDocument(doc => {
       if (isProjected(doc)) forget(doc);

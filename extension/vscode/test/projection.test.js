@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 
 const { findBlockOffsets, findInterpolationSpans, findEscapes, findBlankedOffsets, findContinuations } = require("../src/blocks");
 const {
-  project, resolveLine, knownValues, toVirtual, toPython, explainedByMask, outsideContent, inTrailingWhitespace, crossesSubstitution,
+  project, resolveLine, knownValues, toVirtual, toPython, explainedByMask, inTrailingWhitespace, crossesSubstitution,
   virtualPath, blockIndexFromPath, sanitizeName,
 } = require("../src/projection");
 
@@ -62,42 +62,29 @@ test("several interpolations produce sorted non-overlapping spans", () => {
   assert.ok(spans[0].end <= spans[1].start);
 });
 
-// Offset identity
-// The property the whole forwarding design rests on: a position in the Python
-// document is the same position in the virtual one.
+// Position identity
+// The property the whole forwarding design rests on: a line and a column of the
+// Python document are the same line and column of the virtual one.
 
-test("projection preserves total length", () => {
-  const text = 'write_function("ns:p", """\nexecute as @a run say hi\n""")\nx = 1\n';
-  assert.equal(projectFirstBlock(text).length, text.length);
-});
-
-test("projection preserves every newline position", () => {
-  const text = 'write_function("ns:p", """\nsay a\nsay b\n""")\nother()\n';
-  const out = projectFirstBlock(text);
-  const positions = (/** @type {string} */ s) =>
-    [...s].reduce((acc, c, i) => (c === "\n" ? [...acc, i] : acc), /** @type {number[]} */([]));
-  assert.deepEqual(positions(out), positions(text));
-});
-
-test("block content is byte-identical inside the block", () => {
-  const text = 'write_function("ns:p", """\nexecute as @a run say hi\n""")';
+test("a line of the block keeps its number and its columns, and every other line is empty", () => {
+  const text = 'x = 1\nwrite_function("ns:p", """say a\n\tsay b\n""", tags=["t"])\nother()\n';
   const [block] = findBlockOffsets(text);
-  const out = project(text, block.start, block.end, []).text;
-  assert.equal(out.slice(block.start, block.end), text.slice(block.start, block.end));
+  assert.deepEqual(project(text, block.contentStart, block.contentEnd).text.split("\n"),
+    ["", " ".repeat('write_function("ns:p", """'.length) + "say a", "\tsay b", "", "", ""]);
 });
 
-test("everything outside the block becomes spaces or newlines", () => {
-  const text = 'write_function("ns:p", """\nsay hi\n""")\nfoo = 2\n';
-  const [block] = findBlockOffsets(text);
-  const out = project(text, block.start, block.end, []).text;
-  const outside = out.slice(0, block.start) + out.slice(block.end);
-  assert.match(outside, /^[ \r\n]*$/);
+test("typing outside a block leaves its document as it was, so the server has nothing to read again", () => {
+  const projected = (/** @type {string} */ text) => {
+    const block = findBlockOffsets(text)[1];
+    return project(text, block.contentStart, block.contentEnd).text;
+  };
+  assert.equal(projected('write_tick_file("say a")\nwrite_tick_file("say b")\nx = 1\n'),
+    projected('write_tick_file("say a longer")\nwrite_tick_file("say b")\nx = 1000\n'));
 });
 
 test("interpolations are masked to underscores of the same width", () => {
   const text = 'write_tick_file(f"say {name}")';
   const out = projectFirstBlock(text);
-  assert.equal(out.length, text.length);
   assert.ok(out.includes("say ______"), `expected masked interpolation, got: ${out}`);
   assert.ok(!out.includes("name"), "interpolation must not leak Python into the virtual document");
 });
@@ -105,7 +92,6 @@ test("interpolations are masked to underscores of the same width", () => {
 test("a multi-line interpolation keeps its newlines so line counts match", () => {
   const text = 'write_function("ns:p", f"""\nsay {foo(\n  1)}\n""")';
   const out = projectFirstBlock(text);
-  assert.equal(out.length, text.length);
   assert.equal((out.match(/\n/g) || []).length, (text.match(/\n/g) || []).length);
 });
 
@@ -243,7 +229,7 @@ test("a same-width substitution needs no translation and stays out of the table"
 test("a multi-line interpolation is never substituted", () => {
   const text = 'write_function("ns:p", f"""\nsay {foo(\n  1)}\n""")';
   const out = projectWith(text, [[1, "say resolved"], [2, "say resolved"]]);
-  assert.equal(out.text.length, text.length, "the mask keeps the offsets it always had");
+  assert.equal(out.text, projectWith(text, []).text, "the mask stays");
   assert.equal(out.table.size, 0);
 });
 
@@ -377,23 +363,6 @@ test("two spans on one line accumulate their deltas", () => {
   }
 });
 
-// Padding after a command
-
-test("the padding after a resolved interpolation that shrank is still padding", () => {
-  // `{ns}` becomes `mgs`, one column narrower, so the padding starts left of the Python quote.
-  const text = "lines: list[str] = [f'scoreboard players set #li {ns}.data 0']\nwrite_function('p', '\\n'.join(lines))\n";
-  const [block] = findBlockOffsets(text);
-  const generated = new Map([[0, "scoreboard players set #li mgs.data 0"]]);
-  const { text: virtual, table } = project(text, block.contentStart, block.contentEnd, findInterpolationSpans(text, block), generated);
-  const lineOf = (/** @type {number} */ offset) => ({ line: 0, character: offset });
-
-  const padding = lineOf(virtual.trimEnd().length);
-  assert.ok(outsideContent(padding, table, lineOf(block.contentStart), lineOf(block.contentEnd)),
-    "the first space after the command belongs to Python, not to the author");
-  const lastDigit = lineOf(virtual.trimEnd().length - 1);
-  assert.ok(!outsideContent(lastDigit, table, lineOf(block.contentStart), lineOf(block.contentEnd)));
-});
-
 test("crossesSubstitution catches a range covering a substituted span", () => {
   assert.equal(crossesSubstitution(at(9), at(20), TABLE), true);
   assert.equal(crossesSubstitution(at(0), at(30), TABLE), true);
@@ -405,32 +374,47 @@ test("crossesSubstitution catches a range covering a substituted span", () => {
 // about the placeholder, which is noise, and the parser complaining about a real mistake on a
 // line that happens to contain one, which is the whole point of having diagnostics.
 
-// `execute store reslt score #height {ns}.data run data get entity @s Pos[1]`, where the typo
-// stops the line matching what was built, so `{ns}` stays masked at columns 33 to 37.
-const TYPO_LINE = new Map([[0, [{ start: 33, end: 37 }]]]);
+// The typo stops the line matching what was built, so `{ns}` stays masked at columns 33 to 37.
+const TYPO_LINE = "execute store reslt score #level ____.data run data get entity @s Pos[1]";
+const TYPO_MASK = new Map([[0, [{ start: 33, end: 37 }]]]);
+
+/** Whether the mask explains a diagnostic from one column to another of the typo's line. @param {number} from @param {number} [to] */
+const masksTypo = (from, to = TYPO_LINE.length) =>
+  explainedByMask({ start: { line: 0, character: from }, end: { line: 0, character: to } }, TYPO_MASK, TYPO_LINE);
 
 test("a diagnostic pointing at the mask is about the mask", () => {
-  assert.equal(explainedByMask({ line: 0, character: 33 }, TYPO_LINE), true);
-  assert.equal(explainedByMask({ line: 0, character: 35 }, TYPO_LINE), true);
+  assert.equal(masksTypo(33), true);
+  assert.equal(masksTypo(35), true);
 });
 
 test("a typo earlier on the line is reported even though the line carries a mask", () => {
   // `reslt` sits at column 14. Its diagnostic runs to the end of the line and therefore
   // overlaps the mask, which is why an overlap test silently swallowed the error.
-  assert.equal(explainedByMask({ line: 0, character: 14 }, TYPO_LINE), false);
-  assert.equal(explainedByMask({ line: 0, character: 32 }, TYPO_LINE), false);
+  assert.equal(masksTypo(14), false);
+  assert.equal(masksTypo(32), false);
 });
 
 test("a diagnostic after the mask is the parser lost in the placeholder", () => {
   // Everything a parser says once it has swallowed `____` describes a line the author never
   // wrote. Reporting it fills the file with red that no edit can clear.
-  assert.equal(explainedByMask({ line: 0, character: 37 }, TYPO_LINE), true);
-  assert.equal(explainedByMask({ line: 0, character: 70 }, TYPO_LINE), true);
+  assert.equal(masksTypo(37), true);
+  assert.equal(masksTypo(70), true);
+});
+
+test("a word unknown for the mask in it is about the mask, and the words before it are the author's", () => {
+  // SimplEnergy pulverizer.py: `container.{gui_slot}`, which Glare reports from the start of the word.
+  const line = "execute if itms block ~ ~ ~ container.____ *";
+  const masked = new Map([[0, [{ start: 38, end: 42 }]]]);
+  const explained = (/** @type {number} */ from, /** @type {number} */ to) =>
+    explainedByMask({ start: { line: 0, character: from }, end: { line: 0, character: to } }, masked, line);
+  assert.equal(explained(28, 42), true);
+  assert.equal(explained(28, 37), false, "a range that stops before the mask does not need it to be wrong");
+  assert.equal(explained(11, 15), false);
 });
 
 test("a line with no mask never suppresses anything", () => {
-  assert.equal(explainedByMask({ line: 1, character: 35 }, TYPO_LINE), false);
-  assert.equal(explainedByMask({ line: 0, character: 35 }, new Map()), false);
+  const range = { start: { line: 1, character: 35 }, end: { line: 1, character: 36 } };
+  assert.equal(explainedByMask(range, TYPO_MASK, `${TYPO_LINE}\n${TYPO_LINE}`), false);
 });
 
 test("crossesSubstitution leaves a range clear of every span alone", () => {
@@ -455,7 +439,6 @@ test("a function written as one escaped newline reaches the parser as the empty 
   const source = 'write_function(f"{path}/stop", "\\n")';
   const projected = projectBlanked(source);
   assert.equal(projected.trim(), "", `nothing should be left to parse, got ${JSON.stringify(projected)}`);
-  assert.equal(projected.length, source.length, "blanking keeps every offset where it was");
 });
 
 test("an escape that stands for its own character keeps that character", () => {
@@ -491,9 +474,23 @@ test("literals joined across a line break reach the parser as one continued comm
   const source = "lines.append(\n\tf'tellraw {target} '\n\tf'[\"hi\"]'\n)\nwrite_function('ns:p', '\\n'.join(lines))\n";
   const [block] = findBlockOffsets(source);
   const lines = project(source, block.contentStart, block.contentEnd, findInterpolationSpans(source, block), null,
-    findBlankedOffsets(source, block), null, findContinuations(block)).text.split("\n");
+    findBlankedOffsets(source, block), null, findContinuations(source, block)).text.split("\n");
   assert.equal(lines[1].trimEnd(), "   tellraw ________ \\", "the closing quote becomes the continuation");
   assert.equal(lines[2].trimEnd(), '   ["hi"]', "the prefix and quotes of the next literal are Python");
+});
+
+test("SimplEnergy pulverizer.py: the space a continued line starts with goes before the backslash", () => {
+  // The game drops it when it joins the two lines, which would make `simplenergy.datarun` of this command.
+  const continued = (/** @type {string} */ source) => {
+    const [block] = findBlockOffsets(source);
+    return project(source, block.contentStart, block.contentEnd, [], null, findBlankedOffsets(source, block), null, findContinuations(source, block))
+      .text.split("\n")[0].trimEnd();
+  };
+  assert.ok(continued('write_function(p, """scoreboard players set #a ns.data\\\n run say b""")').endsWith("ns.data \\"));
+  assert.ok(continued('write_function(p, """tellraw @a {\\\n"text":"b"}""")').endsWith("@a {\\"), "none is made up where Python keeps none");
+  assert.ok(continued('write_function(p, r"""say a\\\n b""")').endsWith("say a\\"), "a raw string writes the backslash itself, for the game to read");
+  assert.ok(continued("write_function(p, 'tellraw @a'\n ' \"b\"')").endsWith("tellraw @a \\"));
+  assert.ok(continued("write_function(p, 'say a\\n'\n '$say $(b)')").endsWith("say a"), "a literal ending its line starts another command");
 });
 
 test("the Python between literals joined by + is masked like an interpolation", () => {
@@ -542,4 +539,5 @@ test("the whitespace a trailing escape leaves after a command is not a missing a
   assert.equal(text.trimEnd(), "             tag @a remove x");
   assert.ok(inTrailingWhitespace(text, { line: 0, character: "             tag @a remove x".length }));
   assert.ok(!inTrailingWhitespace(text, { line: 0, character: "             tag @a remove".length }));
+  assert.ok(!inTrailingWhitespace("execute as @a run\r\n", { line: 0, character: "execute as @a run".length }), "that command is unfinished");
 });

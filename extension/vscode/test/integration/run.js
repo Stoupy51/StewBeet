@@ -21,7 +21,10 @@ const path = require("node:path");
 
 const HERE = __dirname;
 const EXT_ROOT = path.resolve(HERE, "..", "..");
-const OUT = path.join(HERE, "result.json");
+
+// SB_GLARE names an unpacked Glare extension, which the run then uses in place of Spyglass.
+const GLARE = process.env.SB_GLARE;
+const OUT = path.join(HERE, GLARE ? "result-glare.json" : "result.json");
 
 // SB_TESTS names the entry point, so a measurement can run beside the assertions.
 const ENTRY = path.join(HERE, `${process.env.SB_TESTS || "index"}.js`);
@@ -31,7 +34,7 @@ const ENTRY = path.join(HERE, `${process.env.SB_TESTS || "index"}.js`);
 // cannot scandir, and the EPERM restarts the language server until it gives up.
 // Gitignoring it does not help: Spyglass watches the project root and does not
 // read .gitignore.
-const USER_DATA_DIR = path.join(os.tmpdir(), "stewbeet-ext-integration-udd");
+const USER_DATA_DIR = path.join(os.tmpdir(), `stewbeet-ext-integration-udd${GLARE ? "-glare" : ""}`);
 
 const CANDIDATES = [
   process.env.VSCODE_EXE,
@@ -77,6 +80,7 @@ const pristine = new Map(GUARDED.map(file => [file, fs.readFileSync(file)]));
 
 const args = [
   `--extensionDevelopmentPath=${EXT_ROOT}`,
+  ...(GLARE ? [`--extensionDevelopmentPath=${GLARE}`, "--disable-extension", "SPGoding.datapack-language-server"] : []),
   `--extensionTestsPath=${ENTRY}`,
   `--user-data-dir=${USER_DATA_DIR}`,
   "--new-window", "--disable-gpu", "--disable-workspace-trust",

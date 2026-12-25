@@ -1,7 +1,7 @@
 // @ts-check
 "use strict";
 
-// When the extension offers to install the language server, and when it keeps quiet.
+// When the extension offers to install a language server or to take one off, and when it keeps quiet.
 //
 // The offer is the one piece of UI that fires without being asked for, so every condition that
 // suppresses it matters more than the one that shows it.
@@ -11,12 +11,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { SPYGLASS_EXTENSION_ID, OFFER_MESSAGE, OFFER_ACTIONS, shouldOffer } = require("../src/spyglass");
+const { SPYGLASS_EXTENSION_ID, OFFER_MESSAGE, OFFER_ACTIONS, shouldOffer } = require("../src/servers");
 
 /** The state in which the offer is meant to appear, so each test changes one thing. */
-const RELEVANT = { installed: false, suggest: true, languageFeatures: true, asked: false, blocks: 3 };
+const RELEVANT = { installed: 0, suggest: true, languageFeatures: true, asked: false, blocks: 3 };
 
-test("a Python file with blocks and no Spyglass gets the offer", () => {
+test("a Python file with blocks and no language server gets the offer", () => {
   assert.ok(shouldOffer(RELEVANT));
 });
 
@@ -25,8 +25,9 @@ test("a file with no blocks is not what the offer is about", () => {
     "the reason to install it is the strings, so a file without any is the wrong place to ask");
 });
 
-test("nothing is offered when Spyglass is already there", () => {
-  assert.equal(shouldOffer({ ...RELEVANT, installed: true }), false);
+test("one language server is what the blocks need, and two are one too many", () => {
+  assert.equal(shouldOffer({ ...RELEVANT, installed: 1 }), false);
+  assert.ok(shouldOffer({ ...RELEVANT, installed: 2 }), "completions and errors would come twice, with no word on why");
 });
 
 test("the setting is what Never writes, and it holds", () => {

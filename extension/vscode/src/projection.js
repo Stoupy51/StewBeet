@@ -26,8 +26,9 @@ const MASK = "_";
 /**
  * Project a Python document into the mcfunction document Spyglass should see.
  *
- * Everything outside the block becomes a space, newlines are preserved everywhere, and each
- * interpolation becomes either what it resolved to in the build or a run of `MASK`.
+ * Newlines are preserved everywhere, the lines outside the block are empty, what stands before it on its first
+ * line becomes spaces, and each interpolation becomes either what it resolved to in the build or a run of `MASK`.
+ * A keystroke anywhere else thus leaves the document as it was, and the server has nothing to read again.
  *
  * @param {string} text  The whole Python document.
  * @param {number} start  Offset of the block's opening quote (prefix included).
@@ -40,8 +41,8 @@ const MASK = "_";
  *   offsets either way.
  * @param {Map<string, string> | null} [known]  Expression text to its value, from knownValues.
  *   Used only where the line's own build text resolves nothing.
- * @param {number[]} [continuations]  Offsets projected as a backslash, from findContinuations,
- *   so two literals Python joins across a line break are joined by the parser too.
+ * @param {[number, string][]} [continuations]  Offsets projected as a line continuation, from findContinuations,
+ *   so two lines Python joins are joined by the parser too.
  * @returns {{ text: string, table: Map<number, { start:number, pythonWidth:number, virtualWidth:number }[]>, masked: Map<number, { start:number, end:number }[]>, observed: Map<string, string | null> }}
  *   `masked` holds, per line, the virtual columns still covered by a `MASK` run. Nothing a
  *   parser says about those columns is about the author's text, so a consumer reporting
@@ -59,10 +60,9 @@ function project(text, start, end, interpolationSpans = [], generatedLines = nul
   /** What replaces a character that is Python spelling. @type {Map<number, string>} */
   const replaced = new Map([
     ...blanked.map(offset => /** @type {[number, string]} */ ([offset, " "])),
-    ...continuations.map(offset => /** @type {[number, string]} */ ([offset, "\\"])),
+    ...continuations,
   ]);
-  // Only the lines the block touches are walked: a keystroke reprojects every block of the document,
-  // and the lines around each are sliced from one blanked copy of it.
+  // Only the lines the block touches are walked, since a keystroke reprojects every block of the document.
   const first = text.lastIndexOf("\n", start - 1) + 1;
   const after = text.indexOf("\n", end);
   const last = after === -1 ? text.length : after;
@@ -70,8 +70,8 @@ function project(text, start, end, interpolationSpans = [], generatedLines = nul
   const projected = [];
   let lineStart = first;
   let spanIdx = 0;
-  let line = 0;
-  for (let at = text.indexOf("\n"); at !== -1 && at < first; at = text.indexOf("\n", at + 1)) line++;
+  const before = lineBreaks(text, 0, first);
+  let line = before;
 
   for (const piece of pieces) {
     const carriage = piece.endsWith("\r");
@@ -97,23 +97,18 @@ function project(text, start, end, interpolationSpans = [], generatedLines = nul
     line++;
   }
 
-  const blank = blankOf(text);
-  return { text: blank.slice(0, first) + projected.join("\n") + blank.slice(last), table, masked, observed };
+  const lineBreak = text.includes("\r\n") ? "\r\n" : "\n";
+  return {
+    text: lineBreak.repeat(before) + projected.join("\n") + lineBreak.repeat(lineBreaks(text, last, text.length)),
+    table, masked, observed,
+  };
 }
 
-/** The last document blanked whole, which every block of one version slices its surroundings from. */
-let lastBlank = { text: "", blank: "" };
-
-/**
- * A document with every line made spaces, its line breaks kept, offset for offset.
- * @param {string} text
- */
-function blankOf(text) {
-  if (lastBlank.text !== text) {
-    const blank = text.split("\n").map(piece => (piece.endsWith("\r") ? `${" ".repeat(piece.length - 1)}\r` : " ".repeat(piece.length))).join("\n");
-    lastBlank = { text, blank };
-  }
-  return lastBlank.blank;
+/** How many lines end between two offsets of a text. @param {string} text @param {number} from @param {number} to */
+function lineBreaks(text, from, to) {
+  let count = 0;
+  for (let at = text.indexOf("\n", from); at !== -1 && at < to; at = text.indexOf("\n", at + 1)) count++;
+  return count;
 }
 
 /**
@@ -129,7 +124,7 @@ function expressionsOf(body, contained) {
 }
 
 /**
- * One line with everything outside the block blanked and every interpolation masked.
+ * One line up to the end of the block, with what stands before it blanked and every interpolation masked.
  * @param {string} body  The line, without its newline or carriage return.
  * @param {number} lineStart  Document offset of the line's first character.
  * @param {number} start
@@ -139,9 +134,9 @@ function expressionsOf(body, contained) {
  */
 function maskLine(body, lineStart, start, end, spans, replaced = new Map()) {
   let out = "";
-  for (let i = 0; i < body.length; i++) {
+  for (let i = 0; i < body.length && lineStart + i < end; i++) {
     const offset = lineStart + i;
-    if (offset < start || offset >= end) { out += " "; continue; }
+    if (offset < start) { out += " "; continue; }
     const replacement = replaced.get(offset);
     if (replacement !== undefined) { out += replacement; continue; }
     out += spans.some(s => offset >= s.start && offset < s.end) ? MASK : body[i];
@@ -401,42 +396,21 @@ function toPython(position, table) {
  * says about the rest of the line describes the mask just as much. A diagnostic is therefore
  * the author's own only where it starts before every mask on its line, which is what keeps
  * the typo in `execute store reslt score #height {ns}.data` flagged at column 14.
+ * One that reaches a mask from the same word is about it too: `container.____` is unknown for its mask alone.
  *
  * The cost is a real mistake sitting after a mask on the same line, which goes unreported.
  * That is the right way round: one silent line beats a file of red on placeholders.
  *
- * @param {{ line:number, character:number }} start  Where the diagnostic points.
+ * @param {{ start: { line:number, character:number }, end: { line:number, character:number } }} range  In virtual columns.
  * @param {Map<number, { start:number, end:number }[]>} masked  Virtual columns, per line.
+ * @param {string} text  The virtual document.
  */
-function explainedByMask(start, masked) {
+function explainedByMask({ start, end }, masked, text) {
   const runs = masked.get(start.line);
-  return runs ? runs.some(run => start.character >= run.start) : false;
-}
-
-/**
- * Whether a diagnostic sits in the padding rather than in the block's own commands.
- *
- * Everything outside the block becomes a space, and a datapack parser reads the run of spaces
- * after a command as an argument that never arrived: an inline `write_function(..., "say hi")`
- * earns an "expected a space" on the `")` that closed it. Spyglass says the same about a real
- * file whose command has trailing whitespace, so nothing outside the block is the author's to answer for.
- *
- * The comparison happens in Python columns, since the content bounds are Python positions.
- * `{ns}` resolving to `mgs` moves the padding one column left of the closing quote, and a virtual column compared as it is would call that padding a command.
- *
- * @param {{ line:number, character:number }} start  Where the diagnostic points, in virtual columns.
- * @param {Map<number, { start:number, pythonWidth:number, virtualWidth:number }[]>} table
- * @param {{ line:number, character:number }} contentStart  First character of the commands, in Python columns.
- * @param {{ line:number, character:number }} contentEnd  Just past the last one, in Python columns.
- *
- * >>> outsideContent({ line: 0, character: 5 }, new Map([[0, [{ start: 0, pythonWidth: 4, virtualWidth: 3 }]]]), { line: 0, character: 0 }, { line: 0, character: 6 })
- * true
- */
-function outsideContent(start, table, contentStart, contentEnd) {
-  const { line, character } = toPython(start, table);
-  const before = line < contentStart.line || (line === contentStart.line && character < contentStart.character);
-  const after = line > contentEnd.line || (line === contentEnd.line && character >= contentEnd.character);
-  return before || after;
+  if (!runs) return false;
+  const line = text.split("\n")[start.line];
+  return runs.some(run => start.character >= run.start
+    || ((end.line > start.line || end.character >= run.start) && !/\s/.test(line.slice(start.character, run.start))));
 }
 
 /**
@@ -444,6 +418,7 @@ function outsideContent(start, table, contentStart, contentEnd) {
  *
  * Minecraft trims every function line, so trailing whitespace is never a missing argument.
  * A blanked escape makes some: `f"tag @a remove x\n"` reaches the parser as `tag @a remove x  `.
+ * One pointing just past a line that ends in none is about a command left unfinished.
  *
  * @param {string} text  The virtual document.
  * @param {{ line:number, character:number }} start  Where the diagnostic points, in virtual columns.
@@ -452,8 +427,8 @@ function outsideContent(start, table, contentStart, contentEnd) {
  * true
  */
 function inTrailingWhitespace(text, start) {
-  const line = text.split("\n")[start.line] ?? "";
-  return line.slice(start.character).trim() === "";
+  const line = (text.split("\n")[start.line] ?? "").replace(/\r$/, "");
+  return start.character < line.length && line.slice(start.character).trim() === "";
 }
 
 /**
@@ -526,7 +501,6 @@ module.exports = {
   toVirtual,
   toPython,
   explainedByMask,
-  outsideContent,
   inTrailingWhitespace,
   crossesSubstitution,
   sanitizeName,

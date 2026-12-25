@@ -8,11 +8,13 @@
 // comes home with no build and no source map. That is `live`, and it is why nothing under the
 // build output is ever opened here.
 //
-// The other is the generated .mcfunction files the author has open themselves. What the server
-// says about each is kept in `captured`, because VS Code disposes a document nothing is
+// The other is the generated .mcfunction files, the ones the author has open with Spyglass and
+// all of them with Glare. What the server says about each is kept in `captured`, because VS Code disposes a document nothing is
 // looking at and the server drops its diagnostics with it. Where the two describe the same
 // mistake, the live one wins: it knows the columns, and the generated file knows only a line.
 
+const fs = require("fs");
+const path = require("path");
 const vscode = require("vscode");
 const sourcemap = require("./sourcemap");
 const navigation = require("./navigation");
@@ -30,11 +32,18 @@ const COLLECTION_NAME = "stewbeet";
  *  than in a generated file nobody opens. */
 const DEFAULT_DENYLIST = ["undeclaredSymbol"];
 
+/** What Glare calls the `undeclaredSymbol` of Spyglass. */
+const GLARE_UNDECLARED = ["correctness/undefined-symbol", "correctness/undefined-function", "correctness/undefined-function-tag"];
+
 /** Spyglass names the rule at the end of the message rather than in `code`. */
 const RULE_IN_MESSAGE = /\(rule:\s*([^)\s]+)\s*\)\s*$/;
 
-/** The server reports on a virtual document in bursts as it parses it. */
+/** How long after a keystroke the blocks are read again, since another usually follows. */
 const LIVE_DEBOUNCE_MS = 120;
+
+/** The same once the server has spoken, which it does in bursts. Glare answers a wake before it reports,
+ *  so what it says always waits for this one. */
+const REPORT_DEBOUNCE_MS = 25;
 
 /** How often the blocks are woken with nothing having changed. VS Code lets go of a document
  *  nothing is showing once too many have been opened, and the server stops reporting on it
@@ -74,8 +83,8 @@ const captured = new Map();
  */
 function capture(uri) {
   const diagnostics = vscode.languages.getDiagnostics(uri);
-  const open = vscode.workspace.textDocuments.some(doc => doc.uri.toString() === uri.toString());
-  if (diagnostics.length === 0 && !open && captured.has(uri.fsPath)) return false;
+  const isOpen = () => vscode.workspace.textDocuments.some(doc => doc.uri.toString() === uri.toString());
+  if (diagnostics.length === 0 && captured.has(uri.fsPath) && !isOpen()) return false;
 
   captured.set(uri.fsPath, diagnostics);
   return true;
@@ -86,6 +95,9 @@ function isGenerated(uri) {
   return uri.scheme === "file" && uri.fsPath.endsWith(".mcfunction");
 }
 
+/** @type {NodeJS.Timeout | undefined} */
+let publishTimer;
+
 /** @param {vscode.DiagnosticChangeEvent} event */
 function onDiagnosticsChanged(event) {
   let touched = false;
@@ -94,7 +106,11 @@ function onDiagnosticsChanged(event) {
     if (uri.scheme === virtual.SCHEME) { scheduleLive({ wake: "none" }); continue; }
     if (isGenerated(uri) && capture(uri)) touched = true;
   }
-  if (touched) publish();
+  // Glare reports on every generated file as the project opens, and each publish goes through all of them.
+  if (touched) {
+    clearTimeout(publishTimer);
+    publishTimer = setTimeout(publish, LIVE_DEBOUNCE_MS);
+  }
 }
 
 // Relay
@@ -208,7 +224,7 @@ function status() {
     livePasses,
     driftFiles: drift.size(),
     openSources: vscode.workspace.textDocuments.filter(d => virtual.isProjected(d)).length,
-    published: published.length,
+    published: published.size,
   };
 }
 
@@ -229,30 +245,32 @@ const WAKE_RANK = { none: 0, changed: 1, all: 2 };
 function scheduleLive({ wake }) {
   if (WAKE_RANK[wake] > WAKE_RANK[wakeNext]) wakeNext = wake;
   if (liveTimer) clearTimeout(liveTimer);
-  liveTimer = setTimeout(() => { liveTimer = undefined; void collectLive(); }, LIVE_DEBOUNCE_MS);
+  const delay = wakeNext === "none" ? REPORT_DEBOUNCE_MS : LIVE_DEBOUNCE_MS;
+  liveTimer = setTimeout(() => { liveTimer = undefined; void collectLive(); }, delay);
 }
 
-/** What was last published, so writing it does not trigger another pass through our own event. */
-let published = "";
+/** What was last published on each source file. @type {Map<string, string>} */
+const published = new Map();
 
 /**
  * Rebuild the source-side collection from both sources.
  *
  * The denylist is applied here rather than at capture time, so changing the setting takes
  * effect without waiting for a rebuild. Writing the collection fires `onDidChangeDiagnostics`,
- * which is what calls this in the first place, so an unchanged result returns before touching
- * the collection and the cycle stops.
+ * which is what calls this in the first place, so a file whose diagnostics are unchanged is not
+ * written and the cycle stops. A keystroke then costs its own file, not the thousands of
+ * diagnostics Glare has about the rest of the project.
  */
 function publish() {
   if (!collection) return;
   const config = vscode.workspace.getConfiguration(CFG_KEY);
   if (!config.get("sourceMapDiagnostics", true)) {
-    if (published === "") return;
-    published = "";
+    published.clear();
     collection.clear();
     return;
   }
   const denylist = new Set(config.get("diagnosticRuleDenylist", DEFAULT_DENYLIST));
+  if (denylist.has("undeclaredSymbol") && !namesDependencies()) GLARE_UNDECLARED.forEach(rule => denylist.add(rule));
 
   /** @type {Map<string, vscode.Diagnostic[]>} */
   const bySourceFile = new Map();
@@ -283,17 +301,25 @@ function publish() {
     }
   }
 
-  const fingerprint = JSON.stringify([...bySourceFile].map(
-    ([file, diagnostics]) => [file, diagnostics.map(d => `${d.range.start.line} ${d.message}`).sort()]));
-  if (fingerprint === published) return;
-  published = fingerprint;
-  log(`relaying ${[...bySourceFile.values()].reduce((n, d) => n + d.length, 0)} diagnostic(s) `
-    + `onto ${bySourceFile.size} source file(s), from ${captured.size} captured generated file(s)`);
-
-  collection.clear();
-  for (const [file, diagnostics] of bySourceFile) {
+  for (const file of new Set([...published.keys(), ...bySourceFile.keys()])) {
+    const diagnostics = bySourceFile.get(file) ?? [];
+    const fingerprint = JSON.stringify(diagnostics.map(d => `${d.range.start.line} ${d.message}`).sort());
+    if (fingerprint === published.get(file)) continue;
+    published.set(file, fingerprint);
+    log(`relaying ${diagnostics.length} diagnostic(s) onto ${file}, from ${captured.size} captured generated file(s)`);
     collection.set(vscode.Uri.file(file), diagnostics);
   }
+}
+
+/** Whether a `glare.toml` names the packs this one uses, since a name Glare then finds nowhere is a mistake. */
+function namesDependencies() {
+  return (vscode.workspace.workspaceFolders ?? []).some(folder => {
+    try {
+      return /^\s*dependencies\s*=/m.test(fs.readFileSync(path.join(folder.uri.fsPath, "glare.toml"), "utf8"));
+    } catch {
+      return false;
+    }
+  });
 }
 
 /** Capture every generated file VS Code already has diagnostics for, then publish. */
@@ -316,7 +342,8 @@ function forget(uri) {
  */
 function reload() {
   captured.clear();
-  published = "";
+  published.clear();
+  collection?.clear();
   navigation.forgetMaps();
   // The reason to ask for this by hand is a build the watcher could not see, so the lines the
   // maps name are the saved ones again.
@@ -356,7 +383,7 @@ function registerDiagnosticRelay(context) {
     vscode.workspace.onDidChangeTextDocument(e => {
       if (virtual.isProjected(e.document)) scheduleLive({ wake: "changed" });
     }),
-    { dispose: () => { if (liveTimer) clearTimeout(liveTimer); } },
+    { dispose: () => { clearTimeout(liveTimer); clearTimeout(publishTimer); } },
     { dispose: () => clearInterval(keepalive) },
   );
   refresh();
