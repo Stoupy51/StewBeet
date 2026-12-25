@@ -2,6 +2,7 @@
 # Test: stewbeet.plugins.finalyze.dependencies
 # Verifies the full Lantern Load setup: minecraft:load tag, load:_private/init function,
 # load:load tag referencing this pack, and the {ns}:load tag.
+# Also that a library is unpacked for Glare, as glare.toml asks.
 
 id: "tns"
 name: "Test Finalyze Dependencies"
@@ -32,4 +33,5 @@ pipeline:
 meta:
     stewbeet:
         source_lore: "auto"
+        libs_folder: ".beet_cache/test_libs"
 

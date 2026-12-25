@@ -52,3 +52,10 @@ def beet_default(ctx: Context):
 	assert "load:_private/init" in ctx.data.function_tags, \
 		"load:_private/init tag must be created"
 
+	# Library unpacked for Glare
+	fluid = ctx.cache["stewbeet_libs"].directory / "fluid"
+	assert (fluid / "data/fluid/function/enumerate.mcfunction").exists(), \
+		"the library must be unpacked in the folder glare.toml names"
+	assert "81" not in (fluid / "pack.mcmeta").read_text(encoding="utf-8"), \
+		"the library must take the pack formats of the project, or Glare leaves it out"
+

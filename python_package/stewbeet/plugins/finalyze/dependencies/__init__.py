@@ -19,6 +19,7 @@ from ....core.constants import LATEST_MC_VERSION, MORE_DATA_VERSIONS
 from ....core.utils.io import write_function, write_tag, write_versioned_function
 from ....dependencies.download_manager import get_lib_paths
 from ....dependencies.official_libs import OFFICIAL_LIBS, detection_markers, official_lib_used
+from .unpacked import unpack_libraries
 
 # Constants
 VERSION_PARTS: tuple[str, ...] = ("major", "minor", "patch")
@@ -108,6 +109,7 @@ def beet_default(ctx: Context) -> None:
 	link_libraries(ns)
 	if dependencies:
 		write_dependency_checks(ns, dependencies)
+	unpack_libraries(ctx)
 
 
 def detect_libraries(ns: str) -> None:
