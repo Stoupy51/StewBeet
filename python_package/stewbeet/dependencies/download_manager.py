@@ -72,8 +72,9 @@ def mc_floats(mc_versions: list[str]) -> list[float]:
 
 	Snapshots of the next version compare as newer than the current release, and release candidates as older:
 
-	>>> [round(x, 6) for x in mc_floats(["1.21.11", "26.3-snapshot-1", "26.2-rc1", "infinite"])]
-	[1.021011, 26.003001, 26.001999]
+	>>> old, candidate, release, snapshot = mc_floats(["1.21.11", "26.2-rc1", "26.2", "26.3-snapshot-1", "infinite"])
+	>>> old < candidate < release < snapshot
+	True
 	"""
 	floats = (stp.version_to_float(s, error=False) for s in mc_versions if s != "infinite")
 	return [f for f in floats if f is not None]
