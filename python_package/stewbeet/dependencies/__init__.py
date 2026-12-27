@@ -45,7 +45,6 @@ from .network import (
 	TLS_WORKAROUND as TLS_WORKAROUND,
 	TRANSIENT_STATUS as TRANSIENT_STATUS,
 	TransientDownloadError as TransientDownloadError,
-	attempt_download as attempt_download,
 	cached_json as cached_json,
 	cached_zip as cached_zip,
 	connectivity_verdict as connectivity_verdict,

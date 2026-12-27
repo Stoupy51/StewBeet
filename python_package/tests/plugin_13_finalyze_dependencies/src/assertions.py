@@ -2,7 +2,14 @@
 # Assertions for: stewbeet.plugins.finalyze.dependencies
 
 # Imports
-from beet import Context
+from collections.abc import Iterator
+from http.server import HTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Thread
+from typing import override
+
+from beet import Cache, Context
 
 
 # Main entry point
@@ -58,4 +65,23 @@ def beet_default(ctx: Context):
 		"the library must be unpacked in the folder glare.toml names"
 	assert "81" not in (fluid / "pack.mcmeta").read_text(encoding="utf-8"), \
 		"the library must take the pack formats of the project, or Glare leaves it out"
+
+	# Any download of beet's caches outlives a busy server
+	with TemporaryDirectory() as tmp, HTTPServer(("127.0.0.1", 0), BusyOnceHandler) as server:
+		Thread(target=server.serve_forever, daemon=True).start()
+		downloaded: Path = Cache(Path(tmp, "cache")).download(f"http://127.0.0.1:{server.server_port}/data.json")
+		server.shutdown()
+		assert downloaded.read_bytes() == b"content", \
+			"a download answered by a 503 must be tried again"
+
+
+class BusyOnceHandler(SimpleHTTPRequestHandler):
+	""" Answers 503 to the first request, then the content. """
+	statuses: Iterator[int] = iter((503, 200))
+
+	@override
+	def do_GET(self) -> None:
+		self.send_response(next(self.statuses))
+		self.end_headers()
+		self.wfile.write(b"content")
 

@@ -14,18 +14,21 @@ import logging
 import os
 import sys
 from collections.abc import Callable, Iterator
+from contextlib import closing
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 from urllib.request import Request, urlopen
 
 import beet.core.cache
 import beet.library.utils
 import stouputils as stp
 from beet import Cache, Pack, PngFile
-from beet.core.utils import FileSystemPath
+from beet.core.cache import DownloadManager
+from beet.core.utils import FileSystemPath, log_time
 from PIL import Image
 
 from ...core.constants import DOWNLOAD_TIMEOUT
+from ...dependencies.network import DOWNLOAD_ATTEMPTS, DOWNLOAD_DELAY, TransientDownloadError, is_transient
 
 # Variables
 patches_applied: bool = False
@@ -60,10 +63,36 @@ def fast_list_files(directory: FileSystemPath) -> Iterator[Path]:
 def timed_urlopen(url: str | Request, *args: Any, **kwargs: Any) -> Any:
 	""" Drop-in replacement for the `urlopen` of `beet.core.cache`, which passes no timeout and so waits forever on a silent server.
 
-	A timeout raises `TimeoutError`, which the library downloader retries like any other transient failure.
+	A timeout raises `TimeoutError`, which `attempt_download` retries like any other transient failure.
 	"""
 	kwargs.setdefault("timeout", DOWNLOAD_TIMEOUT)
 	return urlopen(url, *args, **kwargs)
+
+
+@stp.retry(
+	exceptions=TransientDownloadError, max_attempts=DOWNLOAD_ATTEMPTS, delay=DOWNLOAD_DELAY, backoff=2.0, message="Download failed"
+)
+def attempt_download(request: Request) -> bytes:
+	""" The body answered to a request, an empty one counting as a failure. """
+	try:
+		with timed_urlopen(request) as response:
+			body: bytes = response.read()
+		if not body:
+			raise ConnectionError("the server accepted the request but sent an empty body")
+		return body
+	except Exception as exc:
+		if is_transient(exc):
+			raise TransientDownloadError(f"'{request.full_url}': {exc}") from exc
+		raise
+
+
+def retrying_retrieve(self: DownloadManager, request: Request, fileobj: BinaryIO) -> None:
+	""" Drop-in replacement for `DownloadManager.retrieve`, which fails the build on the first 503 of a busy server.
+
+	beet only calls it for a file missing from the cache: refreshing an existing one stays a single attempt, as its copy still serves.
+	"""
+	with log_time(f'Download "{request.full_url}".'), closing(fileobj):
+		fileobj.write(attempt_download(request))
 
 
 def discarding_empty_download(download: Callable[..., Path]) -> Callable[..., Path]:
@@ -212,6 +241,7 @@ def apply_beet_patches() -> None:
 
 	# Same rebinding for every download of beet's caches: the client jar, the libraries, the APIs
 	beet.core.cache.urlopen = timed_urlopen  # pyright: ignore[reportPrivateImportUsage]
+	DownloadManager.retrieve = retrying_retrieve
 	Cache.download = discarding_empty_download(Cache.download)
 
 	# Retry saving when another program (vscode, Minecraft, ...) holds a file locked for a moment

@@ -129,14 +129,12 @@ class TransientDownloadError(Exception):
 
 # Functions
 def is_transient(exc: BaseException) -> bool:
-	""" Whether a download exception is worth another attempt: a throttled API, a cut connection, or a locked cache file.
+	""" Whether a request that raised is worth another attempt: a busy server or a cut connection.
 
 	>>> is_transient(HTTPError("", 429, "Too Many Requests", {}, None))
 	True
 	>>> is_transient(HTTPError("", 404, "Not Found", {}, None))
 	False
-	>>> is_transient(PermissionError(13, "being used by another process"))
-	True
 	>>> is_transient(URLError(ConnectionResetError()))
 	True
 	"""
@@ -144,7 +142,7 @@ def is_transient(exc: BaseException) -> bool:
 		return exc.code in TRANSIENT_STATUS
 	if isinstance(exc, URLError):
 		return isinstance(exc.reason, BaseException) and is_transient(exc.reason)
-	return isinstance(exc, PermissionError | ConnectionError | TimeoutError)
+	return isinstance(exc, ConnectionError | TimeoutError)
 
 
 def download_lock(target: Path) -> Lock:
@@ -249,29 +247,13 @@ def describe_body(text: str) -> str:
 	return snippet
 
 
-@stp.retry(
-	exceptions=TransientDownloadError, max_attempts=DOWNLOAD_ATTEMPTS, delay=DOWNLOAD_DELAY, backoff=2.0, message="Download failed"
-)
-def attempt_download(cache: Cache, url: str, target: Path) -> Path:
-	""" One download attempt, failing on an empty body rather than caching it as the content. """
-	try:
-		result: Path = cache.download(url, target, headers=HEADERS)
-		if result.stat().st_size == 0:
-			result.unlink(missing_ok=True)
-			raise ConnectionError("the server accepted the request but sent an empty body")
-		return result
-	except Exception as exc:
-		if is_transient(exc):
-			raise TransientDownloadError(f"'{url}': {exc}") from exc
-		raise
-
-
+@stp.retry(exceptions=PermissionError, max_attempts=DOWNLOAD_ATTEMPTS, delay=DOWNLOAD_DELAY, backoff=2.0, message="Cache file locked")
 def download_to_cache(ctx: Context, url: str, path: Path | None = None) -> Path:
-	""" Download *url* through beet's cache, one thread at a time per file, retrying what can still succeed. """
+	""" Download *url* through beet's cache, one thread at a time per file, waiting for a cache file another process holds. """
 	cache: Cache = ctx.cache["stewbeet"]
 	target: Path = path if path is not None else cache.get_path(url)
 	with download_lock(target):
-		return attempt_download(cache, url, target)
+		return cache.download(url, target, headers=HEADERS)
 
 
 def refresh_json(cache: Cache, url: str, path: Path) -> None:
