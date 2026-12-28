@@ -3,7 +3,7 @@
 A missing texture renders transparent, so a trim layer that failed to resolve leaves both chestplate renders identical.
 """
 # Imports
-from beet import Context
+from beet import Context, ItemModel, Model
 from PIL import Image
 
 from stewbeet import Item, Mem, ensure_item_images
@@ -39,4 +39,14 @@ def beet_default(ctx: Context):
 	assert undyed.tobytes() == plain.tobytes(), "the condition did not fall back to the plain chestplate"
 	assert dyed.tobytes() not in (plain.tobytes(), corner), "the composite did not draw both of its models"
 	assert Image.open(images["tir:vanilla_look"]).getbbox() is not None, "the vanilla item model rendered fully transparent"
+
+	# A generated item model holds the tint of its texture, which the model alone does not know
+	ctx.assets["tir:item/tinted"] = Model({"parent": "item/generated", "textures": {"layer0": "minecraft:item/paper"}})
+	ctx.assets["tir:tinted"] = ItemModel({"model": {
+		"type": "minecraft:model", "model": "tir:item/tinted", "tints": [{"type": "minecraft:dye", "default": [1.0, 0.0, 0.0]}],
+	}})
+	Item(id="tinted", components={"item_model": "tir:tinted"})
+	tinted: Image.Image = Image.open(ensure_item_images(["tinted"], cache_assets=False)["tir:tinted"]).convert("RGB")
+	red, green, blue = (channel.getbbox() for channel in tinted.split())
+	assert red is not None and green is None and blue is None, "the tint is missing from the render"
 

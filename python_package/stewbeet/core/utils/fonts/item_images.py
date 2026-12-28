@@ -183,8 +183,7 @@ def build_model_resolver_queue(path: str, ns: str, cache_assets: bool, only: Ite
 		cache_assets: Skip items whose PNG already exists.
 		only:         Restrict to these item ids, or None for every definition.
 	Returns:
-		dict[str, str | Item]: Mapping of destination PNG path to the resource pack model to render, or to the definition
-			whose user-set "item_model" component is rendered through its items/ definition.
+		dict[str, str | Item]: Mapping of destination PNG path to what `render_source` answers for the item.
 	"""
 	for_model_resolver: dict[str, str | Item] = {}
 	for item in (Mem.definitions.keys() if only is None else only):
@@ -201,7 +200,7 @@ def render_source(item: str, ns: str) -> str | Item | None:
 	""" What model_resolver renders an item from, None when there is nothing to render.
 
 	Returns:
-		The definition when its "item_model" component is user-set, else the resource pack model path.
+		The definition when its "item_model" component is user-set or its item model holds tints, else the resource pack model path.
 	"""
 	rp_path: str
 	model: Model | None
@@ -212,6 +211,11 @@ def render_source(item: str, ns: str) -> str | Item | None:
 		if obj.item_model != obj.generated_item_model:
 			# Vanilla item models are not in the project pack, model_resolver reads them from the game assets
 			return obj if obj.item_model.namespace == "minecraft" or obj.item_model.exists() else None
+
+		definition = obj.generated_item_model.get()
+		if definition is not None and '"tints"' in definition.text:
+			return obj
+
 		rp_path = obj.model
 		model = obj.model.get()
 	else:
