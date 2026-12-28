@@ -186,11 +186,12 @@ mc_supports: ["26.3", "infinite"]
 
 ### `model_resolver`
 
-Configures the renderer that draws the item images. `use_cache` reuses the dynamic textures it extracts, instead of extracting them again on every build.
+Configures the renderer that draws the item images. `use_cache` reuses the dynamic textures it extracts, instead of extracting them again on every build. `gui_lighting` lights the items from the front with `studio`, the default in StewBeet, or like the game's inventory with `vanilla`. Delete the images already rendered after changing it.
 
 ```yaml
 model_resolver:
     use_cache: true
+    gui_lighting: studio
 ```
 
 ### `mecha`

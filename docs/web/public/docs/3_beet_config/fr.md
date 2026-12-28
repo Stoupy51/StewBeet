@@ -186,11 +186,12 @@ mc_supports: ["26.3", "infinite"]
 
 ### `model_resolver`
 
-Configure le moteur de rendu qui dessine les images d'items. `use_cache` réutilise les textures dynamiques qu'il extrait, au lieu de les extraire de nouveau à chaque build.
+Configure le moteur de rendu qui dessine les images d'items. `use_cache` réutilise les textures dynamiques qu'il extrait, au lieu de les extraire de nouveau à chaque build. `gui_lighting` éclaire les items de face avec `studio`, la valeur par défaut dans StewBeet, ou comme l'inventaire du jeu avec `vanilla`. Supprimez les images déjà rendues après l'avoir changé.
 
 ```yaml
 model_resolver:
     use_cache: true
+    gui_lighting: studio
 ```
 
 ### `mecha`

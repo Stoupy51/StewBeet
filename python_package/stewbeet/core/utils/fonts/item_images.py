@@ -235,6 +235,7 @@ def run_model_resolver(for_model_resolver: dict[str, str | Item]) -> None:
 		from model_resolver.render import Render as ModelResolverRender
 		from model_resolver.utils import resolve_key
 
+		Mem.ctx.meta.setdefault("model_resolver", {}).setdefault("gui_lighting", "studio")
 		render = ModelResolverRender(Mem.ctx)  # pyright: ignore[reportCallIssue]
 		for dst_path, source in for_model_resolver.items():
 			if isinstance(source, str):
