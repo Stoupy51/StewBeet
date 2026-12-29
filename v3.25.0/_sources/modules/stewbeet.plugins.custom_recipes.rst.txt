@@ -1,0 +1,39 @@
+🍳 custom_recipes
+================================
+
+.. automodule:: stewbeet.plugins.custom_recipes
+
+awakened_forge
+----------------------------
+
+.. automodule:: stewbeet.plugins.custom_recipes.awakened_forge
+
+furnace
+--------------
+
+.. automodule:: stewbeet.plugins.custom_recipes.furnace
+
+pulverizer
+--------------------
+
+.. automodule:: stewbeet.plugins.custom_recipes.pulverizer
+
+silent
+------------
+
+.. automodule:: stewbeet.plugins.custom_recipes.silent
+
+smithed
+--------------
+
+.. automodule:: stewbeet.plugins.custom_recipes.smithed
+
+unjank
+------------
+
+.. automodule:: stewbeet.plugins.custom_recipes.unjank
+
+vanilla
+--------------
+
+.. automodule:: stewbeet.plugins.custom_recipes.vanilla

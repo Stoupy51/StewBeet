@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stewbeet/switcher.json"
-    data-current="3.24.1"
+    data-current="3.25.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>3.24.1</span>
+    <span>3.25.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -631,13 +631,11 @@ so the two are kept apart rather than reported as one another.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="stewbeet.dependencies.network.is_transient">
 <span class="sig-name descname"><span class="pre">is_transient</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">exc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">BaseException</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/dependencies/network.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.dependencies.network.is_transient" title="Link to this definition">#</a></dt>
-<dd><p>Whether a download exception is worth another attempt: a throttled API, a cut connection, or a locked cache file.</p>
+<dd><p>Whether a request that raised is worth another attempt: a busy server or a cut connection.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nf">is_transient</span><span class="p">(</span><span class="nc">HTTPError</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="mi">429</span><span class="p">,</span> <span class="s2">"Too Many Requests"</span><span class="p">,</span> <span class="p">{},</span> <span class="kc">None</span><span class="p">))</span>
 <span class="go">True</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nf">is_transient</span><span class="p">(</span><span class="nc">HTTPError</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="mi">404</span><span class="p">,</span> <span class="s2">"Not Found"</span><span class="p">,</span> <span class="p">{},</span> <span class="kc">None</span><span class="p">))</span>
 <span class="go">False</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nf">is_transient</span><span class="p">(</span><span class="ne">PermissionError</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="s2">"being used by another process"</span><span class="p">))</span>
-<span class="go">True</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nf">is_transient</span><span class="p">(</span><span class="nc">URLError</span><span class="p">(</span><span class="ne">ConnectionResetError</span><span class="p">()))</span>
 <span class="go">True</span>
 </pre></div>
@@ -711,20 +709,6 @@ so the two are kept apart rather than reported as one another.</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="stewbeet.dependencies.network.attempt_download">
-<span class="sig-name descname"><span class="pre">attempt_download</span></span><span class="sig-paren">(</span>
-
-<dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Cache</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">target</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em>,</dd>
-</dl>
-
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Path</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/dependencies/network.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.dependencies.network.attempt_download" title="Link to this definition">#</a></dt>
-<dd><p>One download attempt, failing on an empty body rather than caching it as the content.</p>
-</dd></dl>
-
-<dl class="py function">
 <dt class="sig sig-object py" id="stewbeet.dependencies.network.download_to_cache">
 <span class="sig-name descname"><span class="pre">download_to_cache</span></span><span class="sig-paren">(</span>
 
@@ -735,7 +719,7 @@ so the two are kept apart rather than reported as one another.</p>
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Path</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/dependencies/network.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.dependencies.network.download_to_cache" title="Link to this definition">#</a></dt>
-<dd><p>Download <em>url</em> through beet’s cache, one thread at a time per file, retrying what can still succeed.</p>
+<dd><p>Download <em>url</em> through beet’s cache, one thread at a time per file, waiting for a cache file another process holds.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -871,7 +855,6 @@ and beet counts the first attempt as the refresh, so a retry would silently keep
 <li><a class="reference internal" href="#stewbeet.dependencies.network.socket_hint"><code class="docutils literal notranslate"><span class="pre">socket_​hint()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.dependencies.network.describe_network_error"><code class="docutils literal notranslate"><span class="pre">describe_​network_​error()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.dependencies.network.describe_body"><code class="docutils literal notranslate"><span class="pre">describe_​body()</span></code></a></li>
-<li><a class="reference internal" href="#stewbeet.dependencies.network.attempt_download"><code class="docutils literal notranslate"><span class="pre">attempt_​download()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.dependencies.network.download_to_cache"><code class="docutils literal notranslate"><span class="pre">download_​to_​cache()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.dependencies.network.refresh_json"><code class="docutils literal notranslate"><span class="pre">refresh_​json()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.dependencies.network.cached_json"><code class="docutils literal notranslate"><span class="pre">cached_​json()</span></code></a></li>
@@ -946,5 +929,5 @@ and beet counts the first attempt as the refresh, so a retry would silently keep
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=d1c46438"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=1c4bc01a"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

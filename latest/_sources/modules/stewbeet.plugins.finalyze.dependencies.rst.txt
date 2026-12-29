@@ -7,3 +7,8 @@ silent
 ------------
 
 .. automodule:: stewbeet.plugins.finalyze.dependencies.silent
+
+unpacked
+----------------
+
+.. automodule:: stewbeet.plugins.finalyze.dependencies.unpacked
