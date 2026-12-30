@@ -32,8 +32,10 @@ if TYPE_CHECKING:
 
 
 class LinearRenderer(CraftRenderer):
-	""" Shared single-row layout (ingredient on the left, result on the right). """
+	""" Shared single-row layout (ingredient on the left, result on the right), over a template with the slots of ``pulverizing.png``. """
 	__slots__ = ()
+	template_ascent: ClassVar[int] = 4
+	template_hover_ascent: ClassVar[int] = 1
 
 	def render_body(self, r: RecipeRenderer, craft: JsonDict, name: str, content: list[TextComponent], result_component: JsonDict, page_font: str, use_dialog: bool, add_change_page_to_ingr: bool) -> None:
 		""" One ingredient -> result row, duplicated for the two-row hover trick. """

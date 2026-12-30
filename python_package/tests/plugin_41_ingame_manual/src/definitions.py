@@ -1,16 +1,32 @@
 
 # Imports
+from dataclasses import dataclass
+
 from beet import Context
 from PIL import Image
 
 from stewbeet import *
 
 
+# A machine of the pack, with its own recipe type
+@dataclass(kw_only=True)
+class PressRecipe(RecipeBase):
+	ingredient: Ingr
+	type: str = "test_press"
+
+
+class PressRenderer(LinearRenderer):
+	types = ("test_press",)
+	name = "Press"
+	template = Image.new("RGBA", (188, 110), (255, 0, 0, 255))
+
+
 # Main entry point
 def beet_default(ctx: Context):
 	for number in range(5):
 		Item(id=f"many_{number}", manual_category="many")
-	Item(id="alone", manual_category="single")
+	Item(id="alone", manual_category="single", recipes=[PressRecipe(ingredient=Ingr("many_0"))])
+	register_craft_renderer(PressRenderer())
 	add_item_name_and_lore_if_missing()
 	add_private_custom_data_for_namespace()
 

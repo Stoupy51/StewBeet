@@ -26,7 +26,7 @@ from .pages import (
 	TexturePage,
 )
 from .paths import template_path
-from .recipes import CraftRenderer, WikiButtonRender, register_craft_renderer
+from .recipes import CraftRenderer, LinearRenderer, WikiButtonRender, register_craft_renderer
 from .refs import PageRef
 
 __all__ = [
@@ -38,6 +38,7 @@ __all__ = [
 	"CustomPage",
 	"IntroPage",
 	"ItemPage",
+	"LinearRenderer",
 	"Manual",
 	"ManualConfig",
 	"Page",

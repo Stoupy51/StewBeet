@@ -1,7 +1,7 @@
 """Recipe-type renderer base class and the global registry.
 
 Each recipe type has one :class:`CraftRenderer` that owns *all* of its rendering: the main page layout (:meth:`render_body`),
-the wiki-button hover lines (:meth:`append_hover`), its human name (:attr:`name`) and its template glyph (:meth:`static_glyph`).
+the wiki-button hover lines (:meth:`append_hover`), its human name (:attr:`name`) and its template (:attr:`template`, or :meth:`static_glyph`).
 Renderers register themselves into :data:`CRAFT_RENDERERS` via :func:`register_craft_renderer`, so adding a recipe type is one new
 file + one call.
 
@@ -25,6 +25,7 @@ from importlib import import_module
 from typing import TYPE_CHECKING, ClassVar
 
 from beet.core.utils import TextComponent
+from PIL import Image
 from stouputils.typing import JsonDict
 
 from ....core.cls.recipes.ingredients import Ingr
@@ -38,7 +39,7 @@ if TYPE_CHECKING:
 class CraftRenderer:
 	""" Base class for a recipe-type renderer.
 
-	Subclass it, set :attr:`types` (and optionally :attr:`name`), override the render methods you need,
+	Subclass it, set :attr:`types` (and optionally :attr:`name` and :attr:`template`), override the render methods you need,
 	then call :func:`register_craft_renderer` on an instance.
 
 	>>> class _EchoRenderer(CraftRenderer):
@@ -57,11 +58,17 @@ class CraftRenderer:
 	name: ClassVar[str] = ""
 	""" Human title shown in the wiki-button hover. Empty = no title line (e.g. crafting recipes). """
 
-	def static_glyph(self, craft: JsonDict) -> str:
-		""" The character drawing this craft's template on the first line of its page (empty if the type has no template).
+	template: ClassVar[str | Image.Image | None] = None
+	""" The picture of the empty slots drawn behind the items: a project path, a ``manual_overrides`` filename or an image. """
+	template_ascent: ClassVar[int] = 1
+	""" Raises the template on the page as it grows, in pixels. """
+	template_hover_ascent: ClassVar[int] = -2
+	""" The same in the wiki-button hover, whose lines are one pixel taller than those of the page. """
+	template_height: ClassVar[int] = 58
+	""" Height of the template on screen, in pixels, its width following its proportions. """
 
-		Called several times per craft: get the character once, from ``get_manual().images.register_full_page_glyph(...)`` in your setup.
-		"""
+	def static_glyph(self, craft: JsonDict) -> str:
+		""" A character already registered in the manual font to draw instead of :attr:`template`, empty to draw the template. """
 		return ""
 
 	def render_body(self, r: RecipeRenderer, craft: JsonDict, name: str, content: list[TextComponent], result_component: JsonDict, page_font: str, use_dialog: bool, add_change_page_to_ingr: bool) -> None:

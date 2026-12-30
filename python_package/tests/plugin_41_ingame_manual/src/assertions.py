@@ -33,6 +33,15 @@ def beet_default(ctx: Context):
 	widths: list[int] = [dialog.data["body"][1]["width"] for name, dialog in ctx.data.dialogs.items() if "/page_" in name]
 	assert sorted(widths) == [140] * 9 + [162], f"Only the page with a wide grid must have a wider body: {widths}"
 
+	# The template of a custom recipe type has one character for the pages and one for the hovers, whatever the crafts using it
+	providers: JsonList = ctx.assets.fonts["tns:manual"].data["providers"]
+	press: list[JsonDict] = [provider for provider in providers if provider.get("file") == "tns:font/page/recipe_test_press.png"]
+	assert [provider["ascent"] for provider in press] == [4, 1], f"The template is registered with the wrong ascents: {press}"
+	on_page, in_hover = ("".join(provider["chars"]) for provider in press)
+	assert on_page in "".join(text_of(part) for part in bodies["Alone"]), "The page of a pressed item must draw the template"
+	for title in ("Alone", "Many 0"):
+		assert in_hover in str(bodies[title]), f"The hovers of {title} must draw the template at their own height"
+
 	# A hook left by a failed build would run in the next one of `stewbeet watch`
 	reset_build_state(ctx)
 	assert Mem.manual is None, "A build must start without the manual of the previous one"

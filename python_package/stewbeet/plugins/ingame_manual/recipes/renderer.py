@@ -33,7 +33,7 @@ from .buttons import WikiButtonRender
 from .collection import collect_for_item, convert_shapeless_to_shaped
 from .components import build_item_component, high_res_font_from_ingredient
 from .grid import invisible_copy
-from .registry import get_craft_renderer
+from .registry import CraftRenderer, get_craft_renderer
 
 if TYPE_CHECKING:
 	from ..config import ManualConfig
@@ -61,6 +61,11 @@ class RecipeRenderer:
 
 	Keyed on the definitions dict identity so watch rebuilds and later definition changes get a fresh index.
 	One renderer exists per manual build, hence caching it here. """
+
+	template_glyphs: dict[type[CraftRenderer], tuple[str, str]] = field(
+		default_factory=dict[type[CraftRenderer], tuple[str, str]], init=False, repr=False
+	)
+	""" The page and hover characters of each template, registered at its first use by :meth:`template_glyph`. """
 
 	@property
 	def config(self) -> ManualConfig:
@@ -121,7 +126,7 @@ class RecipeRenderer:
 			return content
 
 		# static_glyph runs on the still-original craft (matters for awakened forge 3x3 vs 3x4)
-		page_font: str = renderer.static_glyph(craft)
+		page_font: str = renderer.static_glyph(craft) or self.template_glyph(renderer, in_lore)
 		use_dialog: bool = self.config.use_dialog > 0 and not in_lore
 
 		if craft_type == "stardust_awakened_forge":
@@ -145,6 +150,19 @@ class RecipeRenderer:
 
 		renderer.render_body(self, craft, name, content, result_component, page_font, use_dialog, add_change_page_to_ingr)
 		return content
+
+	def template_glyph(self, renderer: CraftRenderer, in_lore: bool) -> str:
+		""" The character drawing the template of a renderer on a page or in a hover, empty without one. """
+		if renderer.template is None:
+			return ""
+		if type(renderer) not in self.template_glyphs:
+			image = self.images.load_texture(renderer.template)
+			page, hover = (
+				self.images.register_full_page_glyph(image, f"recipe_{renderer.types[0]}", ascent, renderer.template_height)
+				for ascent in (renderer.template_ascent, renderer.template_hover_ascent)
+			)
+			self.template_glyphs[type(renderer)] = page, hover
+		return self.template_glyphs[type(renderer)][in_lore]
 
 	# --- wiki button building ---
 	def render_button(self, craft: JsonDict, name: str) -> WikiButtonRender:

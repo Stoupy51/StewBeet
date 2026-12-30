@@ -19,6 +19,7 @@ import stouputils as stp
 from PIL import Image, ImageDraw, ImageFont
 from stouputils.typing import JsonDict
 
+from ...core.__memory__ import Mem
 from ...core.cls.recipes.ingredients import Ingr
 from ...core.utils.fonts import (
 	MAX_GLYPH_SIZE,
@@ -93,6 +94,19 @@ class GlyphImageBuilder:
 	""" Invisible spacer glyph per pixel width (see :meth:`invisible_spacer`). """
 
 	# --- helpers ---
+	@staticmethod
+	def load_texture(texture: str | Image.Image) -> Image.Image:
+		""" Open a texture given by the pack author, in RGBA.
+
+		A string resolves as a project path first, then against the templates dir, so a ``manual_overrides`` filename works.
+		The source is marked used because it gets re-encoded under a new name.
+		"""
+		if isinstance(texture, str):
+			source: str = texture if os.path.exists(texture) else template_path(texture)
+			Mem.used_textures.add(source)
+			texture = Image.open(source)
+		return texture.convert("RGBA")
+
 	def get_border_color(self) -> tuple[int, int, int, int]:
 		""" Border color from the top-right pixel of the case template, lightened (cached). """
 		if self._border_color is None:

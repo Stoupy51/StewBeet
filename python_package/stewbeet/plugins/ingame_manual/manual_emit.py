@@ -60,7 +60,7 @@ from .glyphs import (
 	WIKI_NONE_FONT,
 	WIKI_RESULT_OF_CRAFT_FONT,
 )
-from .paths import TEMPLATES_PATH, template_path
+from .paths import TEMPLATES_PATH
 from .recipes.grid import crop_to_grid
 
 if TYPE_CHECKING:
@@ -148,19 +148,6 @@ def register_static_providers(manual: Manual) -> None:
 	add(HOME_FONT, f("home"), HOME_ASCENT, HOME_HEIGHT)  # same advance as NONE_FONT so the prev/next gap stays aligned
 
 
-def load_page_texture(texture: str | Image.Image) -> Image.Image:
-	""" Open a per-page override texture.
-
-	A string resolves as a project path first, then against the templates dir, so a ``manual_overrides`` filename works.
-	The source is marked used because it gets re-encoded under a new name.
-	"""
-	if isinstance(texture, str):
-		source: str = texture if os.path.exists(texture) else template_path(texture)
-		Mem.used_textures.add(source)
-		return Image.open(source)
-	return texture
-
-
 def register_nav_overrides(manual: Manual) -> None:
 	""" Register dedicated glyphs for every page overriding ``book_texture`` / ``home_texture``.
 
@@ -172,16 +159,16 @@ def register_nav_overrides(manual: Manual) -> None:
 	for page in manual.pages:
 		glyph_suffix: str = page.anchor.replace(":", "_").replace(" ", "_").lower()
 		if page.book_texture is not None:
-			image = load_page_texture(page.book_texture).convert("RGBA")
+			image = manual.images.load_texture(page.book_texture)
 			drawn: tuple[int, int, int, int] | None = image.getbbox()
 			page.book_height = round(BOOK_HEIGHT * drawn[3] / image.width) if drawn else 0
 			page.book_font = manual.images.register_full_page_glyph(
 				image, f"book_{glyph_suffix}", ascent=BOOK_ASCENT, height=round(BOOK_HEIGHT * image.height / image.width)
 			)
 		if page.home_texture is not None:
-			image = load_page_texture(page.home_texture)
+			image = manual.images.load_texture(page.home_texture)
 			page.home_font = manual.images.register_full_page_glyph(
-				image.convert("RGBA"), f"home_{glyph_suffix}", ascent=HOME_ASCENT, height=HOME_HEIGHT
+				image, f"home_{glyph_suffix}", ascent=HOME_ASCENT, height=HOME_HEIGHT
 			)
 
 

@@ -20,7 +20,17 @@ from .ingredients import ALL_RECIPES_TYPES, Ingr
 # No slots=True: it turns the class-level `type` constants into member descriptors, silently breaking ~15 comparisons on them
 @dataclass(kw_only=True)
 class RecipeBase(StMapping):
-	""" Base class for all recipe types. """
+	""" Base class for all recipe types. A subclass declares a type of its own by giving `type` a default.
+
+	>>> @dataclass(kw_only=True)
+	... class PressRecipe(RecipeBase):
+	...     type: str = "electric_press"
+	>>> PressRecipe().type
+	'electric_press'
+	>>> RecipeBase(type="smeltin")
+	Traceback (most recent call last):
+	ValueError: Invalid recipe type: smeltin
+	"""
 	type: str = ""
 	""" The type of the recipe, e.g. 'crafting_shaped', 'smelting', etc. """
 	result_count: int = 1
@@ -43,7 +53,7 @@ class RecipeBase(StMapping):
 	def __post_init__(self) -> None:
 		if "minecraft:" in self.type:
 			self.type = self.type.replace("minecraft:", "", 1)
-		if self.type not in ALL_RECIPES_TYPES:
+		if not self.type or self.type not in (*ALL_RECIPES_TYPES, type(self).type):
 			raise ValueError(f"Invalid recipe type: {self.type}")
 
 	@classmethod

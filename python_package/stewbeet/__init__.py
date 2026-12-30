@@ -295,6 +295,7 @@ from .plugins.ingame_manual.api import (
 	CustomPage as CustomPage,
 	IntroPage as IntroPage,
 	ItemPage as ItemPage,
+	LinearRenderer as LinearRenderer,
 	Manual as Manual,
 	ManualConfig as ManualConfig,
 	Page as Page,

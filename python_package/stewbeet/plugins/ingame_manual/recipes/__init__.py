@@ -14,10 +14,12 @@ from .buttons import WikiButtonRender
 from .collection import convert_shapeless_to_shaped
 from .registry import CRAFT_RENDERERS, CraftRenderer, get_craft_renderer, load_builtin_renderers, register_craft_renderer
 from .renderer import RecipeRenderer
+from .types.linear import LinearRenderer
 
 __all__ = [
 	"CRAFT_RENDERERS",
 	"CraftRenderer",
+	"LinearRenderer",
 	"RecipeRenderer",
 	"WikiButtonRender",
 	"convert_shapeless_to_shaped",
