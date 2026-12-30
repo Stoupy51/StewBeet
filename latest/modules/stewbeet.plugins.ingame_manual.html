@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stewbeet/switcher.json"
-    data-current="3.25.0"
+    data-current="3.26.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>3.25.0</span>
+    <span>3.26.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -649,12 +649,6 @@ The old caching keys (<code class="docutils literal notranslate"><span class="pr
 </dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.config.ManualConfig.left_padding">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">left_padding</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/config.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.config.ManualConfig.left_padding" title="Link to this definition">#</a></dt>
-<dd><p>Category grid left padding: higher items-per-row -&gt; lower padding.</p>
-</dd></dl>
-
-<dl class="py property">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.config.ManualConfig.font">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">font</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/config.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.config.ManualConfig.font" title="Link to this definition">#</a></dt>
 <dd><p>Fully-qualified font id, e.g. <code class="docutils literal notranslate"><span class="pre">mynamespace:manual</span></code>.</p>
@@ -1004,6 +998,20 @@ those instead of globals.</p>
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.images.GlyphImageBuilder.glyphs">
 <span class="sig-name descname"><span class="pre">glyphs</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="stewbeet.core.utils.fonts.html#stewbeet.core.utils.fonts.allocator.GlyphAllocator" title="stewbeet.core.utils.fonts.allocator.GlyphAllocator"><span class="pre">GlyphAllocator</span></a></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/images.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.images.GlyphImageBuilder.glyphs" title="Link to this definition">#</a></dt>
 <dd><p>Where generated textures register their font providers.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.images.GlyphImageBuilder.load_texture">
+<span class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">load_texture</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">texture</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Image</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Image</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/images.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.images.GlyphImageBuilder.load_texture" title="Link to this definition">#</a></dt>
+<dd><p>Open a texture given by the pack author, in RGBA.</p>
+<p>A string resolves as a project path first, then against the templates dir, so a <code class="docutils literal notranslate"><span class="pre">manual_overrides</span></code> filename works.
+The source is marked used because it gets re-encoded under a new name.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1634,20 +1642,6 @@ Each function takes the <a class="reference internal" href="#stewbeet.plugins.in
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.manual_emit.load_page_texture">
-<span class="sig-name descname"><span class="pre">load_page_texture</span></span><span class="sig-paren">(</span>
-
-<dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">texture</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Image</span></span></em>,</dd>
-</dl>
-
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Image</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/manual_emit.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.manual_emit.load_page_texture" title="Link to this definition">#</a></dt>
-<dd><p>Open a per-page override texture.</p>
-<p>A string resolves as a project path first, then against the templates dir, so a <code class="docutils literal notranslate"><span class="pre">manual_overrides</span></code> filename works.
-The source is marked used because it gets re-encoded under a new name.</p>
-</dd></dl>
-
-<dl class="py function">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.manual_emit.register_nav_overrides">
 <span class="sig-name descname"><span class="pre">register_nav_overrides</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">manual</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#stewbeet.plugins.ingame_manual.manual.Manual" title="stewbeet.plugins.ingame_manual.manual.Manual"><span class="pre">Manual</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/manual_emit.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.manual_emit.register_nav_overrides" title="Link to this definition">#</a></dt>
 <dd><p>Register dedicated glyphs for every page overriding <code class="docutils literal notranslate"><span class="pre">book_texture</span></code> / <code class="docutils literal notranslate"><span class="pre">home_texture</span></code>.</p>
@@ -1758,7 +1752,7 @@ A book texture keeps the width of <code class="docutils literal notranslate"><sp
 
 <dl class="py data">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.paths.TEMPLATES_PATH">
-<span class="sig-name descname"><span class="pre">TEMPLATES_PATH</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'/tmp/stewbeet_manual_v2_templates_qaao3l8d'</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/paths.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.paths.TEMPLATES_PATH" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">TEMPLATES_PATH</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'/tmp/stewbeet_manual_v2_templates_q8ocfc_s'</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/paths.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.paths.TEMPLATES_PATH" title="Link to this definition">#</a></dt>
 <dd><p>Runtime templates folder, filled with the assets at build time and overlaid with the project’s manual_overrides.</p>
 <p>It is a per-process temporary directory, so concurrent builds never share it, removed on interpreter exit.</p>
 </dd></dl>
@@ -2027,7 +2021,6 @@ a <a class="reference internal" href="stewbeet.plugins.ingame_manual.pages.html#
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.config.ManualConfig.components_to_include"><code class="docutils literal notranslate"><span class="pre">ManualConfig​.components_​to_​include</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.config.ManualConfig.button_layout"><code class="docutils literal notranslate"><span class="pre">ManualConfig​.button_​layout</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.config.ManualConfig.max_items_per_page"><code class="docutils literal notranslate"><span class="pre">ManualConfig​.max_​items_​per_​page</span></code></a></li>
-<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.config.ManualConfig.left_padding"><code class="docutils literal notranslate"><span class="pre">ManualConfig​.left_​padding</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.config.ManualConfig.font"><code class="docutils literal notranslate"><span class="pre">ManualConfig​.font</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.config.ManualConfig.from_meta"><code class="docutils literal notranslate"><span class="pre">ManualConfig​.from_​meta()</span></code></a></li>
 </ul>
@@ -2076,6 +2069,7 @@ a <a class="reference internal" href="stewbeet.plugins.ingame_manual.pages.html#
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.images.GlyphImageBuilder"><code class="docutils literal notranslate"><span class="pre">GlyphImageBuilder</span></code></a><ul>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.images.GlyphImageBuilder.config"><code class="docutils literal notranslate"><span class="pre">GlyphImageBuilder​.config</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.images.GlyphImageBuilder.glyphs"><code class="docutils literal notranslate"><span class="pre">GlyphImageBuilder​.glyphs</span></code></a></li>
+<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.images.GlyphImageBuilder.load_texture"><code class="docutils literal notranslate"><span class="pre">GlyphImageBuilder​.load_​texture()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.images.GlyphImageBuilder.get_border_color"><code class="docutils literal notranslate"><span class="pre">GlyphImageBuilder​.get_​border_​color()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.images.GlyphImageBuilder.load_simple_case_no_border"><code class="docutils literal notranslate"><span class="pre">GlyphImageBuilder​.load_​simple_​case_​no_​border()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.images.GlyphImageBuilder.image_count"><code class="docutils literal notranslate"><span class="pre">GlyphImageBuilder​.image_​count()</span></code></a></li>
@@ -2158,7 +2152,6 @@ a <a class="reference internal" href="stewbeet.plugins.ingame_manual.pages.html#
 <li><a class="reference internal" href="#module-stewbeet.plugins.ingame_manual.manual_emit">manual_​emit</a><ul>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.manual_emit.register_static_assets"><code class="docutils literal notranslate"><span class="pre">register_​static_​assets()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.manual_emit.register_static_providers"><code class="docutils literal notranslate"><span class="pre">register_​static_​providers()</span></code></a></li>
-<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.manual_emit.load_page_texture"><code class="docutils literal notranslate"><span class="pre">load_​page_​texture()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.manual_emit.register_nav_overrides"><code class="docutils literal notranslate"><span class="pre">register_​nav_​overrides()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.manual_emit.write_font"><code class="docutils literal notranslate"><span class="pre">write_​font()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.manual_emit.copy_generated_textures"><code class="docutils literal notranslate"><span class="pre">copy_​generated_​textures()</span></code></a></li>
@@ -2268,5 +2261,5 @@ a <a class="reference internal" href="stewbeet.plugins.ingame_manual.pages.html#
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=1c4bc01a"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=b11bb0d6"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

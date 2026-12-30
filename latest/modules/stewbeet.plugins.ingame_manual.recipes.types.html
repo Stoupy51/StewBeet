@@ -31,12 +31,12 @@
     aria-haspopup="true"
     aria-expanded="false"
     data-url="https://stoupy51.github.io/stewbeet/switcher.json"
-    data-current="3.25.0"
+    data-current="3.26.0"
   >
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">
       <path d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path>
     </svg>
-    <span>3.25.0</span>
+    <span>3.26.0</span>
   </button>
   <ul role="menu" aria-hidden="true"></ul>
 </div>
@@ -517,7 +517,19 @@
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.recipes.types.linear.LinearRenderer">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">LinearRenderer</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/types/linear.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.types.linear.LinearRenderer" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="stewbeet.plugins.ingame_manual.recipes.html#stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer" title="stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer"><code class="xref py py-class docutils literal notranslate"><span class="pre">CraftRenderer</span></code></a></p>
-<p>Shared single-row layout (ingredient on the left, result on the right).</p>
+<p>Shared single-row layout (ingredient on the left, result on the right), over a template with the slots of <code class="docutils literal notranslate"><span class="pre">pulverizing.png</span></code>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.recipes.types.linear.LinearRenderer.template_ascent">
+<span class="sig-name descname"><span class="pre">template_ascent</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/types/linear.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.types.linear.LinearRenderer.template_ascent" title="Link to this definition">#</a></dt>
+<dd><p>Raises the template on the page as it grows, in pixels.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.recipes.types.linear.LinearRenderer.template_hover_ascent">
+<span class="sig-name descname"><span class="pre">template_hover_ascent</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/types/linear.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.types.linear.LinearRenderer.template_hover_ascent" title="Link to this definition">#</a></dt>
+<dd><p>The same in the wiki-button hover, whose lines are one pixel taller than those of the page.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.recipes.types.linear.LinearRenderer.render_body">
 <span class="sig-name descname"><span class="pre">render_body</span></span><span class="sig-paren">(</span>
@@ -761,7 +773,7 @@
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/types/smithing.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTransformRenderer.append_hover" title="Link to this definition">#</a></dt>
-<dd><p>Base / Template / Addition hover lines.</p>
+<dd><p>Base / Template / Addition / Pattern hover lines.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -780,7 +792,7 @@
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/types/smithing.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTransformRenderer.render_body" title="Link to this definition">#</a></dt>
-<dd><p>Base, template and addition in a row, then the result.</p>
+<dd><p>Base, template and addition side by side, then the result after a gap, all within the width of a dialog line.</p>
 </dd></dl>
 
 </dd></dl>
@@ -788,8 +800,8 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">SmithingTrimRenderer</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/types/smithing.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer" title="Link to this definition">#</a></dt>
-<dd><p>Bases: <a class="reference internal" href="stewbeet.plugins.ingame_manual.recipes.html#stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer" title="stewbeet.plugins.ingame_manual.recipes.registry.CraftRenderer"><code class="xref py py-class docutils literal notranslate"><span class="pre">CraftRenderer</span></code></a></p>
-<p><code class="docutils literal notranslate"><span class="pre">smithing_trim</span></code> recipes (no result item; the trim pattern slot is shown empty).</p>
+<dd><p>Bases: <a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTransformRenderer" title="stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTransformRenderer"><code class="xref py py-class docutils literal notranslate"><span class="pre">SmithingTransformRenderer</span></code></a></p>
+<p><code class="docutils literal notranslate"><span class="pre">smithing_trim</span></code> recipes (no result item; its slot is shown empty).</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer.types">
 <span class="sig-name descname"><span class="pre">types</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('smithing_trim',)</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/types/smithing.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer.types" title="Link to this definition">#</a></dt>
@@ -800,20 +812,6 @@
 <dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer.name">
 <span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Smithing</span> <span class="pre">Trim'</span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/types/smithing.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer.name" title="Link to this definition">#</a></dt>
 <dd><p>Human title shown in the wiki-button hover. Empty = no title line (e.g. crafting recipes).</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer.append_hover">
-<span class="sig-name descname"><span class="pre">append_hover</span></span><span class="sig-paren">(</span>
-
-<dl>
-<dd><em class="sig-param"><span class="n"><span class="pre">r</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="stewbeet.plugins.ingame_manual.recipes.html#stewbeet.plugins.ingame_manual.recipes.renderer.RecipeRenderer" title="stewbeet.plugins.ingame_manual.recipes.renderer.RecipeRenderer"><span class="pre">RecipeRenderer</span></a></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">craft</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">JsonDict</span></span></em>,</dd>
-<dd><em class="sig-param"><span class="n"><span class="pre">hover</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">TextComponent</span><span class="p"><span class="pre">]</span></span></span></em>,</dd>
-</dl>
-
-<span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/types/smithing.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer.append_hover" title="Link to this definition">#</a></dt>
-<dd><p>Base / Template / Addition / Pattern hover lines.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -832,7 +830,7 @@
 </dl>
 
 <span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference external" href="https://github.com/Stoupy51/stewbeet/blob/main/stewbeet/plugins/ingame_manual/recipes/types/smithing.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer.render_body" title="Link to this definition">#</a></dt>
-<dd><p>Base, template and addition in a row, with an invisible pattern slot.</p>
+<dd><p>The row of a smithing transform, with a blank result.</p>
 </dd></dl>
 
 </dd></dl>
@@ -896,6 +894,8 @@
 </li>
 <li><a class="reference internal" href="#module-stewbeet.plugins.ingame_manual.recipes.types.linear">linear</a><ul>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.types.linear.LinearRenderer"><code class="docutils literal notranslate"><span class="pre">LinearRenderer</span></code></a><ul>
+<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.types.linear.LinearRenderer.template_ascent"><code class="docutils literal notranslate"><span class="pre">LinearRenderer​.template_​ascent</span></code></a></li>
+<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.types.linear.LinearRenderer.template_hover_ascent"><code class="docutils literal notranslate"><span class="pre">LinearRenderer​.template_​hover_​ascent</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.types.linear.LinearRenderer.render_body"><code class="docutils literal notranslate"><span class="pre">LinearRenderer​.render_​body()</span></code></a></li>
 </ul>
 </li>
@@ -943,7 +943,6 @@
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer"><code class="docutils literal notranslate"><span class="pre">SmithingTrimRenderer</span></code></a><ul>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer.types"><code class="docutils literal notranslate"><span class="pre">SmithingTrimRenderer​.types</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer.name"><code class="docutils literal notranslate"><span class="pre">SmithingTrimRenderer​.name</span></code></a></li>
-<li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer.append_hover"><code class="docutils literal notranslate"><span class="pre">SmithingTrimRenderer​.append_​hover()</span></code></a></li>
 <li><a class="reference internal" href="#stewbeet.plugins.ingame_manual.recipes.types.smithing.SmithingTrimRenderer.render_body"><code class="docutils literal notranslate"><span class="pre">SmithingTrimRenderer​.render_​body()</span></code></a></li>
 </ul>
 </li>
@@ -1013,5 +1012,5 @@
   <label class="bz-overlay bz-overlay-primary" for="bz-sidebar-primary"></label>
   <label class="bz-overlay bz-overlay-secondary" for="bz-sidebar-secondary"></label>
   <input type="checkbox" name="bz-sidebar-primary" id="bz-sidebar-primary" aria-label="Toggle section navigation">
-  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=1c4bc01a"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
+  <input type="checkbox" name="bz-sidebar-secondary" id="bz-sidebar-secondary" aria-label="Toggle table of contents"><script src="../_static/documentation_options.js?v=b11bb0d6"></script><script src="../_static/doctools.js?v=fd6eb6e6"></script><script src="../_static/sphinx_highlight.js?v=6ffebe34"></script><script src="../_static/clipboard.min.js?v=a7894cd8"></script><script src="../_static/copybutton.js?v=18a8d5f5"></script><script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script><script src="../_static/treeview.js?v=265ad9b8"></script></body>
 </html>

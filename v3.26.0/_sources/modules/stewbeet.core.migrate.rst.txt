@@ -1,0 +1,19 @@
+🚚 migrate
+==================
+
+.. automodule:: stewbeet.core.migrate
+
+packs
+----------
+
+.. automodule:: stewbeet.core.migrate.packs
+
+plan
+--------
+
+.. automodule:: stewbeet.core.migrate.plan
+
+to_python
+------------------
+
+.. automodule:: stewbeet.core.migrate.to_python
