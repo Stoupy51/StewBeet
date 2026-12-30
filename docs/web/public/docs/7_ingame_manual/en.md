@@ -365,31 +365,109 @@ def maybe_boss_notes(m):
 
 ## Custom recipe types
 
-A `CraftRenderer` draws each recipe type. Renderers sit in a global registry, so a new type is one class and one `register_craft_renderer(...)` call. The built-in types live one per file under `recipes/types/` (`shaped`, `furnace`, `smithing`, `linear`, `awakened_forge`). Like every class of the manual API, renderers are dataclasses: decorate your subclass with `@dataclass` to match the built-ins.
+A recipe page is two layers: a **template**, the picture of the empty slots and the arrow, and the **items** drawn over it. To show the recipes of your own machine, you give the manual a recipe class, a template PNG and a `CraftRenderer` that puts the two layers together.
+
+![Two manual pages of an Electric Press: on the left the ingredient, an arrow and the plate in a row, on the right another plate with the same slots from top to bottom](../../img/manual/custom_recipe_type.png)
+
+### Draw the template
+
+Start from [`pulverizing.png`](https://github.com/Stoupy51/StewBeet/blob/main/python_package/stewbeet/plugins/ingame_manual/assets/pulverizing.png) (188x110) and save your version as `manual/electric_press.png` in your textures folder. Change the title and the arrow, and leave the two slots where they are: the items are placed for them.
+
+### Register the recipe type
+
+This example gives an Electric Press the layout of the Pulverizer, one ingredient on the left and the result on the right. Save it as `src/definitions/electric_press.py`, and call its `main()` in `setup_definitions.py` with those of your other definitions:
 
 ```python
 from dataclasses import dataclass
 from typing import ClassVar
 
-from stewbeet import CraftRenderer, register_craft_renderer
+from PIL import Image
+from stewbeet import Ingr, Item, Mem, RecipeBase, get_manual, register_craft_renderer
+from stewbeet.plugins.ingame_manual.glyphs import HOVER_EQUIVALENTS
+from stewbeet.plugins.ingame_manual.recipes.types.linear import LinearRenderer
+
+@dataclass(kw_only=True)
+class ElectricPressRecipe(RecipeBase):
+    ingredient: Ingr
+    type: str = "electric_press"
+
+    def __post_init__(self) -> None:  # replaces the check of RecipeBase, which only accepts the built-in types
+        self.validate_ingredient(self.ingredient)
 
 @dataclass
-class MyMachineRenderer(CraftRenderer):
-    types: ClassVar[tuple[str, ...]] = ("myplugin_machining",)  # the craft "type" string(s) this handles
-    name: ClassVar[str] = "My Machining"                        # hover title ("" = no title, like vanilla crafting)
+class ElectricPressRenderer(LinearRenderer):
+    types: ClassVar[tuple[str, ...]] = ("electric_press",)  # the recipe types this class draws
+    name: ClassVar[str] = "Electric Press"                  # title of the wiki button's tooltip
+    template: str
 
-    def render_body(self, r, craft, name, content, result_component, page_font, use_dialog, add_change_page_to_ingr):
-        # Append your page layout to `content`. Build item cells with r.item_component(...)
-        # and r.append_or_invisible(content, component, row). `result_component` is prebuilt.
-        ...
+    def static_glyph(self, craft):
+        return self.template
 
-    def append_hover(self, r, craft, hover):   # wiki-button hover lines (default: a single "- x1 <ingredient>")
-        ...
+def main() -> None:
+    Item(id="iron_plate", manual_category="materials", recipes=[
+        ElectricPressRecipe(ingredient=Ingr("minecraft:iron_ingot")),
+    ])
 
-register_craft_renderer(MyMachineRenderer())
+    images = get_manual().images
+    image = Image.open(f"{Mem.ctx.meta['stewbeet']['textures_folder']}/manual/electric_press.png")
+    template = images.register_full_page_glyph(image, "electric_press", ascent=4, height=58)
+    HOVER_EQUIVALENTS[template] = images.register_full_page_glyph(image, "electric_press_hover", ascent=1, height=58)
+    register_craft_renderer(ElectricPressRenderer(template=template))
 ```
 
-Only `types` and `render_body` are required. `static_glyph` (the template glyph) and `append_hover` have defaults. `r` is the `RecipeRenderer`, exposing `r.config`, `r.glyphs`, `r.images`, `r.item_component(...)` and `r.append_or_invisible(...)`. Call `register_craft_renderer(...)` once, in your setup. A craft whose type has no registered renderer gets an empty page body.
+The recipe only exists in the manual: StewBeet writes no recipe file for it, and your machine's functions do the crafting. A recipe whose type has no renderer gets an empty page.
+
+### What `static_glyph` returns
+
+Minecraft can only show a picture in a dialog as a character of a font. `register_full_page_glyph` copies your PNG into the resource pack, ties it to an unused character, and returns that character. `static_glyph` gives it back to the manual, which writes it on the first line of the page.
+
+- **Register once, in your setup.** The manual calls `static_glyph` several times per recipe, and registering there would add a new character each time.
+- `height` is the height of the picture on screen, in GUI pixels. The width follows: 188x110 at `height=58` is 99 pixels wide, and a line holds 132.
+- `ascent` moves the picture up when it grows, down when it shrinks.
+- `HOVER_EQUIVALENTS` swaps the character in the tooltip of the wiki buttons. Lines are 10 pixels tall there and 9 on the page, so the template needs another `ascent` to stay behind the items.
+- Return another character depending on `craft` to have several templates, as the 2x2 and 3x3 crafting grids do. Without `static_glyph`, the page has no template.
+
+### Place the items yourself
+
+For another layout, write `render_body`, which adds the lines holding the items under the template's line. This one goes from top to bottom, over a 40x110 template with its slots at y 0 to 41 and 68 to 109:
+
+```python
+from stewbeet import CraftRenderer
+from stewbeet.plugins.ingame_manual.glyphs import MICRO_NONE_FONT, SMALL_NONE_FONT
+
+@dataclass
+class ElectricPressRenderer(CraftRenderer):
+    types: ClassVar[tuple[str, ...]] = ("electric_press",)
+    name: ClassVar[str] = "Electric Press"
+    template: str
+
+    def static_glyph(self, craft):
+        return self.template
+
+    def render_body(self, r, craft, name, content, result_component, page_font, use_dialog, add_change_page_to_ingr):
+        ingredient = r.item_component(craft["ingredient"], add_change_page=add_change_page_to_ingr)
+        for item in (ingredient, result_component):
+            for row in range(2):  # the item, then an invisible copy that shows its tooltip over the lower half
+                content.append(SMALL_NONE_FONT)
+                r.append_or_invisible(content, item, row)
+                content.append(MICRO_NONE_FONT + "\n")
+            content.append("\n\n")
+```
+
+Register its template with `ascent=1`, and `ascent=-2` for the tooltip.
+
+**Up and down**, count lines. The template is on line 0, and an item on line `n` has its center `9 * n + 8` pixels down (`10 * n + 8` in a tooltip). A slot centered at `y` in your PNG is `7 - ascent + y * height / image_height` pixels down. Pick the lines closest to your slots, then adjust `ascent`. Here the slots are at 17 and 53, which are lines 1 and 5.
+
+**Left and right**, balance the blanks. The dialog centers each line on its own, so a blank added at the end of a line moves it left by half as much. Open every line with `SMALL_NONE_FONT`, as the template's line does.
+
+| Blank from `ingame_manual.glyphs` | Width in pixels |
+| --- | --- |
+| `MICRO_NONE_FONT` | 2 |
+| `VERY_SMALL_NONE_FONT` | 3 |
+| `SMALL_NONE_FONT` | 8 |
+| `INVISIBLE_ITEM_WIDTH` | 19, the same as an item |
+
+A recipe with several ingredients also needs `append_hover(self, r, craft, hover)`, which writes the ingredient list of the tooltip. The default is a single line for `craft["ingredient"]`. The built-in renderers, one per file in [`recipes/types/`](https://github.com/Stoupy51/StewBeet/tree/main/python_package/stewbeet/plugins/ingame_manual/recipes/types), are examples of every layout above.
 
 ## Next steps
 

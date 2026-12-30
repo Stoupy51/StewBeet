@@ -50,6 +50,9 @@ BOX_ADVANCE: int = 41
 BOX_HEIGHT: int = 40
 """ Pixels of the item's box, which hangs from the top of its line when ``box_offset`` is 0. """
 
+CRAFT_MARGIN: int = 8
+""" Blank pixels opening every line of a craft, which push it right of the center by half as much. """
+
 BLANK_SLOT: str = WIKI_NONE_FONT + VERY_SMALL_NONE_FONT * 2
 """ A button's place in a grid row with nothing in it: the blank button glyph and the spacing after it. """
 
@@ -144,7 +147,7 @@ class ItemPage(Page):
 
 		content: list[TextComponent] = list(manual.recipes.render_main(craft, name, show_result=self.show_result))
 		if layout == "craft":
-			return content
+			return [*content[:2], *moved(manual, content[2:], (-CRAFT_MARGIN // 2, 0), manual_font_inherited=True)]
 		gap: int = manual.config.item_box_gap if self.box_gap is None else self.box_gap
 		return self.box_beside(manual, name, content, gap)
 

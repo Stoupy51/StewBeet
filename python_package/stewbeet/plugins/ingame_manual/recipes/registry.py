@@ -58,7 +58,10 @@ class CraftRenderer:
 	""" Human title shown in the wiki-button hover. Empty = no title line (e.g. crafting recipes). """
 
 	def static_glyph(self, craft: JsonDict) -> str:
-		""" The template glyph for this craft (empty if the type has no template). """
+		""" The character drawing this craft's template on the first line of its page (empty if the type has no template).
+
+		Called several times per craft: get the character once, from ``get_manual().images.register_full_page_glyph(...)`` in your setup.
+		"""
 		return ""
 
 	def render_body(self, r: RecipeRenderer, craft: JsonDict, name: str, content: list[TextComponent], result_component: JsonDict, page_font: str, use_dialog: bool, add_change_page_to_ingr: bool) -> None:

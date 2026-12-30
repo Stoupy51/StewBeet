@@ -32,7 +32,7 @@ from ..refs import PageRef
 from .buttons import WikiButtonRender
 from .collection import collect_for_item, convert_shapeless_to_shaped
 from .components import build_item_component, high_res_font_from_ingredient
-from .grid import GRID_END_PAD, invisible_copy
+from .grid import invisible_copy
 from .registry import get_craft_renderer
 
 if TYPE_CHECKING:
@@ -131,8 +131,7 @@ class RecipeRenderer:
 		titled = item_id_to_name(name) + "\n"
 		content.append({"text": titled, "font": "minecraft:default", "color": "black", "underlined": True})
 		padding: str = MICRO_NONE_FONT if use_dialog else ""
-		trailing: str = GRID_END_PAD if use_dialog and craft.get("hide_result") else ""
-		content.append(SMALL_NONE_FONT + padding + page_font + trailing + "\n")
+		content.append(SMALL_NONE_FONT + padding + page_font + "\n")
 
 		result_count = craft.get("result_count", 1)
 		add_change_page_to_ingr: bool = False

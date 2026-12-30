@@ -115,11 +115,6 @@ class ManualConfig:
 		return self.max_items_per_row * self.max_rows_per_page
 
 	@property
-	def left_padding(self) -> int:
-		""" Category grid left padding: higher items-per-row -> lower padding. """
-		return 6 - self.max_items_per_row
-
-	@property
 	def font(self) -> str:
 		""" Fully-qualified font id, e.g. ``mynamespace:manual``. """
 		return f"{self.project_id}:manual"

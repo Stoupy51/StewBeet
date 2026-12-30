@@ -42,7 +42,7 @@ class LinearRenderer(CraftRenderer):
 		for i in range(2):
 			content.append(SMALL_NONE_FONT)
 			r.append_or_invisible(content, formatted_ingredient, i)
-			content.append(SMALL_NONE_FONT * 4 + VERY_SMALL_NONE_FONT + INVISIBLE_ITEM_WIDTH)
+			content.append(SMALL_NONE_FONT * 4 + MICRO_NONE_FONT + INVISIBLE_ITEM_WIDTH)
 			r.append_or_invisible(content, result_component, i)
 			if use_dialog:
 				content.append(VERY_SMALL_NONE_FONT + MICRO_NONE_FONT)

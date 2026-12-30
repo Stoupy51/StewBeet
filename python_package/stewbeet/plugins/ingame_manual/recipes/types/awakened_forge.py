@@ -21,7 +21,6 @@ from ...glyphs import (
 	MICRO_NONE_FONT,
 	NONE_FONT,
 	SMALL_NONE_FONT,
-	VERY_SMALL_NONE_FONT,
 )
 from ..grid import append_grid, centred_shape, place_result_beside
 from ..hovers import ingredients_hover
@@ -52,16 +51,14 @@ class AwakenedForgeRenderer(CraftRenderer):
 		""" Lay the ingredient grid out over the forge template, then place the result. """
 		shape: list[str] = craft["shape"]
 		is_small_craft: bool = len(shape) <= 3 and all(len(x) <= 3 for x in shape)
-		if use_dialog and not is_small_craft:
-			content[-1] = content[-1].replace(page_font, page_font + VERY_SMALL_NONE_FONT * 2)  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
 		formatted_ingredients: dict[str, JsonDict] = {k: r.item_component(v, count=v.get("count", 1)) for k, v in craft["ingredients"].items()}
 		shape = centred_shape(shape)
-		filler: str | None = (NONE_FONT * 2 if is_small_craft else NONE_FONT + SMALL_NONE_FONT) if use_dialog else None
+		filler: str | None = (NONE_FONT * 2 if is_small_craft else NONE_FONT + MICRO_NONE_FONT) if use_dialog else None
 		append_grid(content, shape, formatted_ingredients, filler, columns=3 if is_small_craft else 4, small=is_small_craft)
 		if is_small_craft:
 			place_result_beside(content, shape, result_component, use_dialog, gap_end=SMALL_NONE_FONT * 2, full_width=3)
 		else:
-			place_result_beside(content, shape, result_component, use_dialog, gap_end=MICRO_NONE_FONT, full_width=4)
+			place_result_beside(content, shape, result_component, use_dialog=False, gap_end=MICRO_NONE_FONT, full_width=4)
 		content.insert(3, "\n")
 
 

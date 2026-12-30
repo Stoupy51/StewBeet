@@ -25,7 +25,7 @@ from ...glyphs import (
 	SMALL_NONE_FONT,
 	VERY_SMALL_NONE_FONT,
 )
-from ..grid import GRID_END_PAD, append_grid, centred_shape, invisible_copy, pad_short_grid, place_result_beside
+from ..grid import append_grid, centred_shape, invisible_copy, pad_short_grid, place_result_beside
 from ..hovers import ingredients_hover
 from ..registry import CraftRenderer, register_craft_renderer
 
@@ -56,7 +56,7 @@ class ShapedRenderer(CraftRenderer):
 		shape: list[str] = centred_shape(craft["shape"])
 		formatted_ingredients: dict[str, JsonDict] = {k: r.item_component(v) for k, v in craft["ingredients"].items()}
 		result_beside: bool = not craft.get("hide_result")
-		filler: str | None = (NONE_FONT * 2 if result_beside else GRID_END_PAD) if use_dialog else None
+		filler: str | None = (NONE_FONT * 2 if result_beside else "") if use_dialog else None
 		append_grid(content, shape, formatted_ingredients, filler, columns=2 if is_small_craft else 3, small=is_small_craft, result_beside=result_beside)
 		if result_beside and is_small_craft:
 			self.place_small_result(content, shape, result_component, use_dialog)

@@ -24,7 +24,7 @@ from PIL import Image
 from stouputils.typing import JsonDict
 
 from ....core.utils.fonts import add_border, careful_resize, glyph_advance, opaque_width, save_png
-from ..glyphs import BORDER_SIZE, MEDIUM_NONE_FONT, SMALL_NONE_FONT, VERY_SMALL_NONE_FONT
+from ..glyphs import BORDER_SIZE, MEDIUM_NONE_FONT, VERY_SMALL_NONE_FONT
 from ..paths import template_path
 from .base import Page
 from .layout import BODY_WIDTH, LINE_BASELINE, LINE_HEIGHT
@@ -95,7 +95,7 @@ def grid_page(
 	# The title is shown by the dialog itself, so the body starts with the manual-font base, shadow disabled
 	content: list[TextComponent] = [
 		{"text": "", "font": config.font, "color": "white", "shadow_color": [0,0,0,0]},
-		SMALL_NONE_FONT * config.left_padding + page_font + "\n",
+		page_font + "\n",
 	]
 	page_image = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
 	line: list[TextComponent] = []
@@ -107,14 +107,14 @@ def grid_page(
 			decorate(index, component)
 		line.append(component)
 		if len(line) == columns:
-			content += grid_row(line, config.left_padding)
+			content += grid_row(line)
 			line = []
 			rows += 1
 
 	if line:
 		if rows:
 			line.append(MEDIUM_NONE_FONT * max(0, columns - len(line)))
-		content += grid_row(line, config.left_padding)
+		content += grid_row(line)
 
 	page_image = add_border(page_image, manual.images.get_border_color(), BORDER_SIZE)
 	os.makedirs(f"{config.font_cache_path}/category", exist_ok=True)
@@ -205,11 +205,10 @@ def cases_drawn_from(manual: Manual, name: str, places: list[tuple[int, int]], s
 	return space(left + first_x) + glyph + space(-left - first_x - glyph_advance(opaque_width(cases), 2))
 
 
-def grid_row(line: list[TextComponent], left_padding: int) -> list[TextComponent]:
+def grid_row(line: list[TextComponent]) -> list[TextComponent]:
 	""" One row of the grid, written twice: once with the item glyphs, then again with each clickable cell blank, laid over them. """
-	line = [SMALL_NONE_FONT * left_padding, *line]
 	shown: list[TextComponent] = copy.deepcopy(line)
-	for selected in line[1:]:
+	for selected in line:
 		if isinstance(selected, dict):
 			selected["text"] = MEDIUM_NONE_FONT
 	return [*shown, VERY_SMALL_NONE_FONT, "\n", *line, VERY_SMALL_NONE_FONT, "\n"]

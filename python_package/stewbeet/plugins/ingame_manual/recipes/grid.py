@@ -12,9 +12,6 @@ from stouputils.typing import JsonDict
 
 from ..glyphs import INVISIBLE_ITEM_WIDTH, MICRO_NONE_FONT, SMALL_NONE_FONT, VERY_SMALL_NONE_FONT
 
-GRID_END_PAD: str = SMALL_NONE_FONT + VERY_SMALL_NONE_FONT
-""" Ends every line of a grid shown without its result, balancing the blank opening them so the dialog centers the grid. """
-
 
 # Functions
 def centred_shape(shape: list[str]) -> list[str]:
